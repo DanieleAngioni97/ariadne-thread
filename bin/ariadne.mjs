@@ -37,6 +37,8 @@ const LOG = '.ariadne/log.jsonl'
 const ARCHIVE = '.ariadne/archive'
 const MIGRATION = '.ariadne/archive/migration.json'
 const VIEW = '.ariadne/STATE.md'
+// Where each Claude session stands, by session id: local to this clone, out of git (m5.13.8).
+const SESSIONS = '.ariadne/sessions.json'
 const HISTORY = 2000
 const RECENT_COMMITS = 20
 // The language: ARIADNE_LANG, else `lang` in .ariadne/config.json, else the system's, else English (src/i18n.mjs).
@@ -84,6 +86,8 @@ const say = words({
     noCard: error => `ariadne: card unavailable (${error})`,
     noBand: error => `⚠ ariadne: band unavailable (${error})`,
     noSync: error => `ariadne: sync failed (${error})`,
+    otherSession: id => `(this position was left by another session: ariadne start <id> takes your own; ${id} stays theirs)`,
+    noHooks: 'ariadne: ⚠ no ariadne hook reached this session: the plugin may not be loaded (claude plugin list; restart Claude Code). The thread is not kept by itself until it is.',
     adopted: 'ariadne: this copy of .ariadne/ is now the thread; the live copy shared by the branches took it as it is',
     noThreadAt: rev => `ariadne recover: no .ariadne/ at ${rev}`,
     nothingToRecover: 'ariadne recover: nothing this copy did not have already',
@@ -131,6 +135,8 @@ const say = words({
     noCard: error => `ariadne: scheda non disponibile (${error})`,
     noBand: error => `⚠ ariadne: banda non disponibile (${error})`,
     noSync: error => `ariadne: sync non riuscito (${error})`,
+    otherSession: id => `(posizione lasciata da un'altra sessione: ariadne start <id> prende la tua; ${id} resta sua)`,
+    noHooks: 'ariadne: ⚠ nessun hook di ariadne ha raggiunto questa sessione: il plugin potrebbe non essere caricato (claude plugin list; riavvia Claude Code). Finché non lo è, il filo non si aggiorna da solo.',
     adopted: 'ariadne: questa copia di .ariadne/ ora è il filo; la copia viva condivisa dai branch l\'ha presa così com\'è',
     noThreadAt: rev => `ariadne recover: nessun .ariadne/ in ${rev}`,
     nothingToRecover: 'ariadne recover: niente che questa copia non avesse già',
@@ -155,9 +161,24 @@ const USER_OPS = ['move', 'undo', 'confirm', 'reject', 'comment']
 // ARIADNE_NOW fixes the clock, so the evaluation generator writes the same bytes on every run.
 const now = () => process.env.ARIADNE_NOW || new Date().toISOString().slice(0, 16) + 'Z'
 
+/** The thread, with this session's own current node when it has one: parallel sessions do not share it. */
 function readThread(nodes) {
-  if (existsSync(THREAD)) return JSON.parse(readFileSync(THREAD, 'utf8'))
-  return { current: nodes.find(n => n.status === 'active' && n.kind !== 'milestone')?.id }
+  const base = existsSync(THREAD) ? JSON.parse(readFileSync(THREAD, 'utf8')) : { current: nodes.find(n => n.status === 'active' && n.kind !== 'milestone')?.id }
+  const session = thisSession()
+  const own = session && readSessions().sessions?.[session]?.current
+  return own && nodes.some(n => n.id === own) ? { ...base, current: own } : base
+}
+
+const readSessions = () => { try { return JSON.parse(readFileSync(SESSIONS, 'utf8')) } catch { return {} } }
+
+/** Remembers where this session stands, and that it was the last to move the shared thread. */
+function rememberSession(current, at) {
+  const session = thisSession()
+  if (!session || !existsSync('.ariadne')) return
+  const all = readSessions()
+  const sessions = Object.entries({ ...all.sessions, [session]: { current, at } }).sort((a, b) => (b[1].at ?? '').localeCompare(a[1].at ?? '')).slice(0, 20)
+  writeFileSync(SESSIONS, JSON.stringify({ last: session, sessions: Object.fromEntries(sessions) }, null, 2) + '\n')
+  keepOut(process.cwd(), 'sessions.json')
 }
 
 function usage() {
@@ -228,11 +249,12 @@ function exportCommand(values) {
   console.log(say('exported', values.always))
 }
 
+const toldFile = session => join(tmpdir(), 'ariadne-sessions', createHash('sha1').update(`${process.cwd()}\0${session}`).digest('hex'))
+
 /** What a hook already told this session, by session id; kept outside the repository. */
 function told(session) {
-  const dir = join(tmpdir(), 'ariadne-sessions')
-  mkdirSync(dir, { recursive: true })
-  const file = join(dir, createHash('sha1').update(`${process.cwd()}\0${session}`).digest('hex'))
+  mkdirSync(join(tmpdir(), 'ariadne-sessions'), { recursive: true })
+  const file = toldFile(session)
   const hash = text => createHash('sha1').update(text).digest('hex')
   return {
     same: text => existsSync(file) && readFileSync(file, 'utf8') === hash(text),
@@ -240,9 +262,15 @@ function told(session) {
   }
 }
 
-const sessionOf = () => {
-  try { return JSON.parse(readFileSync(0, 'utf8')).session_id ?? null } catch { return null }
+// A hook's input arrives once on stdin: read it once, for every part of the command that needs it.
+let hookCache
+const hookInput = () => {
+  if (hookCache === undefined) { try { hookCache = JSON.parse(readFileSync(0, 'utf8')) } catch { hookCache = null } }
+  return hookCache
 }
+const sessionOf = () => hookInput()?.session_id ?? null
+// The Claude session this command runs in: the hook's input says it, Claude's Bash has it in the environment.
+const thisSession = () => (values.hook ? sessionOf() : null) ?? process.env.CLAUDE_CODE_SESSION_ID ?? null
 
 /** `--as 1=risk,3=drop` as `{ 1: 'risk', 3: 'drop' }`; exits 2 on a malformed item. */
 function corrections(values) {
@@ -406,10 +434,14 @@ function commit(ops, by, at = now()) {
   if (r.log.length) appendFileSync(LOG, r.log.map(l => JSON.stringify(l)).join('\n') + '\n')
   if (r.text !== text || JSON.stringify(r.thread) !== JSON.stringify(thread)) writeView(parse(r.text), r.thread)
   if (r.text !== text || r.log.length || JSON.stringify(r.thread) !== JSON.stringify(thread)) saveLive(workingState())
+  if (r.log.length) rememberSession(r.thread.current, at)
   return r
 }
 
 function run(ops, by) {
+  // No hook ever reached this session: the plugin did not load (Enfinity, 18/11), so nothing tracks the work.
+  const session = process.env.CLAUDE_CODE_SESSION_ID
+  if (session && !existsSync(toldFile(session))) console.error(say('noHooks'))
   const r = commit(ops, by)
   if (!r.ok) {
     for (const e of r.errors) console.error(`ariadne: ${e}`)
@@ -460,7 +492,11 @@ function cardOut(hook) {
   const nodes = parse(readFileSync(GRAPH, 'utf8'))
   const thread = readThread(nodes)
   writeView(nodes, thread)
-  console.log(card(nodes, thread, commitFiles()))
+  const lines = card(nodes, thread, commitFiles()).split('\n')
+  const all = readSessions()
+  const mine = thisSession()
+  if (mine && !all.sessions?.[mine] && all.last && all.last !== mine) lines.splice(2, 0, say('otherSession', thread.current))
+  console.log(lines.join('\n'))
   const session = hook && sessionOf()
   if (session) told(session).remember(summaryText())
 }
@@ -530,9 +566,8 @@ const MOVES = /\bgit\b[^|;&]*\b(commit|checkout|switch|merge|pull|rebase|reset|s
  */
 function sync(hook) {
   if (hook) {
-    let input = {}
-    try { input = JSON.parse(readFileSync(0, 'utf8')) } catch { return }
-    if (!MOVES.test(input.tool_input?.command ?? '')) return
+    const input = hookInput()
+    if (!input || !MOVES.test(input.tool_input?.command ?? '')) return
   }
   if (!existsSync(GRAPH)) return
   const recent = commits()

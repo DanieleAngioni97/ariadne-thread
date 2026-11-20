@@ -11,6 +11,8 @@ import { derivedPort } from '../src/port.mjs'
 
 // These tests read what ariadne writes in Italian; English has its own tests.
 process.env.ARIADNE_LANG = 'it'
+// Run inside Claude Code, the tests would all share its session: each test says which session it is.
+delete process.env.CLAUDE_CODE_SESSION_ID
 
 const CLI = fileURLToPath(new URL('./ariadne.mjs', import.meta.url))
 const AT = '2026-11-11'
@@ -768,4 +770,31 @@ test('comment is yours and answer is the agent\'s; the card shows the comment un
   assert.match(run(dir, 'card').stdout, /## Commenti da leggere\n- b Title b: «Why now\?»/)
   assert.equal(run(dir, 'answer', 'b', 'Because a is done.').status, 0)
   assert.doesNotMatch(run(dir, 'card').stdout, /Commenti da leggere/)
+})
+
+test('each session keeps its own current node; a new one is told the position comes from another session', () => {
+  // Enfinity, 18/11: a Power BI chat got the card of the video session running beside it.
+  const dir = project({ graph: [...PLAN, n('c', { parent: 'm', status: 'todo', after: ['b'] })], thread: { current: 'a' } })
+  const as = (sid, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: sid } })
+  const sid = `${Date.now()}`
+  as(`A${sid}`, 'start', 'b')
+  const fresh = as(`B${sid}`, 'card')
+  assert.match(fresh.stdout, /Sei in: .*Title b/)
+  assert.match(fresh.stdout, /un'altra sessione/)
+  as(`B${sid}`, 'start', 'c')
+  assert.match(as(`A${sid}`, 'card').stdout, /Sei in: .*Title b \(active\)/)
+  assert.match(as(`B${sid}`, 'card').stdout, /Sei in: .*Title c \(active\)/)
+  assert.doesNotMatch(as(`B${sid}`, 'card').stdout, /un'altra sessione/)
+  assert.match(read(dir, '.gitignore'), /sessions\.json/)
+})
+
+test('a command from a session that no hook ever reached warns that the plugin may not be loaded', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  const sid = `lost-${Date.now()}`
+  const env = { ...process.env, CLAUDE_CODE_SESSION_ID: sid }
+  const r = spawnSync(process.execPath, [CLI, 'start', 'b'], { cwd: dir, encoding: 'utf8', env })
+  assert.equal(r.status, 0)
+  assert.match(r.stderr, /plugin/)
+  spawnSync(process.execPath, [CLI, 'card', '--hook'], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify({ session_id: sid }) })
+  assert.doesNotMatch(spawnSync(process.execPath, [CLI, 'start', 'b'], { cwd: dir, encoding: 'utf8', env }).stderr, /plugin/)
 })
