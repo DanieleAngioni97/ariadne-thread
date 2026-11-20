@@ -16,7 +16,7 @@ import { band } from '../src/band.mjs'
 import { card, view } from '../src/card.mjs'
 import { behind } from '../src/check.mjs'
 import { findConflicts, report } from '../src/doctor.mjs'
-import { parse } from '../src/graph.mjs'
+import { isWork, parse } from '../src/graph.mjs'
 import { reconcile } from '../src/reconcile.mjs'
 import { systemLang, words } from '../src/i18n.mjs'
 import { show, why } from '../src/inspect.mjs'
@@ -509,6 +509,18 @@ function recover(revs) {
   console.log(carried ? `↺ ${say('carried', carried.nodes, carried.lines, carried.renamed)}` : say('nothingToRecover'))
 }
 
+/**
+ * A commit on a step is work on it: the step becomes current first, so its `done:` moves the thread to what
+ * follows it (Enfinity, 20/11: steps closed by commit while the card stayed on another one). Decisions, risks,
+ * milestones and finished steps leave the thread where it is.
+ */
+function followWork(op) {
+  const nodes = parse(readFileSync(GRAPH, 'utf8'))
+  const n = nodes.find(x => x.id === op.id)
+  const open = n && isWork(n) && n.kind !== 'milestone' && (n.status === 'todo' || n.status === 'active')
+  return open && readThread(nodes).current !== n.id ? [{ op: 'start', id: n.id }, op] : [op]
+}
+
 // The git commands after which .ariadne/ may hold another copy of the thread, or new Thread lines.
 const MOVES = /\bgit\b[^|;&]*\b(commit|checkout|switch|merge|pull|rebase|reset|stash|cherry-pick|revert|am)\b/
 
@@ -530,7 +542,7 @@ function sync(hook) {
   if (carried) lines.push(`↺ ${say('carried', carried.nodes, carried.lines, carried.renamed)}`)
   const recorded = new Set(parse(readFileSync(GRAPH, 'utf8')).flatMap(n => (n.proof ?? []).filter(p => p.type === 'commit').map(p => p.ref)))
   for (const op of opsFromCommits(recent, recorded)) {
-    const r = commit([op], 'agent')
+    const r = commit(followWork(op), 'agent')
     if (r.ok) lines.push(...r.log.map(l => `↺ ${l.text}`))
     else lines.push(say('notRecorded', op.id, r.errors[0]))
   }

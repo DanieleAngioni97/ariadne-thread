@@ -241,6 +241,30 @@ test('sync turns Thread lines into operations once, and the summary warns about 
   assert.match(run(dir, 'summary').stdout, /\n⚠ 1 commit senza Thread: dall'ultimo aggiornamento del grafo\n/)
 })
 
+test('a commit on a step that is not the current one makes it current: the thread goes where the work is', () => {
+  // Enfinity, 20/11: m4.19.13 and m4.19.14 were worked on and closed by commit while the card stayed on m4.19.12.
+  const nodes = [...PLAN, n('c', { parent: 'm', status: 'todo', after: ['b'] }), n('d', { parent: 'm', status: 'todo', after: ['c'] })]
+  const dir = project({ graph: nodes, thread: { current: 'a' } })
+  git(dir, 'init', '-q')
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'feat: c\n\nThread: c')
+  run(dir, 'sync')
+  assert.equal(JSON.parse(read(dir, 'thread.json')).current, 'c')
+  assert.equal(nodesOf(dir).find(x => x.id === 'c').status, 'active')
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'feat: d\n\nThread: c done: C shipped.')
+  run(dir, 'sync')
+  assert.equal(nodesOf(dir).find(x => x.id === 'c').status, 'done')
+  assert.equal(JSON.parse(read(dir, 'thread.json')).current, 'd', 'closed by commit, the thread moves to what follows it')
+})
+
+test('a commit on a decision or on a finished step leaves the current node where it is', () => {
+  const nodes = [...PLAN, n('q', { kind: 'decision', parent: 'm', status: 'todo' })]
+  const dir = project({ graph: nodes, thread: { current: 'a' } })
+  git(dir, 'init', '-q')
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'docs: q\n\nThread: q\nThread: m')
+  run(dir, 'sync')
+  assert.equal(JSON.parse(read(dir, 'thread.json')).current, 'a')
+})
+
 test('the commit hook reports to the agent only after a git commit', () => {
   const dir = project({ graph: PLAN, thread: { current: 'a' } })
   git(dir, 'init', '-q')
