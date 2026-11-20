@@ -657,3 +657,6 @@
 {"at":"2026-11-18T16:46Z","id":"m5.6.4","op":"fill","text":"proof for m5.6.4: commit 58bd348","proof":[{"type":"commit","ref":"58bd348"}]}
 {"at":"2026-11-20T15:09Z","id":"m5.6.12","op":"add","text":"detour m5.6.12 Analisi dei fallimenti su Enfinity, returns to m5.6.4"}
 {"at":"2026-11-20T15:12Z","id":"","op":"confirm","text":"confirmed 1 changes"}
+{"at":"2026-11-20T15:21Z","id":"m5.13","op":"add","text":"added step m5.13 Il filo segue checkout, merge e lavoro under m5"}
+{"at":"2026-11-20T15:21Z","id":"m5.13","op":"plan","text":"plan for Il filo segue checkout, merge e lavoro: Riconciliare versioni del grafo → Copia viva e sync dopo checkout e merge → Merge driver per i merge locali → Il corrente segue i commit → Plan e add agganciati all'ultimo passo → Stato waiting → Frecce implicite nel viewer → Corrente per sessione e plugin mancante → Prova su copia di Enfinity e rilascio 0.2.5"}
+{"at":"2026-11-20T15:21Z","id":"m5.13.1","op":"start","text":"started m5.13.1 Riconciliare versioni del grafo"}
