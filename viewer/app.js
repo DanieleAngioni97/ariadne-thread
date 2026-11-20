@@ -240,7 +240,8 @@ async function layout(expanded, focus, revealed) {
   return {
     nodes,
     edges: [...edges, ...joinEdges].map(e => {
-      const color = e.isThread ? 'var(--thread)' : e.isDetour ? 'var(--detour)' : 'var(--line-strong)'
+      // An implied edge (no `after` written) is the plan's order guessed from the file: lighter, dotted.
+      const color = e.isThread ? 'var(--thread)' : e.isDetour ? 'var(--detour)' : e.isImplied ? 'var(--line)' : 'var(--line-strong)'
       return {
         id: e.id,
         source: e.source,
@@ -248,7 +249,7 @@ async function layout(expanded, focus, revealed) {
         type: 'routed',
         data: { sections: routes.get(e.id) ?? [] },
         zIndex: 2,
-        style: { stroke: color, strokeWidth: e.isThread ? 2.5 : 1.5, strokeDasharray: e.isDetour ? '5 4' : e.isJoin ? '2 3' : undefined },
+        style: { stroke: color, strokeWidth: e.isThread ? 2.5 : 1.5, strokeDasharray: e.isDetour ? '5 4' : e.isJoin || e.isImplied ? '2 3' : undefined },
         markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color },
       }
     }),

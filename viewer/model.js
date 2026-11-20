@@ -181,6 +181,23 @@ export function visibleEdges(data, expanded, focus = null, options = {}) {
       })
     }
   }
+  // A step with no `after` among its siblings still comes after the one before it in the plan: an implied,
+  // dashed edge keeps the chain whole, and the marker of hidden steps joined to its neighbours (m5.13.7).
+  const chained = n => !n.kind || n.kind === 'step' || n.kind === 'milestone'
+  const levels = new Set(data.nodes.map(n => n.parent ?? null))
+  for (const level of levels) {
+    const siblings = childrenOf(data, level)
+    const ids = new Set(siblings.map(n => n.id))
+    const chain = planOrder(siblings).filter(n => chained(n) && n.status !== 'replaced')
+    for (let i = 1; i < chain.length; i++) {
+      if ((chain[i].after ?? []).some(a => ids.has(a))) continue
+      const source = lift(chain[i - 1].id)
+      const target = lift(chain[i].id)
+      if (!source || !target || source === target) continue
+      const id = `${source}->${target}`
+      if (!edges.has(id)) edges.set(id, { id, source, target, isThread: false, isDetour: false, isImplied: true })
+    }
+  }
   return [...edges.values()]
 }
 

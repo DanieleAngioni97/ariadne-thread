@@ -307,3 +307,31 @@ test('progressOf counts the sub-steps that close a container and the ends of its
   assert.deepEqual(progressOf(data, 'p'), { done: 1, total: 4, ends: ['b', 'c', 'd'] })
   assert.equal(progressOf(data, 'x'), null)
 })
+
+// Enfinity m4.19: steps planned one at a time, without `after`, drawn as loose cards.
+const looseStep = (id, fields) => ({ id, title: id, kind: 'step', status: 'done', parent: 'm', ...fields })
+const loose = {
+  current: 's4',
+  nodes: [
+    { id: 'm', title: 'M', kind: 'milestone', status: 'active' },
+    looseStep('s1'), looseStep('s2'), looseStep('s3', { after: ['s2'] }),
+    looseStep('q', { kind: 'decision', status: 'todo' }),
+    looseStep('s4', { status: 'active' }),
+  ],
+}
+
+test('siblings with no after are joined to the one before them by an implied edge', () => {
+  const edges = visibleEdges(loose, new Set(['m']))
+  const implied = edges.filter(e => e.isImplied).map(e => `${e.source}->${e.target}`)
+  assert.deepEqual(implied, ['s1->s2', 's3->s4'])
+  assert.ok(edges.some(e => e.id === 's2->s3' && !e.isImplied))
+  assert.ok(!edges.some(e => e.source === 'q' || e.target === 'q'), 'a decision is not a step of the chain')
+})
+
+test('the marker of hidden steps stays joined to its neighbours even when the steps have no after', () => {
+  const nodes = [{ id: 'm', title: 'M', kind: 'milestone', status: 'active' }, ...Array.from({ length: 8 }, (_, i) => looseStep(`s${i + 1}`))]
+  const edges = visibleEdges({ current: 's5', nodes: nodes.map(n => (n.id === 's5' ? { ...n, status: 'active' } : n)) }, new Set(['m']), null, { limit: 3 })
+    .map(e => `${e.source}->${e.target}`)
+  assert.ok(edges.includes('more-above:m->s4'), edges.join(' '))
+  assert.ok(edges.includes('s6->more-below:m'), edges.join(' '))
+})
