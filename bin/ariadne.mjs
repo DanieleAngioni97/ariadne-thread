@@ -24,7 +24,7 @@ import { elsewhere, preview, propose, readLog, readState } from '../src/migrate.
 import { exportLog, exportState, isGenerated } from '../src/export.mjs'
 import { beforeClear, clearReport, onlyInChat } from '../src/chat.mjs'
 import { browserCommand, openViewer } from '../src/open.mjs'
-import { keepOut, savePort, viewerPort } from '../src/port.mjs'
+import { keepOut, mergeByUnion, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
 import { summarize } from '../src/summary.mjs'
 import { PACKAGE, serve } from '../src/serve.mjs'
@@ -358,23 +358,28 @@ function saveLive(state) {
 function carry(extra = []) {
   const live = liveDir()
   if (!live || !existsSync(GRAPH)) return null
+  mergeByUnion(process.cwd())
   const head = gitOut('rev-parse', '-q', '--verify', 'HEAD')?.trim() ?? ''
-  const states = [workingState()]
+  const seen = readOr(headFile()).trim()
+  const merges = head && seen && seen !== head ? (gitOut('rev-list', '--merges', '-n', '20', head, `^${seen}`) ?? '').split('\n').filter(Boolean) : []
+  const working = workingState()
+  // Right after a merge, as long as nothing changed since, its two parents are the truth: the union driver
+  // left both versions of a changed line in the file, and the file alone cannot tell which one is newer.
+  const committed = merges[0] === head ? stateAt('HEAD') : null
+  const fresh = committed && committed.graph === working.graph && committed.log === working.log
+  const states = fresh ? [stateAt(`${head}^1`), stateAt(`${head}^2`)] : [working]
   // No live copy yet: it starts from this checkout. Never from every branch: an old one can hold what a
   // history rewrite took out on purpose. Older copies come back only when asked: ariadne recover <rev>.
   if (existsSync(join(live, 'graph.jsonl'))) {
     states.push({ graph: readOr(join(live, 'graph.jsonl')), log: readOr(join(live, 'log.jsonl')), thread: threadOf(readOr(join(live, 'thread.json'))) })
   }
-  const seen = readOr(headFile()).trim()
-  if (head && seen && seen !== head) {
-    const merges = (gitOut('rev-list', '--merges', '-n', '20', head, `^${seen}`) ?? '').split('\n').filter(Boolean)
-    for (const m of merges) states.push(stateAt(`${m}^1`), stateAt(`${m}^2`))
-  }
+  for (const m of merges) states.push(stateAt(`${m}^1`), stateAt(`${m}^2`))
   // A merge stopped on a conflict: the file holds markers, the two sides are whole in their commits.
   if (gitOut('rev-parse', '-q', '--verify', 'MERGE_HEAD')) states.push(stateAt('HEAD'), stateAt('MERGE_HEAD'))
   states.push(...extra)
   const r = reconcile(states.filter(Boolean))
-  const before = states[0]
+  const before = working
+  r.changed = r.graph !== working.graph || r.log !== working.log || r.thread.current !== working.thread.current
   if (r.changed) {
     writeFileSync(GRAPH, r.graph)
     writeFileSync(LOG, r.log)
@@ -385,7 +390,8 @@ function carry(extra = []) {
   if (head) writeFileSync(headFile(), head + '\n')
   if (!r.changed) return null
   const count = text => text.split('\n').filter(l => l.trim()).length
-  return { nodes: parse(r.graph).length - parse(before.graph).length, lines: count(r.log) - count(before.log), renamed: r.renamed }
+  const had = new Set(parse(before.graph).map(n => `${n.id} ${n.title}`))
+  return { nodes: parse(r.graph).filter(n => !had.has(`${n.id} ${n.title}`)).length, lines: Math.max(0, count(r.log) - count(before.log)), renamed: r.renamed }
 }
 
 /** Applies `ops` and writes graph, thread and log; returns the log entries or the refusal errors. */
@@ -439,6 +445,7 @@ function bandJson(review) {
 function init() {
   mkdirSync('.ariadne', { recursive: true })
   for (const name of ['STATE.md', 'local.json']) keepOut(process.cwd(), name)
+  mergeByUnion(process.cwd())
   console.log(say('ready'))
   // A hand-written state next to the thread splits the truth: propose the move, touch nothing (m6.1).
   const old = ['STATE.md', 'LOG.md'].filter(name => existsSync(name) && !isGenerated(readFileSync(name, 'utf8')))

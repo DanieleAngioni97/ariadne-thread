@@ -31,6 +31,17 @@ export function savePort(root, port) {
 }
 
 /** Adds `name` to .ariadne/.gitignore once: files generated or local to this machine stay out of git. */
+/**
+ * Merges join the lines of the thread's files instead of stopping on them: git's own union driver, so no
+ * clone needs any configuration. The doubled lines a union leaves are made one by sync (src/reconcile.mjs).
+ */
+export function mergeByUnion(root) {
+  const file = join(root, '.ariadne', '.gitattributes')
+  const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []
+  const missing = ['graph.jsonl', 'log.jsonl', 'thread.json'].map(f => `${f} merge=union`).filter(l => !lines.includes(l))
+  if (missing.length) appendFileSync(file, missing.join('\n') + '\n')
+}
+
 export function keepOut(root, name) {
   const file = join(root, '.ariadne', '.gitignore')
   const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []

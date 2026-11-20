@@ -77,6 +77,9 @@ export function reconcile(states) {
     for (const n of theirNodes) {
       const mine = nodes.find(x => x.id === n.id)
       if (!mine || sameNode(mine, n)) continue
+      // Renumbered already, as when the same version comes from two sources: the node keeps its new id.
+      const known = nodes.find(x => x.id !== n.id && x.at && x.at === n.at && x.title === n.title)
+      if (known) { map.set(n.id, known.id); continue }
       const to = freeId(ids, n.parent)
       ids.add(to)
       map.set(n.id, to)

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -355,6 +355,36 @@ test('a merge stopped on a conflict in the graph is resolved by sync with both s
   run(dir, 'sync')
   assert.doesNotMatch(read(dir, 'graph.jsonl'), /<<<<<<<|>>>>>>>/)
   assert.deepEqual(ids(dir).sort(), ['a', 'b', 'm', 'x', 'y'])
+})
+
+test('a local merge never stops on the graph, and sync turns the joined lines into one clean thread', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  assert.match(read(dir, '.gitattributes'), /graph\.jsonl merge=union/)
+  saveGraph(dir, 'chore: attributes')
+  git(dir, 'switch', '-q', '-c', 'feat')
+  run(dir, 'add', 'step', 'Born on feat', '--what', 'Feat.', '--under', 'm', '--id', 'c')
+  run(dir, 'close', 'a', 'A done on feat.', '--file', 'x.md')
+  saveGraph(dir, 'chore: feat graph')
+  git(dir, 'switch', '-q', 'main')
+  // Written with git alone on main, so the live copy cannot help: only the merge's parents can.
+  const nodes = nodesOf(dir).map(x => (x.id === 'b' ? { ...x, proof: [...x.proof, { type: 'file', ref: 'y.md' }] } : x))
+  nodes.push(n('c', { parent: 'm', status: 'todo', title: 'Born on main', at: '2026-11-10T08:00Z' }))
+  writeFileSync(join(dir, '.ariadne', 'graph.jsonl'), nodes.map(x => JSON.stringify(x)).join('\n') + '\n')
+  appendFileSync(join(dir, '.ariadne', 'log.jsonl'), JSON.stringify({ at: '2026-11-10T08:00Z', id: 'c', op: 'add', text: 'added step c Born on main' }) + '\n')
+  saveGraph(dir, 'chore: main graph')
+  rmSync(join(dir, '.git', 'ariadne'), { recursive: true })
+  run(dir, 'sync', '--here')
+  assert.equal(git(dir, 'merge', '-q', '--no-edit', 'feat').status, 0, 'no conflict on .ariadne/')
+  run(dir, 'sync')
+  for (const f of ['x.md', 'y.md']) writeFileSync(join(dir, f), '')
+  assert.equal(run(dir, 'validate').status, 0, run(dir, 'validate').stdout)
+  const all = nodesOf(dir)
+  assert.equal(new Set(all.map(x => x.id)).size, all.length, 'no id twice')
+  assert.equal(all.find(x => x.id === 'a').status, 'done')
+  assert.ok(all.find(x => x.id === 'b').proof.some(p => p.ref === 'y.md'))
+  assert.deepEqual(all.filter(x => x.title.startsWith('Born on')).map(x => x.title).sort(), ['Born on feat', 'Born on main'])
+  assert.doesNotThrow(() => JSON.parse(read(dir, 'thread.json')))
 })
 
 test('the live copy starts from this checkout, never from other branches; recover brings one back when asked', () => {

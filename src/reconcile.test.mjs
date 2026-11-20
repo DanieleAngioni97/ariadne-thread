@@ -81,6 +81,10 @@ test('two different nodes born with the same id on two branches both survive: th
   assert.ok(entries.some(e => e.id === 'm1.2.1' && e.text === 'added m1.2.1 under m1.3'), 'a child id is left as it is')
   assert.ok(entries.some(e => e.id === 'm1.2' && e.op === 'close'))
   assert.equal(r.thread.current, 'm1', 'the latest activity is ours, so is the current node')
+  // The same version again, from a second source: no second copy under another id.
+  const twice = reconcile([{ graph: r.graph, log: r.log, thread: r.thread }, state([...base, theirs, child, next], [], 'm1.2')])
+  assert.equal(lines(twice.graph).filter(n => n.title === 'Redirect videos without cookie').length, 1)
+  assert.deepEqual(twice.renamed, [])
 })
 
 test('the current node follows a rename when it comes from the renamed side', () => {
