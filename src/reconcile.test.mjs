@@ -107,4 +107,8 @@ test('a node without a birth time is the same node on both sides', () => {
 test('unreadable lines in one version do not stop the others', () => {
   const r = reconcile([{ graph: '<<<<<<< ours\n', log: '', thread: {} }, state(base, baseLog, 'm1.1')])
   assert.deepEqual(lines(r.graph).map(n => n.id), ['m1', 'm1.1'])
+  const marked = state(base, baseLog, 'm1.1')
+  const alone = reconcile([{ ...marked, graph: marked.graph + '=======\n' }])
+  assert.equal(alone.changed, true, 'conflict markers left in the file are a change')
+  assert.doesNotMatch(alone.graph, /=======/)
 })

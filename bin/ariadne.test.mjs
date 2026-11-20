@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -279,6 +279,109 @@ test('the end-of-turn hook hands the agent back what the thread missed, once per
   turn([{ type: 'user', message: { content: 'spiegami' } }])
   assert.equal(hook().stdout, '')
   assert.equal(hook({ transcript_path: join(dir, 'missing.jsonl') }).status, 0)
+})
+
+// A repository with the PLAN graph committed on main.
+function repo() {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  git(dir, 'init', '-q', '-b', 'main')
+  git(dir, 'add', '.')
+  git(dir, 'commit', '-q', '-m', 'chore: start')
+  return dir
+}
+const ids = dir => nodesOf(dir).map(x => x.id)
+const saveGraph = (dir, message) => { git(dir, 'add', '.ariadne'); git(dir, 'commit', '-q', '-m', message) }
+
+test('a checkout does not rewind the thread: sync brings back what the other branch knew', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  git(dir, 'switch', '-q', '-c', 'feat')
+  run(dir, 'add', 'step', 'On feat', '--what', 'Born on feat.', '--under', 'm', '--id', 'c', '--start')
+  saveGraph(dir, 'chore: graph on feat')
+  git(dir, 'switch', '-q', 'main')
+  assert.deepEqual(ids(dir), ['m', 'a', 'b'], 'git put back the main copy')
+  const r = run(dir, 'sync')
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(ids(dir), ['m', 'a', 'b', 'c'])
+  assert.equal(JSON.parse(read(dir, 'thread.json')).current, 'c')
+  assert.match(r.stdout, /ripres/)
+  assert.equal(run(dir, 'sync').stdout, '', 'once carried, nothing more to say')
+})
+
+test('the hook carries the thread after a checkout, not only after a commit', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  git(dir, 'switch', '-q', '-c', 'feat')
+  run(dir, 'add', 'step', 'On feat', '--what', 'Born on feat.', '--under', 'm', '--id', 'c')
+  saveGraph(dir, 'chore: graph on feat')
+  git(dir, 'switch', '-q', 'main')
+  const hook = command => spawnSync(process.execPath, [CLI, 'sync', '--hook'], { cwd: dir, encoding: 'utf8', input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }) })
+  const out = JSON.parse(hook('git switch main').stdout)
+  assert.match(out.hookSpecificOutput.additionalContext, /ripres/)
+  assert.match(out.hookSpecificOutput.additionalContext, /git add \.ariadne/)
+  assert.ok(ids(dir).includes('c'))
+})
+
+test('a merge that dropped a node, as a text merge on GitHub can, gets it back from the merged parents', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  // Both branches write their graph with git alone, so the live copy knows neither.
+  const node = (id, title, at) => JSON.stringify(n(id, { parent: 'm', status: 'todo', title, at })) + '\n'
+  git(dir, 'switch', '-q', '-c', 'feat')
+  appendFileSync(join(dir, '.ariadne', 'graph.jsonl'), node('c', 'Born on feat', '2026-11-12T10:00Z'))
+  saveGraph(dir, 'chore: feat graph')
+  git(dir, 'switch', '-q', 'main')
+  appendFileSync(join(dir, '.ariadne', 'graph.jsonl'), node('c', 'Born on main', '2026-11-12T09:00Z'))
+  saveGraph(dir, 'chore: main graph')
+  git(dir, 'merge', '-q', '-s', 'ours', 'feat', '-m', 'Merge feat')
+  assert.equal(nodesOf(dir).filter(x => x.id === 'c').length, 1)
+  run(dir, 'sync')
+  const titles = nodesOf(dir).map(x => `${x.id} ${x.title}`)
+  assert.ok(titles.includes('c Born on main'))
+  assert.ok(titles.includes('m.1 Born on feat'), titles.join(', '))
+})
+
+test('a merge stopped on a conflict in the graph is resolved by sync with both sides', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  const node = (id, at) => JSON.stringify(n(id, { parent: 'm', status: 'todo', at })) + '\n'
+  git(dir, 'switch', '-q', '-c', 'feat')
+  appendFileSync(join(dir, '.ariadne', 'graph.jsonl'), node('x', '2026-11-12T10:00Z'))
+  saveGraph(dir, 'chore: feat graph')
+  git(dir, 'switch', '-q', 'main')
+  appendFileSync(join(dir, '.ariadne', 'graph.jsonl'), node('y', '2026-11-12T09:00Z'))
+  saveGraph(dir, 'chore: main graph')
+  assert.notEqual(git(dir, 'merge', '-q', 'feat', '-m', 'Merge feat').status, 0, 'the text merge conflicts')
+  run(dir, 'sync')
+  assert.doesNotMatch(read(dir, 'graph.jsonl'), /<<<<<<<|>>>>>>>/)
+  assert.deepEqual(ids(dir).sort(), ['a', 'b', 'm', 'x', 'y'])
+})
+
+test('the live copy starts from this checkout, never from other branches; recover brings one back when asked', () => {
+  const dir = repo()
+  git(dir, 'switch', '-q', '-c', 'old')
+  appendFileSync(join(dir, '.ariadne', 'graph.jsonl'), JSON.stringify(n('secret', { parent: 'm', status: 'todo', at: '2026-11-12T10:00Z' })) + '\n')
+  saveGraph(dir, 'chore: a copy a history rewrite would clean')
+  git(dir, 'switch', '-q', 'main')
+  run(dir, 'sync')
+  assert.ok(!ids(dir).includes('secret'), 'an old branch never comes back by itself')
+  const r = run(dir, 'recover', 'old')
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /ripres/)
+  assert.ok(ids(dir).includes('secret'))
+})
+
+test('sync --here makes this copy the thread, as after a history rewrite', () => {
+  const dir = repo()
+  run(dir, 'add', 'step', 'Private', '--what', 'To be cleaned.', '--under', 'm', '--id', 'p')
+  saveGraph(dir, 'chore: graph')
+  run(dir, 'sync')
+  // A rewrite cleans the copy in git without ariadne: the live copy still has the node.
+  git(dir, 'checkout', '-q', 'HEAD~1', '--', '.ariadne')
+  assert.equal(run(dir, 'sync', '--here').status, 0)
+  assert.ok(!ids(dir).includes('p'))
+  run(dir, 'sync')
+  assert.ok(!ids(dir).includes('p'), 'the live copy took the clean one')
 })
 
 test('sync outside a git repository does nothing and exits 0', () => {

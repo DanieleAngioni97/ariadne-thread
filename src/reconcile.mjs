@@ -115,8 +115,7 @@ export function reconcile(states) {
   entries = entries.map((x, i) => ({ ...x, i })).sort((a, b) => (a.e.at ?? '').localeCompare(b.e.at ?? '') || a.i - b.i)
   const graph = nodes.map(n => JSON.stringify(n)).join('\n') + (nodes.length ? '\n' : '')
   const log = entries.map(x => x.raw).join('\n') + (entries.length ? '\n' : '')
-  const firstGraph = parse(first.graph ?? '').map(n => JSON.stringify(n)).join('\n') + (nodes.length ? '\n' : '')
-  const firstLog = entriesOf(first.log).map(x => x.raw).join('\n') + (entries.length ? '\n' : '')
-  const changed = graph !== firstGraph || log !== firstLog || thread.current !== first.thread?.current
+  // Against the text as it is: lines a conflict left in the file (<<<<<<<) are a change to write too.
+  const changed = graph !== (first.graph ?? '') || log !== (first.log ?? '') || thread.current !== first.thread?.current
   return { graph: changed ? graph : first.graph, log: changed ? log : first.log, thread, renamed, changed }
 }
