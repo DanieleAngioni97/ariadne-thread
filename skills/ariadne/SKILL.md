@@ -54,8 +54,14 @@ command it names, or say in one line why there is nothing to record.
   step in the same position. The `--ref` is the evidence that the user agreed; without an approval, don't plan.
 - **Commits:** every commit message carries `Thread: <id>` for the node you work on; the last commit of
   a step carries `Thread: <id> done: <outcome in one line>`. A hook records the commit as proof, closes
-  the step and starts the next one. Git reads trailers only in the message's last paragraph, so put
-  `Thread:` there, next to any `Co-Authored-By:`, with no blank line between them.
+  the step and starts the next one. A commit on a step that is not the current one makes it current
+  first: the thread goes where the work is, so name the step you really worked on. Put `Thread:` in the
+  message's last paragraph, next to any `Co-Authored-By:`, where git looks for trailers.
+- **Branches:** the graph is versioned with each branch, but a checkout does not rewind it: after
+  `checkout`, `switch`, `merge` or `pull` the hook joins in what the other branches and the merge's two
+  sides knew (`.ariadne/.gitattributes` merges the files by union), then asks you to commit `.ariadne/`.
+  An older copy comes back only when the user asks: `ariadne recover <branch or commit>`. After a history
+  rewrite that cleaned `.ariadne/`, `ariadne sync --here` makes the clean copy the thread.
 - **`.ariadne/` goes into git with the work.** Stage it with every commit. Recording the proof changes
   the graph after the commit, so the hook then asks you to save it: commit `.ariadne/` at once, on its
   own (`chore(ariadne): …` with the `Thread:` the hook names). Otherwise teammates and the next session
@@ -64,7 +70,11 @@ command it names, or say in one line why there is nothing to record.
   - next steps the user agrees to: `ariadne plan <id> "<step>"… --ref "chat <date>: …"`, even in the
     middle of a step (they become its sub-steps). `plan` under the current step starts the first new
     step; when the user wants other work done first, plan and `start` that work, then plan the rest.
+    A plan on a level that has steps, and a step added without `--after`, go on from its last step.
     A step started too early goes back among the todo ones with `ariadne pause <id>`;
+  - a step that waits on someone or something else (a team, an answer, a scheduled run):
+    `ariadne wait <id> "<on what>"`, not `pause`: it stays open, is never the current step, and the
+    thread goes on to the next one; `ariadne start <id>` takes it back when the wait is over;
   - a direction that shapes the work ("no names", "less technical", "fix X before Y"):
     `ariadne fill <id> --message "chat <date>: <the direction>"` on the step it shapes;
   - a result saved outside the repo, or not committed yet: `ariadne fill <id> --file <path>` as soon as
