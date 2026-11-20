@@ -660,3 +660,6 @@
 {"at":"2026-11-20T15:21Z","id":"m5.13","op":"add","text":"added step m5.13 Il filo segue checkout, merge e lavoro under m5"}
 {"at":"2026-11-20T15:21Z","id":"m5.13","op":"plan","text":"plan for Il filo segue checkout, merge e lavoro: Riconciliare versioni del grafo → Copia viva e sync dopo checkout e merge → Merge driver per i merge locali → Il corrente segue i commit → Plan e add agganciati all'ultimo passo → Stato waiting → Frecce implicite nel viewer → Corrente per sessione e plugin mancante → Prova su copia di Enfinity e rilascio 0.2.5"}
 {"at":"2026-11-20T15:21Z","id":"m5.13.1","op":"start","text":"started m5.13.1 Riconciliare versioni del grafo"}
+{"at":"2026-11-20T15:24Z","id":"m5.13.1","op":"close","text":"closed m5.13.1 Riconciliare versioni del grafo: reconcile() unisce versioni del grafo; sui genitori della PR #18 di Enfinity ritrova il nodo perso","proof":[{"type":"commit","ref":"899a8af"}]}
+{"at":"2026-11-20T15:24Z","id":"m5.13.2","op":"start","text":"started m5.13.2 Copia viva e sync dopo checkout e merge"}
+{"at":"2026-11-20T15:24Z","id":"m5.13.1","op":"fill","text":"proof for m5.13.1: commit f6c9438","proof":[{"type":"commit","ref":"f6c9438"}]}
