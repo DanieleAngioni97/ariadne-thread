@@ -6,6 +6,15 @@
 const LINE = /^(\S+)(?:\s+done:\s*(.+))?$/
 const graphOnly = c => c.files?.length > 0 && c.files.every(f => f.startsWith('.ariadne/'))
 
+/**
+ * The values of the `Thread:` lines of a commit message, wherever they sit: git reads trailers only in the
+ * last paragraph, so a blank line before `Co-Authored-By:` hid them (6 commits of 217 in a real thread).
+ * The subject line never counts.
+ */
+export function threadLines(message) {
+  return message.split('\n').slice(1).flatMap(line => /^Thread:\s*(\S.*)$/.exec(line.trim())?.[1].trim() ?? [])
+}
+
 /** The operations for the commits not yet recorded as proof, oldest first. */
 export function opsFromCommits(commits, recorded) {
   const ops = []

@@ -27,7 +27,7 @@ import { keepOut, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
 import { summarize } from '../src/summary.mjs'
 import { PACKAGE, serve } from '../src/serve.mjs'
-import { opsFromCommits, untracked } from '../src/trailers.mjs'
+import { opsFromCommits, threadLines, untracked } from '../src/trailers.mjs'
 import { validate } from '../src/validate.mjs'
 
 const GRAPH = '.ariadne/graph.jsonl'
@@ -158,14 +158,14 @@ function usage() {
 
 /** The latest commits, newest first, with their `Thread:` values and changed files; null outside git. */
 function commits() {
-  const format = '--format=%x1d%h%x1f%p%x1f%cI%x1f%(trailers:key=Thread,valueonly,separator=%x1e)%x1f'
+  const format = '--format=%x1d%h%x1f%p%x1f%cI%x1f%B%x1f'
   const r = spawnSync('git', ['log', `-n${RECENT_COMMITS}`, '--name-only', format], { encoding: 'utf8' })
   if (r.status !== 0) return null
   return r.stdout.split('\x1d').filter(Boolean).map(entry => {
-    const [sha, parents = '', at = '', values = '', names = ''] = entry.split('\x1f')
+    const [sha, parents = '', at = '', message = '', names = ''] = entry.split('\x1f')
     return {
       sha, at, merge: parents.trim().split(' ').length > 1,
-      thread: values.split('\x1e').map(v => v.trim()).filter(Boolean), files: names.split('\n').filter(Boolean),
+      thread: threadLines(message), files: names.split('\n').filter(Boolean),
     }
   })
 }

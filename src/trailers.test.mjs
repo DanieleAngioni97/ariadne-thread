@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { opsFromCommits, untracked } from './trailers.mjs'
+import { opsFromCommits, threadLines, untracked } from './trailers.mjs'
 
 const proof = sha => [{ type: 'commit', ref: sha }]
 
@@ -56,4 +56,11 @@ test('untracked skips merges, commits already recorded as proof, and commits fro
 test('a commit in the same minute the thread began is from before it: the log keeps only minutes', () => {
   assert.equal(untracked([{ sha: 'o', thread: [], at: '2026-11-16T14:30:40Z' }], { since: '2026-11-16T14:30Z' }), 0)
   assert.equal(untracked([{ sha: 'n', thread: [], at: '2026-11-16T14:31:05Z' }], { since: '2026-11-16T14:30Z' }), 1)
+})
+
+test('Thread lines count anywhere in the message, not only in the last paragraph git calls trailers', () => {
+  const body = 'feat: something\n\nThread: m5.13.1 done: it works\n\nCo-Authored-By: Someone <x@y.z>\n'
+  assert.deepEqual(threadLines(body), ['m5.13.1 done: it works'])
+  assert.deepEqual(threadLines('fix: a\n\nThread: a1\nThread: b2\n'), ['a1', 'b2'])
+  assert.deepEqual(threadLines('docs: say Thread: is a trailer\n'), [])
 })
