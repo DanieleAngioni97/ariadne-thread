@@ -667,3 +667,5 @@
 {"at":"2026-11-20T15:27Z","id":"m5.13.3","op":"start","text":"started m5.13.3 Merge driver per i merge locali"}
 {"at":"2026-11-20T15:30Z","id":"m5.13.3","op":"close","text":"closed m5.13.3 Merge driver per i merge locali: union in .ariadne/.gitattributes da init e sync; dopo un merge sync ricostruisce dai due genitori, senza id doppi","proof":[{"type":"commit","ref":"a12f547"}]}
 {"at":"2026-11-20T15:30Z","id":"m5.13.4","op":"start","text":"started m5.13.4 Il corrente segue i commit"}
+{"at":"2026-11-20T15:31Z","id":"m5.13.4","op":"close","text":"closed m5.13.4 Il corrente segue i commit: Thread: X avvia X se è un passo aperto non corrente; done: passa al successivo","proof":[{"type":"commit","ref":"59bed7c"}]}
+{"at":"2026-11-20T15:31Z","id":"m5.13.5","op":"start","text":"started m5.13.5 Plan e add agganciati all'ultimo passo"}
