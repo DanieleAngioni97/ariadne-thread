@@ -52,7 +52,7 @@ const say = words({
   init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor
   migrate [--as n=decision|risk|pointer|drop,…] [--apply] · migrate --undo · export [--always | --off]
   plan <parent> "<step>"… [--what "<detail>"]… --ref "<approval>"
-  start <id> · pause <id> · close <id> "<outcome>" (--commit sha | --file path | --message text)
+  start <id> · pause <id> · wait <id> "<on what>" · close <id> "<outcome>" (--commit sha | --file path | --message text)
   add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
   fill <id> [--what|--why|--detail|--title …] [--commit|--file|--message …]
   defer <id> <milestone> · replace <id> <successor> · relink <old path> <new>
@@ -99,7 +99,7 @@ const say = words({
   init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor
   migrate [--as n=decision|risk|pointer|drop,…] [--apply] · migrate --undo · export [--always | --off]
   plan <parent> "<passo>"… [--what "<dettaglio>"]… --ref "<approvazione>"
-  start <id> · pause <id> · close <id> "<esito>" (--commit sha | --file path | --message testo)
+  start <id> · pause <id> · wait <id> "<su cosa>" · close <id> "<esito>" (--commit sha | --file path | --message testo)
   add <kind> "<titolo>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
   fill <id> [--what|--why|--detail|--title …] [--commit|--file|--message …]
   defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo>
@@ -637,6 +637,7 @@ function operation(command, args, v) {
     }
     case 'start': return a ? { op: 'start', id: a } : null
     case 'pause': return a ? { op: 'pause', id: a } : null
+    case 'wait': return a ? { op: 'wait', id: a, on: b } : null
     case 'close': return a ? { op: 'close', id: a, what: b, proof: proofs(v) } : null
     case 'fill': return a ? { op: 'fill', id: a, what: v.what?.at(-1), why: v.why, detail: v.detail, title: v.title, proof: proofs(v) } : null
     case 'add': {

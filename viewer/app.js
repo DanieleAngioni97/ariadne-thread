@@ -481,7 +481,7 @@ function Panel({ node, open, expanded, focus, onSelect, onToggle, onFocus, onClo
 }
 
 const LEGEND_KEY = 'ariadne.legend'
-const KINDS = ['active', 'done', 'todo', 'deferred', 'detour', 'decision', 'risk', 'dropped']
+const KINDS = ['active', 'done', 'todo', 'waiting', 'deferred', 'detour', 'decision', 'risk', 'dropped']
 
 /**
  * The legend behind a small button: open on the first visit, then as you left it.
@@ -635,7 +635,7 @@ function ReviewQueue({ selected, onSelect }) {
     </section>`
 }
 
-const FILTERS = ['all', 'active', 'todo', 'done', 'deferred', 'detour', 'decision', 'risk', 'dropped']
+const FILTERS = ['all', 'active', 'todo', 'waiting', 'done', 'deferred', 'detour', 'decision', 'risk', 'dropped']
 
 /**
  * Every node in graph order. Like an issue list: status chips that combine (none = all), a milestone

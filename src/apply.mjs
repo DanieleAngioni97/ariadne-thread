@@ -28,6 +28,8 @@ const say = words({
     started: (reopened, id, title) => `${reopened ? 'reopened' : 'started'} ${id} ${title}`,
     notStarted: (id, status) => `pause ${id}: the step is not started (it is ${status})`,
     paused: (id, title) => `back among the todo steps ${id} ${title}`,
+    waited: (id, title, on) => `waiting ${id} ${title}: ${on}`,
+    noWaitOn: id => `wait ${id}: say what the step waits on (ariadne wait ${id} "<what, who>")`,
     planned: (title, steps) => `plan for ${title ?? 'the project'}: ${steps}`,
     proofFor: (id, parts) => `proof for ${id}: ${parts}`,
     closed: (id, title, what) => `closed ${id} ${title}: ${what}`,
@@ -68,6 +70,8 @@ const say = words({
     started: (reopened, id, title) => `${reopened ? 'riaperto' : 'iniziato'} ${id} ${title}`,
     notStarted: (id, status) => `pause ${id}: il passo non è avviato (è ${status})`,
     paused: (id, title) => `rimesso tra i da fare ${id} ${title}`,
+    waited: (id, title, on) => `in attesa ${id} ${title}: ${on}`,
+    noWaitOn: id => `wait ${id}: scrivi su cosa aspetta il passo (ariadne wait ${id} "<cosa, chi>")`,
     planned: (title, steps) => `piano per ${title ?? 'il progetto'}: ${steps}`,
     proofFor: (id, parts) => `prova per ${id}: ${parts}`,
     closed: (id, title, what) => `chiuso ${id} ${title}: ${what}`,
@@ -90,7 +94,7 @@ const say = words({
   },
 })
 const DESCRIPTIVE = ['what', 'why', 'detail', 'title']
-const OPEN = ['todo', 'active']
+const OPEN = ['todo', 'active', 'waiting']
 
 class Refusal extends Error {}
 const refuse = message => { throw new Refusal(message) }
@@ -134,7 +138,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
 
   function start(n) {
     const reopened = n.status === 'done'
-    if (n.status !== 'active') { n.status = 'active'; touch(n) }
+    if (n.status !== 'active') { n.status = 'active'; delete n.waiting_on; touch(n) }
     state.thread.current = n.id
     log(n.id, 'start', say('started', reopened, n.id, n.title))
   }
@@ -193,6 +197,21 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       touch(n)
       if (state.thread.current === id) state.thread.current = n.parent
       log(id, 'pause', say('paused', id, n.title))
+    },
+
+    // Waiting on someone else (a team, an answer, a scheduled run): never current, the work goes on (m5.13.6).
+    wait({ id, on }) {
+      const n = get(id)
+      if (!isWork(n) || n.kind === 'milestone') refuse(say('notWork', id, n.kind))
+      if (!on) refuse(say('noWaitOn', id))
+      n.status = 'waiting'
+      n.waiting_on = on
+      touch(n)
+      log(id, 'wait', say('waited', id, n.title, on))
+      if (state.thread.current !== id) return
+      const following = g().next(id)
+      if (following) start(get(following))
+      else state.thread.current = n.parent
     },
 
     close({ id, what, proof = [] }) {

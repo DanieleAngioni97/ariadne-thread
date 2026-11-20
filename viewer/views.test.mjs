@@ -83,7 +83,7 @@ test('the list shows the nodes in graph order with their depth and milestone, fi
 })
 
 test('the list counts every kind for its filter chips', () => {
-  assert.deepEqual(listCounts(data), { all: 7, active: 2, todo: 1, done: 1, deferred: 1, detour: 1, decision: 0, risk: 0, dropped: 1 })
+  assert.deepEqual(listCounts(data), { all: 7, active: 2, todo: 1, waiting: 0, done: 1, deferred: 1, detour: 1, decision: 0, risk: 0, dropped: 1 })
 })
 
 test('the last activity of a node is its latest event', () => {
@@ -122,4 +122,8 @@ test('the list combines several kinds and one milestone; a milestone keeps its o
   assert.deepEqual(ids({ filter: new Set() }), ids({}), 'no kind chosen is every kind')
   assert.deepEqual(ids({ milestone: 'm2' }), ['m2', 'm2.1'])
   assert.deepEqual(ids({ filter: new Set(['active']), milestone: 'm1' }), ['m1', 'm1.2'])
+})
+
+test('a waiting step has a look of its own', () => {
+  assert.equal(kindOf({ kind: 'step', status: 'waiting' }), 'waiting')
 })

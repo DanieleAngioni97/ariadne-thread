@@ -393,3 +393,27 @@ test('a step added without --after goes on from the last step of its level', () 
   const decision = ok([{ op: 'add', node: { kind: 'decision', title: 'Which?', what: 'A question.', parent: 'm1' } }])
   assert.equal(parse(decision.text).find(x => x.title === 'Which?').after, undefined, 'a decision is not a step of the chain')
 })
+
+test('wait puts a step on hold for someone else: it leaves the thread, which goes on to the next step', () => {
+  // Enfinity: m2.10 paused five times while the network fix was with another team; m4.19.12 current while waiting for Monday.
+  const r = ok([{ op: 'wait', id: 'b', on: 'the network team' }])
+  const b = r.get('b')
+  assert.equal(b.status, 'waiting')
+  assert.equal(b.waiting_on, 'the network team')
+  assert.equal(r.thread.current, 'c')
+  assert.equal(r.log.at(-1).op, 'start')
+  assert.equal(r.log.find(l => l.op === 'wait').text, 'in attesa b Title b: the network team')
+})
+
+test('a waiting step keeps its container open, and start takes it back', () => {
+  const waited = ok([{ op: 'wait', id: 'b', on: 'Monday' }])
+  const closing = run([{ op: 'close', id: 'c', proof: PLAN }, { op: 'close', id: 'm1', proof: PLAN }], { text: waited.text, thread: waited.thread })
+  assert.equal(closing.ok, false)
+  const back = ok([{ op: 'start', id: 'b' }], { text: waited.text, thread: waited.thread })
+  assert.equal(back.get('b').status, 'active')
+  assert.equal(back.thread.current, 'b')
+})
+
+test('wait needs what the step waits on', () => {
+  assert.equal(run([{ op: 'wait', id: 'b' }]).ok, false)
+})

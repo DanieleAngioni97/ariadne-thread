@@ -13,6 +13,7 @@
   --done: #2f7d4f;       --done-soft: #e3f1e8;
   --active: #2459c4;     --active-soft: #e2eafb;
   --todo: #7b8591;       --todo-soft: transparent;
+  --waiting: #b7791f;    --waiting-soft: #fbf0dc;
   --deferred: #7346b8;   --deferred-soft: #eee7f8;
   --detour: #a56a0c;     --detour-soft: #f6ecd9;
   --decision: #0e7470;   --decision-soft: #dcf1ef;
@@ -34,6 +35,7 @@
   --done: #4fae74;     --done-soft: #1d3427;
   --active: #6b98f0;   --active-soft: #1d2a45;
   --todo: #8f99a5;
+  --waiting: #e0a84a; --waiting-soft: #3a2e1a;
   --deferred: #a582e0; --deferred-soft: #2c2340;
   --detour: #d49a3a;   --detour-soft: #3a2d17;
   --decision: #3fb5ae; --decision-soft: #163734;
@@ -49,6 +51,7 @@
   --done: #4fae74;     --done-soft: #1d3427;
   --active: #6b98f0;   --active-soft: #1d2a45;
   --todo: #8f99a5;
+  --waiting: #e0a84a; --waiting-soft: #3a2e1a;
   --deferred: #a582e0; --deferred-soft: #2c2340;
   --detour: #d49a3a;   --detour-soft: #3a2d17;
   --decision: #3fb5ae; --decision-soft: #163734;
@@ -143,6 +146,7 @@ button { font: inherit; color: inherit; }
 .k-done { --k: var(--done); --k-soft: var(--done-soft); }
 .k-active { --k: var(--active); --k-soft: var(--active-soft); }
 .k-todo { --k: var(--todo); --k-soft: var(--todo-soft); }
+.k-waiting { --k: var(--waiting); --k-soft: var(--waiting-soft); }
 .k-deferred { --k: var(--deferred); --k-soft: var(--deferred-soft); }
 .k-detour { --k: var(--detour); --k-soft: var(--detour-soft); }
 .k-decision { --k: var(--decision); --k-soft: var(--decision-soft); }

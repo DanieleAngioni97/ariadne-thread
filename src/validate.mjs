@@ -4,7 +4,7 @@
 
 // decision: a choice the user makes, blocking what has it in `after`; risk: a warning on its parent.
 const KINDS = ['milestone', 'step', 'list', 'point', 'detour', 'decision', 'risk']
-const STATUSES = ['todo', 'active', 'done', 'deferred', 'replaced']
+const STATUSES = ['todo', 'active', 'waiting', 'done', 'deferred', 'replaced']
 const PROOF_TYPES = ['commit', 'file', 'message']
 const AUTHORS = ['agent', 'user']
 const REFERENCES = ['parent', 'reentry', 'deferred_to', 'continues', 'replaced_by']
@@ -13,7 +13,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}/
 export const TITLE_LIMIT = 80
 
 const isStructural = n => n.kind === 'milestone' || n.kind === 'detour' || n.status === 'deferred' || n.status === 'replaced'
-const isOpen = n => n.status === 'active' || n.status === 'todo'
+const isOpen = n => n.status === 'active' || n.status === 'todo' || n.status === 'waiting'
 
 /** Returns `{ line, id, rule, message }` for every broken rule, in file order. */
 export function validate(text) {
@@ -61,6 +61,7 @@ export function validate(text) {
     if (n.kind === 'risk' && n.status === 'active') fail(n, 'risk', 'a risk is not work: todo while open, done when it is over')
     if (n.kind === 'risk' && !n.parent) fail(n, 'parent', 'a risk hangs on the node it threatens')
     if (n.status === 'replaced' && !n.replaced_by) fail(n, 'replaced_by', 'R15: a replaced node points to its successor')
+    if (n.status === 'waiting' && !n.waiting_on) fail(n, 'waiting_on', 'a waiting node says what it waits on')
     if (n.status === 'deferred' && !n.deferred_to) fail(n, 'deferred_to', 'a deferred node points to the task that resumes it')
 
     const targets = [...REFERENCES.map(f => n[f]).filter(Boolean), ...(n.after ?? [])]

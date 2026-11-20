@@ -144,3 +144,13 @@ test('the card puts the open comments first, with how to answer', () => {
   assert.ok(at > 0 && at < lines.indexOf('## M2 Design (active): Shape the tool.'), lines.join('\n'))
   assert.equal(lines[at + 1], '- g Title g: «Split it?» (rispondi: ariadne answer g "…")')
 })
+
+test('the card lists the steps waiting on someone else, apart from the work', () => {
+  const nodes = [
+    { id: 'm', kind: 'milestone', title: 'M', status: 'active', what: 'Goal.' },
+    { id: 'a', kind: 'step', title: 'Read the Monday run', status: 'waiting', waiting_on: 'the scheduled run on Monday', parent: 'm' },
+    { id: 'b', kind: 'step', title: 'B', status: 'active', parent: 'm' },
+  ]
+  const text = card(nodes, { current: 'b' })
+  assert.match(text, /## (Waiting on others|In attesa di altri)\n- a Read the Monday run: the scheduled run on Monday/)
+})

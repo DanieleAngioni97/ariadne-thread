@@ -102,3 +102,9 @@ test('a title longer than 80 characters is flagged: the details go in what', () 
   assert.deepEqual(rules(jsonl([node({ title: 'x'.repeat(81) })])), ['title'])
   assert.deepEqual(rules(jsonl([node({ title: 'x'.repeat(80) })])), [])
 })
+
+test('a waiting node says what it waits on', () => {
+  const node = { id: 'w', kind: 'step', title: 'W', status: 'waiting', what: 'W.', proof: [{ type: 'message', ref: 'chat 2026-11-20: ok' }], by: 'agent', at: '2026-11-20' }
+  assert.deepEqual(validate(JSON.stringify(node) + '\n').map(e => e.rule), ['waiting_on'])
+  assert.deepEqual(validate(JSON.stringify({ ...node, waiting_on: 'Monday' }) + '\n'), [])
+})

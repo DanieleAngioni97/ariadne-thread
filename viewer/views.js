@@ -91,7 +91,7 @@ export function listRows(data, { filter = 'all', query = '', milestone = null })
 
 /** How many nodes each filter chip would show. */
 export function listCounts(data) {
-  const counts = { all: data.nodes.length, active: 0, todo: 0, done: 0, deferred: 0, detour: 0, decision: 0, risk: 0, dropped: 0 }
+  const counts = { all: data.nodes.length, active: 0, todo: 0, waiting: 0, done: 0, deferred: 0, detour: 0, decision: 0, risk: 0, dropped: 0 }
   for (const n of data.nodes) counts[kindOf(n)] = (counts[kindOf(n)] ?? 0) + 1
   return counts
 }
