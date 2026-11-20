@@ -364,3 +364,32 @@ test('a long title written before the limit does not block changes to other node
   assert.equal(ok([{ op: 'fill', id: 'old', why: 'touching it is fine too' }], { text: legacy }).get('old').why, 'touching it is fine too')
   assert.equal(run([{ op: 'add', node: { kind: 'step', title: 'y'.repeat(120), what: 'long' } }], { text: legacy }).ok, false)
 })
+
+test('a plan on a level that has steps already goes on from the last one, not as a loose chain', () => {
+  // Enfinity m4.19: ten single-step plans, each a new chain, so the viewer drew them unlinked.
+  const r = ok([{ op: 'plan', parent: 'm1', titles: ['D', 'E'], ref: 'chat 2026-11-11: ok' }])
+  const [d, e] = parse(r.text).filter(x => x.title === 'D' || x.title === 'E')
+  assert.deepEqual(d.after, ['c'])
+  assert.deepEqual(e.after, [d.id])
+})
+
+test('a plan goes on from the end of the chain, skipping decisions, risks and replaced steps', () => {
+  const text = TEXT + [
+    n('q', { kind: 'decision', parent: 'm1', status: 'todo' }),
+    n('old', { parent: 'm1', status: 'replaced', replaced_by: 'c', after: ['c'], confirmed: OK }),
+  ].map(x => JSON.stringify(x)).join('\n') + '\n'
+  const r = ok([{ op: 'plan', parent: 'm1', titles: ['D'], ref: 'chat 2026-11-11: ok' }], { text })
+  assert.deepEqual(parse(r.text).find(x => x.title === 'D').after, ['c'])
+})
+
+test('a plan on an empty level and a first milestone stay without after', () => {
+  const r = ok([{ op: 'plan', parent: 'c', titles: ['Inside'], ref: 'chat 2026-11-11: ok' }])
+  assert.equal(parse(r.text).find(x => x.title === 'Inside').after, undefined)
+})
+
+test('a step added without --after goes on from the last step of its level', () => {
+  const r = ok([{ op: 'add', node: { kind: 'step', title: 'New', what: 'A new step.', parent: 'm1' } }])
+  assert.deepEqual(parse(r.text).find(x => x.title === 'New').after, ['c'])
+  const decision = ok([{ op: 'add', node: { kind: 'decision', title: 'Which?', what: 'A question.', parent: 'm1' } }])
+  assert.equal(parse(decision.text).find(x => x.title === 'Which?').after, undefined, 'a decision is not a step of the chain')
+})

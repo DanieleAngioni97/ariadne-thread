@@ -143,6 +143,14 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
     if (typeof title === 'string' && title.length > TITLE_LIMIT) refuse(say('longTitle', title.length))
   }
 
+  // The end of the work chain of a level: the step no sibling comes after, the latest if several. A plan
+  // or a step added later goes on from it, so the viewer draws one chain (Enfinity m4.19: ten loose ones).
+  function chainEnd(parent) {
+    const steps = nodes.filter(c => c.parent === parent && isWork(c) && c.kind !== 'milestone' && c.status !== 'replaced' && c.status !== 'deferred')
+    const before = new Set(steps.flatMap(c => c.after ?? []))
+    return steps.filter(c => !before.has(c.id)).at(-1)?.id
+  }
+
   function create(fields) {
     shortTitle(fields.title)
     const n = { ...fields, id: fields.id ?? freeId(fields.parent, fields.kind) }
@@ -159,7 +167,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
     plan({ parent, titles = [], ref }) {
       if (parent) get(parent)
       if (!ref) refuse(say('noRef'))
-      let previous
+      let previous = parent ? chainEnd(parent) : undefined
       const made = titles.map(item => {
         const { title, what, id } = typeof item === 'string' ? { title: item } : item
         const n = create({ id, kind: 'step', title, status: 'todo', parent, after: previous ? [previous] : undefined, what: what ?? title, proof: [{ type: 'message', ref }], by: 'user', at })
@@ -260,6 +268,8 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       const { start: startNow, ...fields } = node
       const detour = fields.kind === 'detour'
       const parent = 'parent' in fields ? fields.parent : fields.kind === 'milestone' ? undefined : detour ? here?.parent : here?.id
+      const end = fields.kind === 'step' && fields.after === undefined && parent ? chainEnd(parent) : undefined
+      if (end) fields.after = [end]
       const n = create({ status: startNow ? 'active' : 'todo', ...fields, parent, reentry: detour ? fields.reentry ?? here?.id : fields.reentry, proof: fields.proof ?? chatProof(), by, at })
       sign(n)
       const label = say('kind')[n.kind] ?? n.kind
