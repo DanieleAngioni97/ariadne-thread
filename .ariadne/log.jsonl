@@ -673,3 +673,5 @@
 {"at":"2026-11-20T15:32Z","id":"m5.13.6","op":"start","text":"started m5.13.6 Stato waiting"}
 {"at":"2026-11-20T15:34Z","id":"m5.13.6","op":"close","text":"closed m5.13.6 Stato waiting: stato waiting con ariadne wait, sezione nella scheda, clessidra e filtro nel viewer","proof":[{"type":"commit","ref":"9d10e9d"}]}
 {"at":"2026-11-20T15:34Z","id":"m5.13.7","op":"start","text":"started m5.13.7 Frecce implicite nel viewer"}
+{"at":"2026-11-20T15:35Z","id":"m5.13.7","op":"close","text":"closed m5.13.7 Frecce implicite nel viewer: frecce implicite tra fratelli senza after; i segnaposto dei nascosti restano collegati (verificato sul grafo di Enfinity)","proof":[{"type":"commit","ref":"f0ea8fc"}]}
+{"at":"2026-11-20T15:35Z","id":"m5.13.8","op":"start","text":"started m5.13.8 Corrente per sessione e plugin mancante"}
