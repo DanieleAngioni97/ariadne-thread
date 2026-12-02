@@ -15,7 +15,7 @@ import { fileRef, showRef } from '/src/refs.mjs'
 import { summarize } from '/src/summary.mjs'
 import { validate } from '/src/validate.mjs'
 import { StatusIcon } from './icons.js'
-import { afterClose, pin, tabsOf, unpin } from './tabs.js'
+import { afterClose, pin, tabsOf, tornOff, unpin } from './tabs.js'
 import { absoluteOf, fitTarget, keepAt, nearest, offscreen, viewportFor } from './nav.js'
 import { dayOffset, groupOf, kindOf, lastActivity, listCounts, listRows, openComments, parseLog, reviewQueue, searchNodes, timeline } from './views.js'
 import { lang, t } from './i18n.js'
@@ -76,6 +76,8 @@ load(files)
 // Which project this is, always in view: its folder's name in the bar and first in the tab's title.
 const PROJECT = projectName(ROOT)
 const SHARED = sharedProject(location.pathname)
+// A project torn off the tab bar into a window of its own shows no tabs.
+const DETACHED = new URLSearchParams(location.search).has('detached')
 document.title = pageTitle(PROJECT)
 
 document.documentElement.lang = lang
@@ -372,6 +374,18 @@ function Tabs() {
     return () => clearInterval(timer)
   }, [])
   const tabs = tabsOf(list, pinned, SHARED)
+  const bar = useRef(null)
+  // A link dropped on the page would open it here: while a tab is dragged, the page takes no drop.
+  useEffect(() => {
+    const hold = e => { if (e.dataTransfer?.types.includes('application/x-ariadne-tab')) e.preventDefault() }
+    window.addEventListener('dragover', hold)
+    window.addEventListener('drop', hold)
+    return () => { window.removeEventListener('dragover', hold); window.removeEventListener('drop', hold) }
+  }, [])
+  const tearOff = (e, id) => {
+    if (!tornOff(e, bar.current.getBoundingClientRect(), window)) return
+    window.open(`/p/${encodeURIComponent(id)}/?detached`, `ariadne-${id}`, 'popup,width=1200,height=800')
+  }
   const close = (e, id) => {
     e.preventDefault()
     e.stopPropagation()
@@ -379,10 +393,11 @@ function Tabs() {
     if (id === SHARED) location.href = afterClose(tabs, id)
   }
   return html`
-    <nav class="tabs" aria-label=${t.tabs.label}>
+    <nav class="tabs" aria-label=${t.tabs.label} ref=${bar}>
       ${tabs.map(tab => html`
         <a key=${tab.id} class=${`tab ${tab.current ? 'tab-current' : ''}`} href=${`/p/${encodeURIComponent(tab.id)}/`}
-          aria-current=${tab.current ? 'page' : undefined} title=${tab.live ? `${tab.name} · ${t.tabs.live}` : tab.name}>
+          draggable="true" onDragStart=${e => e.dataTransfer.setData('application/x-ariadne-tab', tab.id)} onDragEnd=${e => tearOff(e, tab.id)}
+          aria-current=${tab.current ? 'page' : undefined} title=${`${tab.live ? `${tab.name} · ${t.tabs.live}` : tab.name}\n${t.tabs.tear}`}>
           ${tab.live && html`<span class="tab-live" aria-label=${t.tabs.live}></span>`}
           <span class="tab-name">${tab.name}</span>
           ${tab.toConfirm > 0 && html`<span class="tab-count" title=${t.projects.toConfirm(tab.toConfirm)}>${tab.toConfirm}</span>`}
@@ -1150,8 +1165,8 @@ function App() {
 
   return html`
     <${Ctx.Provider} value=${ctx}>
-      <div class=${`shell ${SHARED ? 'has-tabs' : ''} ${panelOpen && node ? 'panel-open' : ''}`}>
-        ${SHARED && html`<${Tabs} />`}
+      <div class=${`shell ${SHARED && !DETACHED ? 'has-tabs' : ''} ${panelOpen && node ? 'panel-open' : ''}`}>
+        ${SHARED && !DETACHED && html`<${Tabs} />`}
         <header class="bar">
           <div class="brand">
             <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">

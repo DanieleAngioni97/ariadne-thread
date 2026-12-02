@@ -44,3 +44,16 @@ export function afterClose(tabs, id) {
   const next = tabs[i + 1] ?? tabs[i - 1]
   return next ? `/p/${encodeURIComponent(next.id)}/` : '/'
 }
+
+// How far from the bar a dragged tab must land to tear off, so a slip of the hand does not open a window.
+const TEAR_PX = 40
+
+/**
+ * Whether a tab dropped at `drop` (a dragend event's client and screen points) tore off: beyond the
+ * window (`win`: its screen position and outer size), or farther than TEAR_PX above or below the bar
+ * (`bar`: its client top and bottom).
+ */
+export function tornOff({ clientY, screenX, screenY }, bar, win) {
+  const outside = screenX < win.screenX || screenX > win.screenX + win.outerWidth || screenY < win.screenY || screenY > win.screenY + win.outerHeight
+  return outside || clientY > bar.bottom + TEAR_PX || clientY < bar.top - TEAR_PX
+}

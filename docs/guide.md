@@ -153,7 +153,8 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
 - **Tabs** above the bar, on the shared viewer: one per project you work on, to switch with a click. A
   project has a tab while a Claude Code session is open in it (the dot), or once you opened it here (it
   stays, in this browser, until you close it with its x); the number is what waits for your confirmation,
-  and *+* goes to the index.
+  and *+* goes to the index. Drag a tab out of the bar to open its project in a window of its own,
+  without tabs.
 - **The project's name** is always in the bar, next to the logo, and first in the tab's title. On the
   shared viewer it is a menu to switch project or go back to the index.
 - **Views:** Graph, Timeline (the diary by day), List (every node by kind) and *To confirm*, where you
@@ -168,7 +169,7 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
   box for your comments.
 - **Keys:** arrows move between steps, Enter opens or closes a container, `/` searches, Esc closes the panel.
 - **Settings** (the gear): theme, language and the level the page opens at.
-- **Address:** `?view=graph|timeline|list`, `?level=milestones|path|all`, `?select=<id>`, `?lang=en|it`.
+- **Address:** `?view=graph|timeline|list`, `?level=milestones|path|all`, `?select=<id>`, `?lang=en|it`, `?detached` (no tabs).
 
 The page reads `.ariadne/` every few seconds, so it follows the work as it happens. It loads React and
 ELK from a CDN: it needs the network. The servers listen on 127.0.0.1 only, and your acts from the page

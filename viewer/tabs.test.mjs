@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { afterClose, pin, readPinned, tabsOf, unpin } from './tabs.js'
+import { afterClose, pin, readPinned, tabsOf, tornOff, unpin } from './tabs.js'
 
 const memory = (init = {}) => {
   const m = new Map(Object.entries(init))
@@ -45,4 +45,14 @@ test('closing the tab on screen moves to its right neighbour, else its left one,
   assert.equal(afterClose(tabs, 'brick'), '/p/comet/')
   assert.equal(afterClose(tabs, 'comet'), '/p/brick/')
   assert.equal(afterClose([{ id: 'solo' }], 'solo'), '/')
+})
+
+test('a tab dragged out of the bar tears off; dropped near it, it stays', () => {
+  const bar = { top: 0, bottom: 36 }
+  const win = { screenX: 100, screenY: 50, outerWidth: 1200, outerHeight: 800 }
+  const at = (clientX, clientY, screenX = 100 + clientX, screenY = 130 + clientY) => ({ clientX, clientY, screenX, screenY })
+  assert.equal(tornOff(at(200, 20), bar, win), false, 'still on the bar')
+  assert.equal(tornOff(at(200, 70), bar, win), false, 'just below it')
+  assert.equal(tornOff(at(200, 120), bar, win), true, 'well inside the page')
+  assert.equal(tornOff(at(0, 0, 1500, 300), bar, win), true, 'beyond the window, wherever the browser puts the client point')
 })
