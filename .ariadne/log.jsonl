@@ -736,3 +736,4 @@
 {"at":"2026-12-02T11:32Z","id":"m11.2","op":"close","text":"closed m11.2 Guida d'uso completa: docs/guide.md covers concepts, every command, viewer, hooks, branches, migration, export and doctor","proof":[{"type":"commit","ref":"5cd6dbf"}]}
 {"at":"2026-12-02T11:32Z","id":"m11.3","op":"start","text":"started m11.3 README come porta d'ingresso"}
 {"at":"2026-12-02T11:32Z","id":"m11.3","op":"close","text":"closed m11.3 README come porta d'ingresso: README with install, a two-minute try, what you can say and links to guide and architecture","proof":[{"type":"commit","ref":"ebbeed2"}]}
+{"at":"2026-12-02T11:33Z","id":"m11","op":"fill","text":"proof for m11: commit bf19e7a","proof":[{"type":"commit","ref":"bf19e7a"}]}
