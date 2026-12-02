@@ -102,6 +102,20 @@ test('init says how to turn the band on when Claude Code does not load hooks mod
   assert.doesNotMatch(init('1').stdout, /CLAUDE_CODE_ENABLE_FUNCTION_HOOKS/)
 })
 
+test('init and every session start register the project; ariadne projects lists them and marks the gone ones', () => {
+  const home = mkdtempSync(join(tmpdir(), 'ariadne-home-'))
+  const env = { ...process.env, ARIADNE_HOME: home, ARIADNE_NOW: '2026-12-02T10:00Z' }
+  const as = (dir, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env })
+  const first = project()
+  as(first, 'init')
+  const second = project({ graph: GOOD, thread: { current: 'b' } })
+  as(second, 'card', '--hook')
+  const listed = as(first, 'projects').stdout
+  for (const dir of [first, second]) assert.ok(listed.includes(dir), `${dir} missing: ${listed}`)
+  rmSync(second, { recursive: true })
+  assert.match(as(first, 'projects').stdout, /non trovato/)
+})
+
 test('bin/ariadne runs the CLI by name, as the plugin puts it on the PATH of Claude\'s Bash', () => {
   const dir = project()
   const r = spawnSync('ariadne', ['init'], { cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${join(CLI, '..')}:${process.env.PATH}` } })

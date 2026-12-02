@@ -24,6 +24,7 @@ import { elsewhere, preview, propose, readLog, readState } from '../src/migrate.
 import { exportLog, exportState, isGenerated } from '../src/export.mjs'
 import { beforeClear, clearReport, onlyInChat } from '../src/chat.mjs'
 import { browserCommand, openViewer } from '../src/open.mjs'
+import { listProjects, register } from '../src/projects.mjs'
 import { keepOut, mergeByUnion, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
 import { summarize } from '../src/summary.mjs'
@@ -51,7 +52,7 @@ if (!process.env.ARIADNE_LANG) {
 const say = words({
   en: {
     usage: `usage: ariadne <command>
-  init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor
+  init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor · projects
   migrate [--as n=decision|risk|pointer|drop,…] [--apply] · migrate --undo · export [--always | --off]
   plan <parent> "<step>"… [--what "<detail>"]… --ref "<approval>"
   start <id> · pause <id> · wait <id> "<on what>" · close <id> "<outcome>" (--commit sha | --file path | --message text)
@@ -84,6 +85,8 @@ const say = words({
     unknown: id => `ariadne: node ${id} not found`,
     noSummary: error => `ariadne: summary unavailable (${error})`,
     noCard: error => `ariadne: card unavailable (${error})`,
+    noProjects: 'ariadne: no project registered yet (init or a Claude Code session registers it)',
+    missing: 'not found',
     noBand: error => `⚠ ariadne: band unavailable (${error})`,
     noSync: error => `ariadne: sync failed (${error})`,
     otherSession: id => `(this position was left by another session: ariadne start <id> takes your own; ${id} stays theirs)`,
@@ -100,7 +103,7 @@ const say = words({
   },
   it: {
     usage: `uso: ariadne <comando>
-  init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor
+  init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor · projects
   migrate [--as n=decision|risk|pointer|drop,…] [--apply] · migrate --undo · export [--always | --off]
   plan <parent> "<passo>"… [--what "<dettaglio>"]… --ref "<approvazione>"
   start <id> · pause <id> · wait <id> "<su cosa>" · close <id> "<esito>" (--commit sha | --file path | --message testo)
@@ -133,6 +136,8 @@ const say = words({
     unknown: id => `ariadne: nodo ${id} non trovato`,
     noSummary: error => `ariadne: riassunto non disponibile (${error})`,
     noCard: error => `ariadne: scheda non disponibile (${error})`,
+    noProjects: "ariadne: nessun progetto registrato (lo registrano init o una sessione di Claude Code)",
+    missing: 'non trovato',
     noBand: error => `⚠ ariadne: banda non disponibile (${error})`,
     noSync: error => `ariadne: sync non riuscito (${error})`,
     otherSession: id => `(posizione lasciata da un'altra sessione: ariadne start <id> prende la tua; ${id} resta sua)`,
@@ -473,9 +478,24 @@ function bandJson(review) {
   console.log(JSON.stringify({ viewer: viewerPort(process.cwd()), rows: band({ text, thread, log, review: Number.isInteger(index) ? index : null }) }))
 }
 
+/** Puts this project in the registry of the shared viewer (m7.3); a registry it cannot write never stops the caller. */
+function track() {
+  try {
+    register(process.cwd(), { at: now() })
+  } catch {}
+}
+
+/** The registered projects, one per line: id, folder, last seen; the gone ones marked. */
+function projectsOut() {
+  const all = listProjects()
+  if (!all.length) return console.log(say('noProjects'))
+  for (const p of all) console.log([p.id, p.root, p.seen, p.missing && say('missing')].filter(Boolean).join('  '))
+}
+
 /** Makes the current directory an ariadne project; running it again changes nothing. */
 function init() {
   mkdirSync('.ariadne', { recursive: true })
+  track()
   for (const name of ['STATE.md', 'local.json']) keepOut(process.cwd(), name)
   mergeByUnion(process.cwd())
   console.log(say('ready'))
@@ -488,6 +508,7 @@ function init() {
 
 /** The card at the start of a session; with `hook`, the session remembers the summary it stands for. */
 function cardOut(hook) {
+  if (hook) track()
   if (!existsSync(GRAPH)) return console.log(say('noGraph'))
   const nodes = parse(readFileSync(GRAPH, 'utf8'))
   const thread = readThread(nodes)
@@ -723,6 +744,7 @@ const quiet = !existsSync('.ariadne') && (values.hook || command === 'band')
 if (quiet && command === 'band') console.log(JSON.stringify({ viewer: viewerPort(process.cwd()), rows: [] }))
 else if (quiet) {}
 else if (command === 'init') init()
+else if (command === 'projects') projectsOut()
 else if (command === 'summary') {
   try {
     summary(values.hook)
