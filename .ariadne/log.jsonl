@@ -715,3 +715,5 @@
 {"at":"2026-12-02T11:04Z","id":"m7.3","op":"start","text":"started m7.3 Registro dei progetti"}
 {"at":"2026-12-02T11:06Z","id":"m7.3","op":"close","text":"closed m7.3 Registro dei progetti: registry in ~/.ariadne/projects.json, filled by init and session start; ariadne projects lists it","proof":[{"type":"commit","ref":"883b572"}]}
 {"at":"2026-12-02T11:06Z","id":"m7.4","op":"start","text":"started m7.4 Pagina indice dei progetti"}
+{"at":"2026-12-02T11:10Z","id":"m7.4","op":"close","text":"closed m7.4 Pagina indice dei progetti: view --all on 8790, index of projects, projects under /p/<id>/, token on /act","proof":[{"type":"commit","ref":"3e41b82"}]}
+{"at":"2026-12-02T11:10Z","id":"m7.5","op":"start","text":"started m7.5 Nome e cambio progetto nel viewer"}
