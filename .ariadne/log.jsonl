@@ -761,3 +761,5 @@
 {"at":"2026-12-02T12:01Z","id":"m7.8","op":"move","text":"moved m7.8 under m12 (your correction)"}
 {"at":"2026-12-02T12:03Z","id":"m12.1","op":"close","text":"closed m12.1 Sessioni aperte nel registro: registry tracks open sessions; /projects reports live; SessionEnd hook","proof":[{"type":"commit","ref":"a332fc9"}]}
 {"at":"2026-12-02T12:03Z","id":"m12.2","op":"start","text":"started m12.2 Barra di schede dei progetti"}
+{"at":"2026-12-02T12:06Z","id":"m12.2","op":"close","text":"closed m12.2 Barra di schede dei progetti: tab bar on the shared viewer, live and pinned projects, tried in Chromium","proof":[{"type":"commit","ref":"fb2a579"}]}
+{"at":"2026-12-02T12:06Z","id":"m12.3","op":"start","text":"started m12.3 Scheda staccabile"}
