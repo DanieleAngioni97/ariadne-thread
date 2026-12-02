@@ -739,3 +739,6 @@
 {"at":"2026-12-02T11:33Z","id":"m11","op":"fill","text":"proof for m11: commit bf19e7a","proof":[{"type":"commit","ref":"bf19e7a"}]}
 {"at":"2026-12-02T11:35Z","id":"m11","op":"plan","text":"plan for Documentazione e guida: Revisione clear-reasoning dei documenti → Regola: documentazione sempre aggiornata"}
 {"at":"2026-12-02T11:35Z","id":"m11.4","op":"start","text":"started m11.4 Revisione clear-reasoning dei documenti"}
+{"at":"2026-12-02T11:38Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit 207004e","proof":[{"type":"commit","ref":"207004e"}]}
+{"at":"2026-12-02T11:38Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit b11574e","proof":[{"type":"commit","ref":"b11574e"}]}
+{"at":"2026-12-02T11:38Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit 4ef4dbb","proof":[{"type":"commit","ref":"4ef4dbb"}]}
