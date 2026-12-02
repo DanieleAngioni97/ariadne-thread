@@ -6,10 +6,10 @@ import {
 import ELK from 'elkjs'
 import htm from 'htm'
 
-import { parse } from '../src/graph.mjs'
-import { fileRef, showRef } from '../src/refs.mjs'
-import { summarize } from '../src/summary.mjs'
-import { validate } from '../src/validate.mjs'
+import { parse } from '/src/graph.mjs'
+import { fileRef, showRef } from '/src/refs.mjs'
+import { summarize } from '/src/summary.mjs'
+import { validate } from '/src/validate.mjs'
 import { StatusIcon } from './icons.js'
 import { absoluteOf, fitTarget, keepAt, nearest, offscreen, viewportFor } from './nav.js'
 import { dayOffset, groupOf, kindOf, lastActivity, listCounts, listRows, openComments, parseLog, reviewQueue, searchNodes, timeline } from './views.js'
@@ -79,7 +79,9 @@ globalThis.ARIADNE_LANG = lang
 
 // Your acts on the graph go through the viewer's server, as you (m6.19): null when done, else the refusal.
 // The page then reads the files again at once instead of at the next tick.
-const act = body => fetch('act', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ariadne-act': '1' }, body: JSON.stringify(body) })
+// The server's token, in a meta of the page it served: /act takes nothing else (m7.4).
+const TOKEN = document.querySelector('meta[name="ariadne-token"]')?.content ?? ''
+const act = body => fetch('act', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ariadne-act': TOKEN }, body: JSON.stringify(body) })
   .then(async r => {
     if (!r.ok) return (await r.text()) || String(r.status)
     dispatchEvent(new Event('ariadne:changed'))

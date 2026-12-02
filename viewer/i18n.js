@@ -25,6 +25,14 @@ export const STRINGS = {
       plan: 'Plan not proposed yet: the agent proposes it when the milestone opens.',
       list: 'No points: the list fills up when you approve the points.',
     },
+    projects: {
+      title: 'Projects followed by ariadne',
+      empty: 'No project yet: run ariadne init in one, or start a Claude Code session there.',
+      idle: 'no current step',
+      toConfirm: k => `${k} to confirm`,
+      last: at => `last change ${at}`,
+      missing: 'folder not found',
+    },
     agentReads: 'What the agent reads',
     compactHint: 'Hidden step kept in view: a step on show is linked to it',
     more: {
@@ -130,6 +138,14 @@ export const STRINGS = {
       plan: "Piano non ancora proposto: l'agente lo propone quando si apre la milestone.",
       list: 'Nessun punto: la lista si riempie quando approvi i punti.',
     },
+    projects: {
+      title: 'Progetti seguiti da ariadne',
+      empty: 'Ancora nessun progetto: lancia ariadne init in uno, o apri lì una sessione di Claude Code.',
+      idle: 'nessun passo corrente',
+      toConfirm: k => `${k} da confermare`,
+      last: at => `ultima modifica ${at}`,
+      missing: 'cartella non trovata',
+    },
     agentReads: "Cosa legge l'agente",
     compactHint: 'Passo nascosto lasciato in vista: un passo mostrato è collegato a lui',
     more: {
@@ -223,9 +239,9 @@ export function pickLang(param, configured, browser) {
   return STRINGS[wanted] ? wanted : 'en'
 }
 
-// In the page the project's config comes from the viewer's server; under node there is none.
+// In the page the project's config comes from the viewer's server, next to the page (/p/<id>/ on the shared one); under node there is none.
 const configured = globalThis.location
-  ? await fetch('/.ariadne/config.json').then(r => (r.ok ? r.json() : {}), () => ({})).then(c => c.lang, () => undefined)
+  ? await fetch('.ariadne/config.json').then(r => (r.ok ? r.json() : {}), () => ({})).then(c => c.lang, () => undefined)
   : undefined
 const chosen = readSettings(globalThis.localStorage ?? null).lang
 export const lang = pickLang(new URLSearchParams(globalThis.location?.search ?? '').get('lang') ?? (chosen === 'auto' ? null : chosen), configured, globalThis.navigator?.language)

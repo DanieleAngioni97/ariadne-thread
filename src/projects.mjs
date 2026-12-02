@@ -6,6 +6,8 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFil
 import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 
+import { makeGraph, parse } from './graph.mjs'
+
 const defaultHome = () => process.env.ARIADNE_HOME || join(homedir(), '.ariadne')
 const fileOf = home => join(home, 'projects.json')
 
@@ -64,4 +66,33 @@ export function register(root, { home, at }) {
 /** Every registered project, `missing` when its folder or its .ariadne/ is gone. */
 export function listProjects({ home } = {}) {
   return read(home ?? defaultHome()).map(p => ({ ...p, missing: !existsSync(join(p.root, '.ariadne')) }))
+}
+
+/**
+ * Where a project stands, for its card in the index of the shared viewer (m7.4): its milestone and
+ * current step, how many nodes wait for your confirmation, the time of the last change in its log.
+ */
+export function overview(root) {
+  const read = name => {
+    try {
+      return readFileSync(join(root, '.ariadne', name), 'utf8')
+    } catch {
+      return ''
+    }
+  }
+  const nodes = parse(read('graph.jsonl'))
+  const g = makeGraph(nodes)
+  let at = null
+  try {
+    at = JSON.parse(read('thread.json')).current ?? null
+  } catch {}
+  const here = at ? g.get(at) : null
+  const outward = here ? [here.id, ...g.containers(here.id)] : []
+  const milestone = outward.map(g.get).find(n => n.kind === 'milestone') ?? (outward.length ? g.get(outward.at(-1)) : null)
+  let last = null
+  try {
+    last = JSON.parse(read('log.jsonl').trimEnd().split('\n').at(-1)).at ?? null
+  } catch {}
+  const brief = n => (n ? { id: n.id, title: n.title } : null)
+  return { milestone: brief(milestone), current: brief(here), toConfirm: nodes.filter(n => n.review).length, last }
 }

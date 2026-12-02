@@ -569,3 +569,16 @@ button { font: inherit; color: inherit; }
 /* A hidden step kept in view because a shown one is linked to it (m10.2): small, no meta, quieter. */
 .step.is-compact { gap: 6px; padding: 0 10px; border-left-width: 4px; opacity: 0.8; }
 .step.is-compact .title { font-size: 12px; font-weight: 500; }
+
+/* The index of the shared viewer (m7.4): one card per project. */
+.projects-page { overflow: auto; }
+.projects { max-width: 760px; margin: 48px auto; padding: 0 24px; }
+.projects h1 { font-size: 22px; margin: 0 0 20px; }
+.projects ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.project { padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.project .name { font-size: 17px; font-weight: 700; color: var(--ink); }
+.project .root { font-size: 12px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.project .where { font-size: 14px; margin-top: 8px; }
+.project .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.project.is-missing { opacity: 0.6; }
+.projects .empty { color: var(--muted); }

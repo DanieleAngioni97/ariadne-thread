@@ -28,7 +28,7 @@ import { listProjects, register } from '../src/projects.mjs'
 import { keepOut, mergeByUnion, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
 import { summarize } from '../src/summary.mjs'
-import { PACKAGE, serve } from '../src/serve.mjs'
+import { PACKAGE, serve, serveAll } from '../src/serve.mjs'
 import { opsFromCommits, threadLines, untracked } from '../src/trailers.mjs'
 import { validate } from '../src/validate.mjs'
 
@@ -61,7 +61,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successor> · relink <old path> <new>
   move <id> <parent> [--after a,b] · undo · confirm <id>|--all · reject <id> [successor]
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] · open [id] [--port n] · band [--review i] · check --clear
+  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] · band [--review i] · check --clear
   --by user: the action comes from you (move, undo, confirm and reject always do)`,
     migrated: 'ariadne migrate: done · every new node waits for your confirmation (ariadne open) · to go back: ariadne migrate --undo',
     exported: always => `ariadne export: STATE.md and LOG.md written from the thread${always ? ', and kept in step with every change (export --off to stop)' : ''}`,
@@ -112,7 +112,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo>
   move <id> <parent> [--after a,b] · undo · confirm <id>|--all · reject <id> [successore]
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] · open [id] [--port n] · band [--review i] · check --clear
+  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,
     noFile: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? ariadne fill ${id} --file <percorso>[#sezione]`,
     migrated: 'ariadne migrate: fatto · ogni nodo nuovo aspetta la tua conferma (ariadne open) · per tornare indietro: ariadne migrate --undo',
@@ -164,6 +164,8 @@ const FLAGS = {
 const USER_OPS = ['move', 'undo', 'confirm', 'reject', 'comment']
 
 // ARIADNE_NOW fixes the clock, so the evaluation generator writes the same bytes on every run.
+// The shared viewer's port (m7.4): fixed, so the index of every project is always at one address.
+const SHARED_PORT = 8790
 const now = () => process.env.ARIADNE_NOW || new Date().toISOString().slice(0, 16) + 'Z'
 
 /** The thread, with this session's own current node when it has one: parallel sessions do not share it. */
@@ -797,6 +799,16 @@ else if (command === 'doctor') {
 else if (command === 'migrate') migrate(values)
 else if (command === 'export') exportCommand(values)
 else if (command === 'log') showLog(Number(args[0]) || undefined)
+else if (command === 'view' && values.all) {
+  // The shared viewer (m7.4): every registered project, on a fixed port so the index has one address.
+  const port = Number(values.port) || SHARED_PORT
+  serveAll(port)
+    .on('listening', () => console.log(say('viewing', port)))
+    .on('error', error => {
+      console.error(say('notStarted', error.code === 'EADDRINUSE' ? say('taken', port) : error.message))
+      process.exitCode = 1
+    })
+}
 else if (command === 'view') {
   const root = process.cwd()
   const fixed = Boolean(values.port)
