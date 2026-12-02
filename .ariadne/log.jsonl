@@ -729,3 +729,7 @@
 {"at":"2026-12-02T11:27Z","id":"m7.9","op":"move","text":"moved m7.9 under m12 (your correction)"}
 {"at":"2026-12-02T11:27Z","id":"m7","op":"replace","text":"replaced m7 Un viewer per tutti i progetti with m10"}
 {"at":"2026-12-02T11:27Z","id":"m11.1","op":"start","text":"started m11.1 Documentazione del codice"}
+{"at":"2026-12-02T11:29Z","id":"m11","op":"fill","text":"proof for m11: message chat 2026-12-02: «procedi pure»: chiusa la 0.3.0, m7.8 e m7.9 in m12 Viewer curato, si parte dalla documentazione","proof":[{"type":"message","ref":"chat 2026-12-02: «procedi pure»: chiusa la 0.3.0, m7.8 e m7.9 in m12 Viewer curato, si parte dalla documentazione"}]}
+{"at":"2026-12-02T11:30Z","id":"m11.1","op":"fill","text":"proof for m11.1: commit 8f8c569","proof":[{"type":"commit","ref":"8f8c569"}]}
+{"at":"2026-12-02T11:30Z","id":"m11.1","op":"close","text":"closed m11.1 Documentazione del codice: English heads and docs on public functions; docs/architecture.md","proof":[{"type":"commit","ref":"4c92674"}]}
+{"at":"2026-12-02T11:30Z","id":"m11.2","op":"start","text":"started m11.2 Guida d'uso completa"}
