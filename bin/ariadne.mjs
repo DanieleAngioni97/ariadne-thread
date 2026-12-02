@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// ariadne: the command line over .ariadne/ in the current directory.
-// Commands: docs/implementazione.md § m3.5 and § m3.6. `card`, `summary` and `sync` always exit 0: a hook must
-// never block the prompt or a tool call.
+// ariadne: the command line over the .ariadne/ thread (graph, thread, log) of the project it runs in, found
+// from the current folder up to the git root. Commands: the `usage` text, docs/implementazione.md § m3.5 and § m3.6.
+// `card`, `summary`, `sync`, `check` and `band` never exit non-zero on a failure: a hook must never block the
+// prompt or a tool call.
 
 import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -163,9 +164,9 @@ const FLAGS = {
 }
 const USER_OPS = ['move', 'undo', 'confirm', 'reject', 'comment']
 
-// ARIADNE_NOW fixes the clock, so the evaluation generator writes the same bytes on every run.
 // The shared viewer's port (m7.4): fixed, so the index of every project is always at one address.
 const SHARED_PORT = 8790
+// ARIADNE_NOW fixes the clock, so the evaluation generator writes the same bytes on every run.
 const now = () => process.env.ARIADNE_NOW || new Date().toISOString().slice(0, 16) + 'Z'
 
 /** The thread, with this session's own current node when it has one: parallel sessions do not share it. */
@@ -222,7 +223,7 @@ function commitFiles() {
   return { get: ref => all.find(([sha]) => sha.startsWith(ref))?.slice(1).filter(Boolean) }
 }
 
-/** Rewrites .ariadne/STATE.md, the view for Read and grep; a .gitignore keeps it out of git. */
+/** Rewrites .ariadne/STATE.md, the view for Read and grep (a .gitignore keeps it out of git), and the root STATE.md and LOG.md when `export` is on. */
 function writeView(nodes, thread) {
   writeFileSync(VIEW, view(nodes, thread, commitFiles()) + '\n')
   keepOut(process.cwd(), 'STATE.md')
@@ -365,6 +366,7 @@ const headFile = () => { const d = gitOut('rev-parse', '--git-dir'); return d &&
 const readOr = file => (existsSync(file) ? readFileSync(file, 'utf8') : '')
 const threadOf = text => { try { return JSON.parse(text) } catch { return {} } }
 
+/** The thread files of this checkout, as text (graph, log) and as an object (thread). */
 function workingState() {
   return { graph: readOr(GRAPH), log: readOr(LOG), thread: threadOf(readOr(THREAD)) }
 }
@@ -376,6 +378,7 @@ function stateAt(rev) {
   return { graph, log: gitOut('show', `${rev}:${LOG}`) ?? '', thread: threadOf(gitOut('show', `${rev}:${THREAD}`) ?? '') }
 }
 
+/** Writes `state` (as `workingState` returns it) into the live copy shared by the worktrees. */
 function saveLive(state) {
   const dir = liveDir()
   if (!dir) return
@@ -445,6 +448,7 @@ function commit(ops, by, at = now()) {
   return r
 }
 
+/** Applies the operations of a command and prints their log lines; exits 1 on refusal, warns about closes whose result lives only in the chat. */
 function run(ops, by) {
   // No hook ever reached this session: the plugin did not load (Enfinity, 18/11), so nothing tracks the work.
   const session = process.env.CLAUDE_CODE_SESSION_ID
@@ -537,6 +541,7 @@ function summary(hook) {
   console.log(text)
 }
 
+/** The summary line, plus a warning for an invalid graph and for commits without `Thread:`. */
 function summaryText() {
   const text = readFileSync(GRAPH, 'utf8')
   const nodes = parse(text)
@@ -635,6 +640,7 @@ function endOfTurn() {
   console.log(JSON.stringify({ decision: 'block', reason: `ariadne: ${reasons.join('\n')}` }))
 }
 
+/** Prints `show` or `why` for node `id`; exits 1 when the node does not exist. */
 function inspect(fn, id) {
   const text = fn(parse(readFileSync(GRAPH, 'utf8')), id)
   if (text === null) {
@@ -654,6 +660,7 @@ function readRef(path) {
   }
 }
 
+/** `validate`: checks the graph file and the file proofs it points to; prints the errors and exits 1, or prints ok. */
 function check(file = GRAPH) {
   const text = readFileSync(file, 'utf8')
   const errors = validate(text)
@@ -667,6 +674,7 @@ function check(file = GRAPH) {
   console.log(`${file}: ok`)
 }
 
+/** `log`: prints the last `n` events of the diary, one line each. */
 function showLog(n = 20) {
   if (!existsSync(LOG)) return
   const entries = readFileSync(LOG, 'utf8').trimEnd().split('\n').filter(Boolean).map(l => JSON.parse(l))

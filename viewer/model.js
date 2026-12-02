@@ -1,4 +1,5 @@
-// Pure graph logic for the viewer spike: which nodes show, which edges join them, where the thread runs.
+// Pure graph logic of the viewer, no DOM: which nodes show, which edges join them, where the thread runs,
+// and the derived facts the panel reads (progress, deferrals, files, anomalies). Input is the `fromGraph` shape.
 
 const byId = data => new Map(data.nodes.map(n => [n.id, n]))
 
@@ -39,6 +40,7 @@ export function defaultExpanded(data) {
   return new Set(containers(byId(data), data.current).reverse())
 }
 
+/** Whether any node has `id` as its parent. */
 export function hasChildren(data, id) {
   return data.nodes.some(n => n.parent === id)
 }
@@ -75,11 +77,6 @@ function anchorOf(data, live) {
 }
 
 /**
- * The children of `level` that show, at most `limit` in a window around the anchor, and what hides:
- * `above` and `below` the window, `replaced` (hidden until asked, R15, then in `tail` at the end). `revealed` holds the levels
- * opened in full (their id, '' for the top) and those showing their replaced steps (`replaced:<id>`).
- */
-/**
  * Siblings in the order of the plan: each one after the siblings it comes `after`, file order between
  * the rest. `move` changes `after` but not the file, so the file alone would mix far-apart steps.
  */
@@ -96,6 +93,11 @@ function planOrder(kids) {
   return out
 }
 
+/**
+ * The children of `level` that show, at most `limit` in a window around the anchor, and what hides:
+ * `above` and `below` the window, `replaced` (hidden until asked, R15, then in `tail` at the end). `revealed` holds the levels
+ * opened in full (their id, '' for the top) and those showing their replaced steps (`replaced:<id>`).
+ */
 function levelWindow(data, level, { limit = Infinity, revealed = new Set() } = {}) {
   const key = level ?? ''
   const kids = planOrder(childrenOf(data, level))
@@ -188,6 +190,7 @@ function walk(data, expanded, focus, options) {
   return keep.size ? walkOnce(data, expanded, focus, options, keep) : first
 }
 
+/** The nodes to draw, in display order, with `more` markers for hidden runs; `focus` limits the view to one node's subtree. */
 export function visibleNodes(data, expanded, focus = null, options = {}) {
   return walk(data, expanded, focus, options).nodes
 }

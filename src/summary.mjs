@@ -44,6 +44,7 @@ function usefulFiles(g, id) {
 /** Rough token count, the same estimate as the prototype: characters / 4. */
 export const tokens = text => Math.ceil(text.length / 4)
 
+/** The per-turn summary: where you are, what it comes from, what is next. Dependencies are dropped, farthest first, to stay under `LIMIT` tokens. */
 export function summarize(nodes, thread) {
   const g = makeGraph(nodes)
   const current = g.get(thread.current)

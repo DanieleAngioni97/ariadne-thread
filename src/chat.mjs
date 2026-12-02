@@ -52,6 +52,7 @@ export function beforeClear({ nodes, thread, status = '' }) {
   return { uncommitted, chat, outside }
 }
 
+/** The warning for the result of `beforeClear`, or the all-clear line when nothing would be lost. */
 export function clearReport({ uncommitted, chat, outside }) {
   if (!uncommitted.length && !chat.length && !outside.length) return say('safe')
   return [

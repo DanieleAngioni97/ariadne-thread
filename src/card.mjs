@@ -42,6 +42,7 @@ function filesOf(node, files) {
   return [...new Set(own.filter(f => !f.startsWith('.ariadne/')))].sort().slice(0, MAX_FILES)
 }
 
+/** The card text for `thread`: `full` writes every milestone in full, `brief` (0-2) shortens the others; `files` maps a commit to the files it touched. */
 export function render(nodes, thread, files = new Map(), { full = false, brief = 0 } = {}) {
   const g = makeGraph(nodes)
   const current = g.get(thread.current)

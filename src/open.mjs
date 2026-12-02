@@ -1,4 +1,4 @@
-// «Apri il grafo» (specifica § Banda): opens the viewer in the browser, starting it first when this
+// The "open the graph" action (specifica § Banda): opens the viewer in the browser, starting it first when this
 // project's viewer is not up. The port, the server and the browser come in as functions, so this stays testable.
 
 import { words } from './i18n.mjs'

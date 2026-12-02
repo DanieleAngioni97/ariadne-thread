@@ -1,3 +1,7 @@
+// The ariadne viewer page: draws the project's thread as a graph and acts on it.
+// Data: the viewer server (`ariadne view`) serves .ariadne/ files, read again every few seconds; your acts go
+// back through POST `act` with a token. Main parts: the graph (ELK layout, React Flow drawing), the detail
+// panel, and the timeline, list and review views beside the graph.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -48,8 +52,10 @@ const JOIN_SIZE = { width: 36, height: 64 }
 // The files are read again every RELOAD_MS; `load` swaps the graph in when they change.
 const read = path => fetch(path).then(r => (r.ok ? r.text() : null))
 const readFiles = () => Promise.all([read('.ariadne/graph.jsonl'), read('.ariadne/thread.json'), read('.ariadne/log.jsonl')])
+/** One string that changes whenever any of the three files changes. */
 const signature = files => files.join('\0')
 let data, byId, thread, problems, LIMIT, loaded, missing, errors, agentSummary, events, lastAt
+/** Swaps in the graph read from the three files (text, null when missing) and derives the module state the views read. */
 function load([graphText, threadText, logText]) {
   loaded = signature([graphText, threadText, logText])
   events = parseLog(logText)
@@ -158,6 +164,7 @@ function labelText(node) {
   return t.label[label.type]
 }
 
+/** The CSS classes of a node: its kind, and whether it is on the thread, holds or is the current node, is selected, arriving, in review, uncertain or has an anomaly. */
 function classesOf(node, selected, arriving) {
   return [
     `k-${kindOf(node)}`,
@@ -280,6 +287,7 @@ function roundedPath(points, radius = 8) {
   return `${d} L ${last.x} ${last.y}`
 }
 
+/** An edge drawn along the route ELK computed; a straight line when there is none. */
 function RoutedEdge({ id, data: { sections }, sourceX, sourceY, targetX, targetY, style, markerEnd }) {
   const path = sections.length
     ? sections.map(s => roundedPath([s.startPoint, ...(s.bendPoints ?? []), s.endPoint])).join(' ')
@@ -293,6 +301,7 @@ const Ctx = React.createContext(null)
 const Badge = ({ node, size }) => html`<span class="badge"><${StatusIcon} kind=${kindOf(node)} size=${size} /></span>`
 const Alert = ({ node }) => problems.has(node.id) && html`<span class="alert" title=${t.anomaly[problems.get(node.id)]}>!</span>`
 
+/** A step node: badge, id and title, status label, and `+k` to open it when it holds children. */
 function Step({ data: { node } }) {
   const { selected, arriving, toggle, hover } = React.useContext(Ctx)
   if (node.compact) return html`<${Compact} node=${node} />`
@@ -346,6 +355,7 @@ function Project() {
     </select>`
 }
 
+/** An open container: its heading (the children are drawn inside it) with the button that closes it. */
 function Group({ data: { node } }) {
   const { selected, arriving, toggle, hover } = React.useContext(Ctx)
   return html`
@@ -364,7 +374,7 @@ function Group({ data: { node } }) {
     </div>`
 }
 
-/** Stands for the children a level hides: «k nascosti sopra · mostra», «k sostituiti · mostra». */
+/** Stands for the children a level hides: «k hidden above · show», «k replaced · show». */
 function More({ data: { node } }) {
   const { reveal } = React.useContext(Ctx)
   const key = node.more === 'replaced' ? `replaced:${node.level}` : node.level
@@ -404,6 +414,7 @@ function Tip({ tip }) {
   return html`<div class="tip" role="tooltip" style=${style}>${node.what}${node.uncertain && html`<p class="unsure-why">? ${node.uncertain}</p>`}</div>`
 }
 
+/** A node as a small button, to jump to it from the panel. */
 const Chip = ({ node, onSelect }) => html`
   <button class=${`chip k-${kindOf(node)}`} onClick=${() => onSelect(node.id)}>
     <${Badge} node=${node} size=${14} /><span>${node.title}</span>
@@ -419,7 +430,7 @@ function Proof({ proof }) {
   return proof.type === 'commit' ? html`<code>${proof.ref}</code>` : html`<span>${proof.ref}</span>`
 }
 
-/** The first proofs, then `+k` that opens the full list (specifica § Stati del viewer, «Molte prove»). */
+/** The first proofs, then `+k` that opens the full list (specifica § Stati del viewer, “many proofs”). */
 function Proofs({ list }) {
   const [all, setAll] = useState(false)
   const shown = all ? list : list.slice(0, PROOFS_SHOWN)
@@ -431,6 +442,7 @@ function Proofs({ list }) {
     </ul>`
 }
 
+/** The value of one panel row: a link chip for node references, plain text for the rest. */
 function RowValue({ row, onSelect }) {
   const { key, value } = row
   if (['reentry', 'deferredTo', 'continues', 'replacedBy'].includes(key)) {
@@ -445,6 +457,7 @@ function RowValue({ row, onSelect }) {
   return html`<p>${value}</p>`
 }
 
+/** The detail panel of a node: its rows, where it came from and led to, its recent history and the actions on it. */
 function Panel({ node, open, expanded, focus, onSelect, onToggle, onFocus, onClose, onShowInGraph }) {
   const inside = childCount(node.id)
   const from = cameFrom(data, node.id)
@@ -552,7 +565,7 @@ function Legend() {
     </div>`
 }
 
-/** «Grafo non valido: k errori», then the validator's lines; the readable nodes stay drawn. */
+/** «Invalid graph: k errors», then the validator's lines; the readable nodes stay drawn. */
 function Invalid() {
   if (errors.length === 0) return null
   return html`
@@ -570,6 +583,7 @@ const localDay = at => {
 }
 const timeOf = at => new Date(at).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
 const shortDate = at => new Date(at).toLocaleDateString(lang, { day: 'numeric', month: 'short' })
+/** A day's heading in the timeline: today, yesterday, or the full date. */
 function dayTitle(day) {
   const back = dayOffset(day, localDay(Date.now()))
   if (back === 0) return t.days.today
@@ -586,12 +600,12 @@ const outcomeOf = text => {
 const TIMELINE_SHOWN = 60
 const GROUP_KEYS = ['progress', 'structure', 'detail']
 
-/** What happened, newest first, by day; chips choose which kinds of event show. */
 /** On opening a sheet, the chosen node's row comes into sight: the same node across the views. */
 const useSelectedInSight = () => useEffect(() => {
   requestAnimationFrame(() => document.querySelector('.sheet .is-selected')?.scrollIntoView({ block: 'center' }))
 }, [])
 
+/** What happened, newest first, by day; chips choose which kinds of event show. */
 function Timeline({ query, selected, onSelect, onMenu }) {
   useSelectedInSight()
   const [groups, setGroups] = useState(() => new Set(['progress', 'structure']))
@@ -820,6 +834,7 @@ function ZoomTools({ onFit }) {
     </div>`
 }
 
+/** The page: owns the view, selection, expansion and viewport state, runs the layout and wires the graph, panel and sheets together. */
 function App() {
   // ?level=milestones|path|all, ?select=<id> and ?lang=xx open the page in a given state.
   const params = new URLSearchParams(location.search)
@@ -875,7 +890,7 @@ function App() {
   }
   const frame = (ids, { pad = FIT_PAD, maxZoom = 1.1, duration = 240 } = {}) =>
     flow.setViewport(viewportFor(boundsOf(ids), viewSize(), { pad, maxZoom, minZoom: 0.05 }), { duration })
-  // «Adatta» shows everything drawn, however small: you asked for the overview.
+  // «Fit» shows everything drawn, however small: you asked for the overview.
   const fit = useCallback(() => frame(flow.getNodes().map(n => n.id)), [panelOpen])
   /** The drawn node that stands for the current one: itself, or the innermost drawn container holding it. */
   const hereId = () => [...pathTo(data, data.current)].reverse().map(n => n.id).find(id => flow.getInternalNode(id))
@@ -893,7 +908,7 @@ function App() {
     frame(fitTarget(frames, usable, READABLE).ids)
   }, [panelOpen])
 
-  // «Sei qui» on the edge when the current node is out of sight; it updates when the view stops moving.
+  // «You are here» on the edge when the current node is out of sight; it updates when the view stops moving.
   const [pill, setPill] = useState(null)
   const placePill = useCallback(() => {
     const id = hereId()
@@ -907,7 +922,7 @@ function App() {
   }, [panelOpen])
   useEffect(() => { const timer = setTimeout(placePill, 320); return () => clearTimeout(timer) }, [graph, panelOpen, placePill])
 
-  // «mostra» and +/− change the graph where you clicked: that spot stays still on screen, at the same zoom.
+  // «show» and +/− change the graph where you clicked: that spot stays still on screen, at the same zoom.
   const anchor = useRef(null)
   const pin = id => {
     const node = id && flow.getInternalNode(id)
@@ -981,7 +996,7 @@ function App() {
   }, [])
 
   /**
-   * Opens levels in full; a new set only if something opens. From a «mostra» marker, what stays still is
+   * Opens levels in full; a new set only if something opens. From a «show» marker, what stays still is
    * the container of that level, else a step the marker is linked to: the marker itself goes away.
    */
   const reveal = useCallback((keys, from) => {

@@ -75,7 +75,6 @@ function inOrder(data) {
   return out
 }
 
-/** The list rows, filtered by kind (`all` or one of kindOf's) and by id or title. */
 /**
  * The rows the list shows. `filter` is one kind, 'all', or a set of kinds (empty = every kind);
  * `milestone` keeps that milestone and what it holds.

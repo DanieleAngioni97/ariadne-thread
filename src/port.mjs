@@ -24,13 +24,13 @@ export function viewerPort(root) {
   return derivedPort(root)
 }
 
+/** Saves `port` in .ariadne/local.json (machine-local, kept out of git) for `viewerPort` to read. */
 export function savePort(root, port) {
   mkdirSync(join(root, '.ariadne'), { recursive: true })
   writeFileSync(local(root), JSON.stringify({ port }) + '\n')
   keepOut(root, 'local.json')
 }
 
-/** Adds `name` to .ariadne/.gitignore once: files generated or local to this machine stay out of git. */
 /**
  * Merges join the lines of the thread's files instead of stopping on them: git's own union driver, so no
  * clone needs any configuration. The doubled lines a union leaves are made one by sync (src/reconcile.mjs).
@@ -42,6 +42,7 @@ export function mergeByUnion(root) {
   if (missing.length) appendFileSync(file, missing.join('\n') + '\n')
 }
 
+/** Adds `name` to .ariadne/.gitignore once: files generated or local to this machine stay out of git. */
 export function keepOut(root, name) {
   const file = join(root, '.ariadne', '.gitignore')
   const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : []

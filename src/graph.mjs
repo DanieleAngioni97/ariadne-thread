@@ -17,6 +17,7 @@ export function parse(text) {
 /** A decision waits for the user and a risk only warns: neither is work to start. */
 export const isWork = n => n.kind !== 'decision' && n.kind !== 'risk'
 
+/** Queries on `nodes`: `{ get, childrenOf, containers, dependencies, next, first }`. */
 export function makeGraph(nodes) {
   const byId = new Map(nodes.map(n => [n.id, n]))
   const get = id => byId.get(id)

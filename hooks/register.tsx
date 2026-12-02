@@ -26,6 +26,7 @@ async function refresh($: EngineInterface): Promise<void> {
   await update($, band, () => next)
 }
 
+/** Runs one band button: a CLI command, a prompt, a viewer to open or a review item to show; then reads the band again. */
 async function act($: EngineInterface, action: Action): Promise<void> {
   if ('run' in action) {
     await cli($, action.run)
@@ -42,6 +43,7 @@ async function act($: EngineInterface, action: Action): Promise<void> {
   await refresh($)
 }
 
+/** Keeps the band fresh (session start, Bash calls, end of turn) and draws it above the prompt. */
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const started = await next(e)

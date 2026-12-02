@@ -1,4 +1,5 @@
-// Interface words: ?lang=xx, else the project's `lang` in .ariadne/config.json, else English.
+// Interface words: ?lang=xx or the language chosen in the settings, else the project's `lang` in
+// .ariadne/config.json, else the browser's, else English.
 // Node content is not translated here: the agent writes it in the language of the chat.
 // Italian follows specifica.md § Testi word for word.
 

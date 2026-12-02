@@ -25,6 +25,7 @@ const say = words({
 
 const author = by => say(by === 'user' ? 'you' : 'agent')
 
+/** One node in full, a row per filled field, or null when `id` is unknown. */
 export function show(nodes, id) {
   const n = makeGraph(nodes).get(id)
   if (!n) return null
@@ -41,6 +42,7 @@ export function show(nodes, id) {
 
 const line = n => `${n.id} ${n.title}: ${n.what}${n.why ? ` — ${say('because')}: ${n.why}` : ''}`
 
+/** How `id` came about: the nodes it depends on (at most ten, nearest first), or null when `id` is unknown. */
 export function why(nodes, id) {
   const g = makeGraph(nodes)
   const n = g.get(id)
