@@ -2,11 +2,9 @@
   "project": "ariadne-thread",
   "profile": "standard",
   "last_correction": {
-    "id": "m7.9",
-    "parent": "m7",
-    "after": [
-      "m7.8"
-    ]
+    "id": "m7.8",
+    "parent": "m12",
+    "after": null
   },
-  "current": "m11"
+  "current": "m12.1"
 }

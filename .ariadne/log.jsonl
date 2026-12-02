@@ -749,3 +749,11 @@
 {"at":"2026-12-02T11:41Z","id":"m11.5","op":"start","text":"started m11.5 Regola: documentazione sempre aggiornata"}
 {"at":"2026-12-02T11:42Z","id":"m11","op":"fill","text":"proof for m11: commit 2ec3185","proof":[{"type":"commit","ref":"2ec3185"}]}
 {"at":"2026-12-02T12:00Z","id":"m11.5","op":"close","text":"closed m11.5 Regola: documentazione sempre aggiornata: rule in CLAUDE.md; the plugin skill needs none (it guides users' projects, not ariadne's own docs)","proof":[{"type":"commit","ref":"8c551ac"}]}
+{"at":"2026-12-02T12:00Z","id":"m11","op":"close","text":"closed m11 Documentazione e guida: README, user guide, architecture and code comments reviewed; docs rule in CLAUDE.md; released 0.3.2","proof":[{"type":"commit","ref":"2ec3185"}]}
+{"at":"2026-12-02T12:00Z","id":"m12","op":"start","text":"started m12 Viewer curato"}
+{"at":"2026-12-02T12:00Z","id":"m12","op":"plan","text":"plan for Viewer curato: Sessioni aperte nel registro → Barra di schede dei progetti"}
+{"at":"2026-12-02T12:00Z","id":"m12.1","op":"start","text":"started m12.1 Sessioni aperte nel registro"}
+{"at":"2026-12-02T12:00Z","id":"m12.1","op":"move","text":"moved m12.1 under m12 (your correction)"}
+{"at":"2026-12-02T12:00Z","id":"m12.1","op":"move","text":"moved m12.1 under m11 (your correction)"}
+{"at":"2026-12-02T12:00Z","id":"m12.1","op":"move","text":"moved m12.1 under m12 (your correction)"}
+{"at":"2026-12-02T12:00Z","id":"m7.8","op":"move","text":"moved m7.8 under m12 (your correction)"}
