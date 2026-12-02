@@ -697,3 +697,12 @@
 {"at":"2026-12-02T10:16Z","id":"m7.6","op":"move","text":"moved m7.6 under m10 (your correction)"}
 {"at":"2026-12-02T10:16Z","id":"m7.7","op":"move","text":"moved m7.7 under m10 (your correction)"}
 {"at":"2026-12-02T10:17Z","id":"m5.13.9","op":"start","text":"started m5.13.9 Rilascio 0.2.5"}
+{"at":"2026-12-02T10:19Z","id":"","op":"confirm","text":"confirmed 6 changes"}
+{"at":"2026-12-02T10:22Z","id":"m7.4","op":"fill","text":"filled m7.4: what, file docs/m10.1-desktop-o-browser.md","proof":[{"type":"file","ref":"docs/m10.1-desktop-o-browser.md"}]}
+{"at":"2026-12-02T10:22Z","id":"m7.5","op":"fill","text":"filled m7.5: what, file docs/m10.1-desktop-o-browser.md","proof":[{"type":"file","ref":"docs/m10.1-desktop-o-browser.md"}]}
+{"at":"2026-12-02T10:22Z","id":"m7.6","op":"fill","text":"filled m7.6: what, file docs/m10.1-desktop-o-browser.md","proof":[{"type":"file","ref":"docs/m10.1-desktop-o-browser.md"}]}
+{"at":"2026-12-02T10:22Z","id":"m10.1","op":"start","text":"started m10.1 Ricerca: app desktop o browser"}
+{"at":"2026-12-02T10:22Z","id":"m10.1","op":"close","text":"closed m10.1 Ricerca: app desktop o browser: browser con server unico e finestra --app; nessuna app desktop","proof":[{"type":"file","ref":"docs/m10.1-desktop-o-browser.md"}]}
+{"at":"2026-12-02T10:22Z","id":"m7.3","op":"start","text":"started m7.3 Registro dei progetti"}
+{"at":"2026-12-02T10:22Z","id":"m5.13.9","op":"start","text":"started m5.13.9 Rilascio 0.2.5"}
+{"at":"2026-12-02T10:22Z","id":"m7.3","op":"pause","text":"back among the todo steps m7.3 Registro dei progetti"}
