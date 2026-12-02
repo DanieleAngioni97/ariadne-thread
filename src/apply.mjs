@@ -327,7 +327,9 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       state.moving = true
       if (parent !== n.parent) delete n.after
       n.parent = parent
-      if (after) n.after = after
+      // An empty `after` drops the order the node had: the way to undo a dependency under the same parent.
+      if (after?.length) n.after = after
+      else if (after) delete n.after
       touch(n)
       state.moving = false
       log(id, 'move', say('moved', id, parent))

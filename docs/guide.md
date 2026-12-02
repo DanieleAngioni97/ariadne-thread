@@ -104,7 +104,7 @@ or `docs/`.
 
 | Command | Does |
 |---|---|
-| `move <id> <parent> [--after a,b]` | "Move X under Y" |
+| `move <id> <parent> [--after a,b]` | "Move X under Y"; `--after ""` drops the order it had, even under the same parent |
 | `undo` | Undoes your last correction, if nothing changed the node since |
 | `confirm <id>` · `confirm --all` | Approves what the agent did on its own |
 | `reject <id> [successor]` | Rejects it; the node stays on record, outside the plan |

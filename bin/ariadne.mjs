@@ -60,7 +60,7 @@ const say = words({
   add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
   fill <id> [--what|--why|--detail|--title …] [--commit|--file|--message …]
   defer <id> <milestone> · replace <id> <successor> · relink <old path> <new>
-  move <id> <parent> [--after a,b] · undo · confirm <id>|--all · reject <id> [successor]
+  move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successor]
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
   apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: the action comes from you (move, undo, confirm and reject always do)`,
@@ -111,7 +111,7 @@ const say = words({
   add <kind> "<titolo>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
   fill <id> [--what|--why|--detail|--title …] [--commit|--file|--message …]
   defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo>
-  move <id> <parent> [--after a,b] · undo · confirm <id>|--all · reject <id> [successore]
+  move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successore]
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
   apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,

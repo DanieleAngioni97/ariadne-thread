@@ -253,6 +253,14 @@ test('move is your correction and can be undone once', () => {
   assert.equal(r2.log[0].text, 'annullato: c torna sotto m1')
 })
 
+test('move keeps the order it had under the same parent, unless an empty after drops it', () => {
+  assert.deepEqual(ok([{ op: 'move', id: 'c', parent: 'm1' }], { by: 'user' }).get('c').after, ['b'])
+  const r = ok([{ op: 'move', id: 'c', parent: 'm1', after: [] }], { by: 'user' })
+  assert.equal(r.get('c').after, undefined)
+  const back = ok([{ op: 'undo' }], { text: r.text, thread: r.thread, by: 'user' })
+  assert.deepEqual(back.get('c').after, ['b'])
+})
+
 test('undo is refused when the node changed after the correction', () => {
   const r1 = ok([{ op: 'move', id: 'c', parent: 'm2' }, { op: 'fill', id: 'c', why: 'Later.' }], { by: 'user' })
   const r2 = run([{ op: 'undo' }], { text: r1.text, thread: r1.thread })

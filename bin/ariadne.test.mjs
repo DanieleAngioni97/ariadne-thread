@@ -812,3 +812,11 @@ test('a command from a session that no hook ever reached warns that the plugin m
   spawnSync(process.execPath, [CLI, 'card', '--hook'], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify({ session_id: sid }) })
   assert.doesNotMatch(spawnSync(process.execPath, [CLI, 'start', 'b'], { cwd: dir, encoding: 'utf8', env }).stderr, /plugin/)
 })
+
+test('move --after "" drops the order a node had under the same parent', () => {
+  const dir = project({ graph: [n('m', { kind: 'milestone', title: 'M', status: 'active', confirmed: { at: AT, ref: 'chat' } }), n('a', { parent: 'm' }), n('b', { parent: 'm', status: 'todo', after: ['a'] })], thread: { current: 'm' } })
+  const r = run(dir, 'move', 'b', 'm', '--after', '')
+  assert.equal(r.status, 0, r.stderr)
+  const b = readFileSync(join(dir, '.ariadne', 'graph.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).find(x => x.id === 'b')
+  assert.equal(b.after, undefined)
+})
