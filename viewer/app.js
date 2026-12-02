@@ -17,7 +17,7 @@ import { lang, t } from './i18n.js'
 import { CHOICES, readSettings, writeSetting } from './settings.js'
 import {
   anomalies, cameFrom, defaultExpanded, emptyNote, fromGraph, hasChildren, holdsCurrent, labelOf, ledTo, panelRows, pathTo, threadSet,
-  limitOf, visibleEdges, visibleNodes, progressOf } from './model.js'
+  limitOf, pageTitle, projectName, sharedProject, visibleEdges, visibleNodes, progressOf } from './model.js'
 
 const html = htm.bind(React.createElement)
 const elk = new ELK()
@@ -66,6 +66,10 @@ function load([graphText, threadText, logText]) {
 }
 const [files, ROOT] = await Promise.all([readFiles(), read('root')])
 load(files)
+// Which project this is, always in view (m7.5): its folder's name in the bar and first in the tab's title.
+const PROJECT = projectName(ROOT)
+const SHARED = sharedProject(location.pathname)
+document.title = pageTitle(PROJECT)
 
 document.documentElement.lang = lang
 /** Light or dark on the page; «auto» follows the system. */
@@ -321,6 +325,25 @@ function Compact({ node }) {
       <div class="txt"><div class="title"><span class="nid">${node.id}</span> ${node.title}</div></div>
       <${Handle} type="source" position=${Position.Right} />
     </div>`
+}
+
+/**
+ * The project's name; on the shared server a menu of the registered projects and the index, so you can
+ * move to another one and always know which one you act on.
+ */
+function Project() {
+  const [list, setList] = useState([])
+  useEffect(() => {
+    if (SHARED) fetch('/projects').then(r => r.json()).then(setList, () => {})
+  }, [])
+  const others = list.filter(p => !p.missing)
+  if (!SHARED || !others.length) return html`<span class="project-name" title=${ROOT}>${PROJECT}</span>`
+  return html`
+    <select class="project-name" title=${ROOT} aria-label=${t.projects.switch} value=${SHARED}
+      onChange=${e => { location.href = e.target.value ? `/p/${encodeURIComponent(e.target.value)}/` : '/' }}>
+      ${others.map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}
+      <option value="">${t.projects.all}</option>
+    </select>`
 }
 
 function Group({ data: { node } }) {
@@ -1083,6 +1106,8 @@ function App() {
               <circle cx="32" cy="32" r="29" fill="var(--thread)" mask="url(#brand-m)" />
             </svg>
             ariadne
+            <span class="sep" aria-hidden="true">/</span>
+            <${Project} />
           </div>
           <nav class="views" aria-label=${t.views.label}>
             ${['graph', 'timeline', 'list'].map(key => html`

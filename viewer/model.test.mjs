@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 import {
   anomalies, continuationOf, defaultExpanded, deferredCount, emptyNote, filesWithin, fromGraph, labelOf, limitOf, origin, panelRows, progressOf,
-  threadSet, visibleEdges, visibleNodes,
+  pageTitle, projectName, sharedProject, threadSet, visibleEdges, visibleNodes,
 } from './model.js'
 
 // root ─ a ─ b(current inside: b1 → b2*) ; a opens branch x ; detour d off a
@@ -357,4 +357,23 @@ test('the marker of hidden steps stays joined to its neighbours even when the st
     .map(e => `${e.source}->${e.target}`)
   assert.ok(edges.includes('more-above:m->s4'), edges.join(' '))
   assert.ok(edges.includes('s6->more-below:m'), edges.join(' '))
+})
+
+test('the project shows by the name of its folder, on any system', () => {
+  assert.equal(projectName('/home/me/work/atlas'), 'atlas')
+  assert.equal(projectName('/home/me/work/atlas/'), 'atlas')
+  assert.equal(projectName('C:\\work\\atlas'), 'atlas')
+  assert.equal(projectName(null), '')
+})
+
+test('on the shared server the page knows its project from its address; alone it has none', () => {
+  assert.equal(sharedProject('/p/atlas/'), 'atlas')
+  assert.equal(sharedProject('/p/my-app-2/index.html'), 'my-app-2')
+  assert.equal(sharedProject('/'), null)
+  assert.equal(sharedProject('/projects.html'), null)
+})
+
+test('the tab says which project it shows before anything else', () => {
+  assert.equal(pageTitle('atlas'), 'atlas · ariadne')
+  assert.equal(pageTitle(''), 'ariadne')
 })

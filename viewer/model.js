@@ -424,3 +424,12 @@ export function progressOf(data, id) {
     ends: kids.filter(k => !waited.has(k.id) && k.status !== 'replaced' && k.status !== 'deferred').map(k => k.id),
   }
 }
+
+/** The name a project goes by: the last folder of its path, with / or \ (m7.5). */
+export const projectName = root => (root ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).at(-1) ?? ''
+
+/** On the shared server a project's page lives under /p/<id>/: its id, or null on a project's own server. */
+export const sharedProject = pathname => pathname.match(/^\/p\/([^/]+)\//)?.[1] ?? null
+
+/** The tab's title: the project first, so a row of tabs tells them apart. */
+export const pageTitle = name => (name ? `${name} · ariadne` : 'ariadne')
