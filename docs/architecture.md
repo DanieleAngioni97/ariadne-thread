@@ -8,7 +8,7 @@ summary, check and view is computed from files.
 ```
  Claude Code session                         you
    │ hooks: SessionStart, UserPromptSubmit,     │ viewer (browser): confirm, reject, comment
-   │        PostToolUse(Bash), Stop             │
+   │        PostToolUse(Bash), Stop, SessionEnd │
    │ commits with "Thread: <id>"                │
    ▼                                            ▼
  bin/ariadne.mjs (CLI) ──── typed operations ──► src/apply.mjs ──► .ariadne/  (graph, log, thread)
@@ -69,7 +69,8 @@ of steps per level and markers for the hidden ones.
 - **One project**: `ariadne view` serves the project in the current folder on its own port.
 - **Every project**: `ariadne view --all` serves the index on port 8790 and each project under `/p/<id>/`.
   Projects are registered in `~/.ariadne/projects.json` by `init` and at every session start
-  (`src/projects.mjs`).
+  (`src/projects.mjs`). Each entry also holds the open Claude Code sessions, refreshed on every prompt and
+  dropped at SessionEnd or after 8 hours of silence: a project with one is *live*.
 - **`ariadne open`** opens the project on the shared server, starting it when it is down, in an app window
   when Chrome, Chromium or Edge is installed.
 - **Acts** (`POST act`) need the token the server puts in the page it served and a local host name, so a
@@ -85,6 +86,7 @@ Declared in `hooks/hooks.json`, they only speak in a folder where `ariadne init`
 | UserPromptSubmit | `sync`, `summary --hook` | The summary, when it changed |
 | PostToolUse (Bash) | `sync --hook` | Commits with `Thread:` move the thread |
 | Stop | `check --hook` | What the turn left out of the thread |
+| SessionEnd | `leave --hook` | The session no longer makes its project live |
 
 ## Design rules
 

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { listProjects, register } from './projects.mjs'
+import { leave, listProjects, register } from './projects.mjs'
 
 const place = () => mkdtempSync(join(tmpdir(), 'ariadne-projects-'))
 const project = (parent, name) => {
@@ -22,7 +22,7 @@ test('a project registers once, by its folder, and keeps its id when seen again'
   assert.equal(again.id, 'atlas')
   const all = listProjects({ home })
   assert.equal(all.length, 1)
-  assert.deepEqual(all[0], { id: 'atlas', root, name: 'atlas', seen: '2026-12-03T09:00Z', missing: false })
+  assert.deepEqual(all[0], { id: 'atlas', root, name: 'atlas', seen: '2026-12-03T09:00Z', missing: false, live: false })
 })
 
 test('two projects with the same folder name get different ids', () => {
@@ -55,4 +55,32 @@ test('the real registry never fills with temporary folders; a chosen one takes t
 
 test('no registry yet means no projects', () => {
   assert.deepEqual(listProjects({ home: place() }), [])
+})
+
+test('a project with an open Claude Code session is live until the session leaves', () => {
+  const home = place()
+  const root = project(place(), 'atlas')
+  register(root, { home, at: '2026-12-02T10:00Z', session: 's1' })
+  register(root, { home, at: '2026-12-02T10:05Z', session: 's2' })
+  assert.equal(listProjects({ home, now: '2026-12-02T11:00Z' })[0].live, true)
+  leave(root, 's1', { home })
+  assert.equal(listProjects({ home, now: '2026-12-02T11:00Z' })[0].live, true, 'one session still open')
+  leave(root, 's2', { home })
+  assert.equal(listProjects({ home, now: '2026-12-02T11:00Z' })[0].live, false)
+})
+
+test('a session silent for 8 hours no longer makes its project live, and is dropped at the next visit', () => {
+  const home = place()
+  const root = project(place(), 'atlas')
+  register(root, { home, at: '2026-12-02T08:00Z', session: 'crashed' })
+  assert.equal(listProjects({ home, now: '2026-12-02T15:59Z' })[0].live, true)
+  assert.equal(listProjects({ home, now: '2026-12-02T16:01Z' })[0].live, false)
+  register(root, { home, at: '2026-12-02T16:30Z' })
+  assert.deepEqual(JSON.parse(readFileSync(join(home, 'projects.json'), 'utf8')).projects[0].sessions ?? {}, {})
+})
+
+test('leaving a project that is not registered changes nothing', () => {
+  const home = place()
+  leave(project(place(), 'ghost'), 's1', { home })
+  assert.deepEqual(listProjects({ home }), [])
 })

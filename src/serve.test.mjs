@@ -150,7 +150,7 @@ test('the shared server lists every registered project with where it stands', as
     assert.match(await fetch(`${at}/`).then(r => r.text()), /<html/i)
     const list = await fetch(`${at}/projects`).then(r => r.json())
     assert.deepEqual(list.map(p => p.id), ['alpha', 'beta'])
-    assert.deepEqual(list[0], { id: 'alpha', name: 'alpha', root: a, seen: '2026-12-02T09:00Z', missing: false, milestone: { id: 'm1', title: 'T m1' }, current: { id: 'a1', title: 'T a1' }, toConfirm: 1, last: '2026-12-02T09:30Z' })
+    assert.deepEqual(list[0], { id: 'alpha', name: 'alpha', root: a, seen: '2026-12-02T09:00Z', missing: false, live: false, milestone: { id: 'm1', title: 'T m1' }, current: { id: 'a1', title: 'T a1' }, toConfirm: 1, last: '2026-12-02T09:30Z' })
     assert.equal(list[1].current, null)
   } finally {
     server.close()

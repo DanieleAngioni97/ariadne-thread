@@ -21,8 +21,8 @@ const run = (command, project, input = '{}') => spawnSync('/bin/sh', ['-c', comm
   env: { ...process.env, CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PROJECT_DIR: project },
 })
 
-test('the plugin hooks the start of a session, every prompt, every Bash call and the end of every turn', () => {
-  assert.deepEqual(Object.keys(hooks).sort(), ['PostToolUse', 'SessionStart', 'Stop', 'UserPromptSubmit'])
+test('the plugin hooks the start of a session, every prompt, every Bash call, the end of every turn and of the session', () => {
+  assert.deepEqual(Object.keys(hooks).sort(), ['PostToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'UserPromptSubmit'])
   for (const event of Object.keys(hooks)) assert.ok(commands(event).every(c => c.includes('${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs')))
 })
 
@@ -43,6 +43,28 @@ test('in a project after ariadne init the session starts with the card', () => {
   const r = run(commands('SessionStart')[0], project)
   assert.equal(r.status, 0, r.stderr)
   assert.match(r.stdout, /nessun grafo/)
+})
+
+test('a session makes its project live in the shared viewer from its start to its end', () => {
+  const project = mkdtempSync(join(tmpdir(), 'ariadne-hooks-'))
+  const home = mkdtempSync(join(tmpdir(), 'ariadne-home-'))
+  const env = { ...process.env, CLAUDE_PLUGIN_ROOT: PLUGIN, CLAUDE_PROJECT_DIR: project, ARIADNE_HOME: home, CLAUDE_CODE_SESSION_ID: '' }
+  const hook = (event, input) => spawnSync('/bin/sh', ['-c', commands(event)[0]], { cwd: tmpdir(), encoding: 'utf8', input: JSON.stringify(input), env })
+  const sessions = () => JSON.parse(readFileSync(join(home, 'projects.json'), 'utf8')).projects[0].sessions ?? {}
+  try {
+    spawnSync(process.execPath, [join(PLUGIN, 'bin', 'ariadne.mjs'), 'init'], { cwd: project, env })
+    assert.equal(hook('SessionStart', { session_id: 's1' }).status, 0)
+    assert.deepEqual(Object.keys(sessions()), ['s1'])
+    assert.equal(hook('UserPromptSubmit', { session_id: 's2', prompt: 'ciao' }).status, 0)
+    assert.deepEqual(Object.keys(sessions()).sort(), ['s1', 's2'])
+    const end = hook('SessionEnd', { session_id: 's1', reason: 'clear' })
+    assert.equal(end.status, 0, end.stderr)
+    assert.equal(end.stdout, '')
+    assert.deepEqual(Object.keys(sessions()), ['s2'])
+  } finally {
+    rmSync(project, { recursive: true, force: true })
+    rmSync(home, { recursive: true, force: true })
+  }
 })
 
 test('a first run, as a new user lives it: init, a plan, a commit that closes a step, the graph saved, a clean tree', () => {

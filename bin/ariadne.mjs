@@ -25,7 +25,7 @@ import { elsewhere, preview, propose, readLog, readState } from '../src/migrate.
 import { exportLog, exportState, isGenerated } from '../src/export.mjs'
 import { beforeClear, clearReport, onlyInChat } from '../src/chat.mjs'
 import { appCommand, browserCommand, openViewer } from '../src/open.mjs'
-import { listProjects, register } from '../src/projects.mjs'
+import { leave, listProjects, register } from '../src/projects.mjs'
 import { keepOut, mergeByUnion, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
 import { summarize } from '../src/summary.mjs'
@@ -487,7 +487,7 @@ function bandJson(review) {
 /** Puts this project in the registry of the shared viewer; a registry it cannot write never stops the caller. */
 function track() {
   try {
-    register(process.cwd(), { at: now() })
+    register(process.cwd(), { at: now(), session: thisSession() ?? undefined })
   } catch {}
 }
 
@@ -530,6 +530,7 @@ function cardOut(hook) {
 
 /** On every prompt; with `hook`, only when it changed since this session last heard it. */
 function summary(hook) {
+  if (hook) track()
   if (!existsSync(GRAPH)) return console.log(say('noGraph'))
   const text = summaryText()
   const session = hook && sessionOf()
@@ -755,6 +756,13 @@ if (quiet && command === 'band') console.log(JSON.stringify({ viewer: viewerPort
 else if (quiet) {}
 else if (command === 'init') init()
 else if (command === 'projects') projectsOut()
+// The session's end, from the SessionEnd hook: its project is no longer live through it. Silent, never fails.
+else if (command === 'leave') {
+  try {
+    const session = thisSession()
+    if (session) leave(process.cwd(), session)
+  } catch {}
+}
 else if (command === 'summary') {
   try {
     summary(values.hook)

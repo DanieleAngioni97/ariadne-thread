@@ -58,6 +58,7 @@ the agent never confirms for you.
 | `log [n]` | The last `n` events of the diary (`.ariadne/log.jsonl`) |
 | `validate [file]` | Checks the graph's rules and that file proofs point to existing files |
 | `projects` | The projects registered on this machine; those whose folder is gone are marked |
+| `leave` | Marks this session as ended, so its project is no longer live (the SessionEnd hook runs it) |
 | `view [--port n]` | Serves this project's viewer |
 | `view --all [--port n]` | Serves every registered project, on port 8790 by default |
 | `open [id] [--port n] [--browser]` | Opens the viewer, on node `id` when given (see [The viewer](#the-viewer)) |
@@ -171,14 +172,15 @@ need a token the server put in it.
 
 ## The hooks
 
-The plugin declares four hooks. They do nothing in a folder without `.ariadne/`.
+The plugin declares five hooks. They do nothing in a folder without `.ariadne/`.
 
 | When | Runs | You get |
 |---|---|---|
 | Session start, `/clear`, compaction | `sync`, `card --hook` | The state card; the project is registered |
-| Each prompt | `sync`, `summary --hook` | The summary, when it changed |
+| Each prompt | `sync`, `summary --hook` | The summary, when it changed; the session counts as open |
 | After each Bash call | `sync --hook` | Commits with `Thread:` recorded; a reminder to save `.ariadne/` |
 | End of turn | `check --hook` | What the turn left out of the thread, once |
+| Session end | `leave --hook` | The project is no longer live in the shared viewer through this session |
 
 They never block Claude Code: on any failure they stay quiet and exit cleanly.
 
@@ -190,7 +192,7 @@ They never block Claude Code: on any failure they stay quiet and exit cleanly.
 | `.ariadne/STATE.md` | One line per node, generated for search; out of git |
 | `.ariadne/sessions.json`, `local.json` | Each session's current node, this machine's viewer port; out of git |
 | `.ariadne/config.json` | `{ "lang": "en" }` or `"it"` pins the language for the project |
-| `~/.ariadne/projects.json` | The projects registered on this machine (`ARIADNE_HOME` moves it) |
+| `~/.ariadne/projects.json` | The projects registered on this machine and their open Claude Code sessions (`ARIADNE_HOME` moves it) |
 
 Languages: English and Italian, from `.ariadne/config.json`, else your system's locale (the browser's for
 the viewer), else English. Write titles and outcomes in the language your project uses for its notes.
