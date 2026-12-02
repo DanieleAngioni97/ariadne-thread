@@ -713,3 +713,5 @@
 {"at":"2026-12-02T11:00Z","id":"m10.2","op":"start","text":"started m10.2 Lineage con nodi nascosti"}
 {"at":"2026-12-02T11:04Z","id":"m10.2","op":"close","text":"closed m10.2 Lineage con nodi nascosti: hidden steps linked beyond their neighbour stay compact in view; markers split by run","proof":[{"type":"commit","ref":"6aaa668"}]}
 {"at":"2026-12-02T11:04Z","id":"m7.3","op":"start","text":"started m7.3 Registro dei progetti"}
+{"at":"2026-12-02T11:06Z","id":"m7.3","op":"close","text":"closed m7.3 Registro dei progetti: registry in ~/.ariadne/projects.json, filled by init and session start; ariadne projects lists it","proof":[{"type":"commit","ref":"883b572"}]}
+{"at":"2026-12-02T11:06Z","id":"m7.4","op":"start","text":"started m7.4 Pagina indice dei progetti"}
