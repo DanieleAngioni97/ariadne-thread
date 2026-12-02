@@ -680,3 +680,4 @@
 {"at":"2026-11-20T15:38Z","id":"m5.13.9","op":"start","text":"started m5.13.9 Prova su copia di Enfinity e rilascio 0.2.5"}
 {"at":"2026-12-02T10:06Z","id":"m5.13.10","op":"add","text":"detour m5.13.10 Id con trattino nel viewer, returns to m5.13.9"}
 {"at":"2026-12-02T10:08Z","id":"m5.13.10","op":"close","text":"closed m5.13.10 Id con trattino nel viewer: viewer and add --id share one id rule; pd-1001 commentable from the panel","proof":[{"type":"commit","ref":"b46a814"}]}
+{"at":"2026-12-02T10:09Z","id":"","op":"confirm","text":"confirmed 1 changes"}
