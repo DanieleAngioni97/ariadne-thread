@@ -52,6 +52,7 @@ the agent never confirms for you.
 |---|---|
 | `init` | Makes the current folder an ariadne project (`.ariadne/`) and registers it for the shared viewer |
 | `card`, `summary` | Print the state card or the summary (the hooks run them with `--hook`) |
+| `band` | Prints the rows of the band as JSON (the band runs it) |
 | `show <id>` | One node in full: what, why, status, proofs, comments |
 | `why <id>` | How the node came about: the chain of nodes and decisions before it |
 | `log [n]` | The last `n` events of the diary (`.ariadne/log.jsonl`) |
@@ -194,5 +195,5 @@ They never block Claude Code: on any failure they stay quiet and exit cleanly.
 Languages: English and Italian, from `.ariadne/config.json`, else your system's locale (the browser's for
 the viewer), else English. Write titles and outcomes in the language your project uses for its notes.
 
-Files outside the project are saved as `~/…`, so the graph does not carry your user name; folder names
-still show, so check them before you publish a repository.
+A file proof under your home folder is saved as `~/…`, so the graph does not carry your user name; the
+other folder names still show, so check them before you publish a repository.
