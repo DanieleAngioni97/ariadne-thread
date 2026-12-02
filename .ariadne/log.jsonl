@@ -733,3 +733,5 @@
 {"at":"2026-12-02T11:30Z","id":"m11.1","op":"fill","text":"proof for m11.1: commit 8f8c569","proof":[{"type":"commit","ref":"8f8c569"}]}
 {"at":"2026-12-02T11:30Z","id":"m11.1","op":"close","text":"closed m11.1 Documentazione del codice: English heads and docs on public functions; docs/architecture.md","proof":[{"type":"commit","ref":"4c92674"}]}
 {"at":"2026-12-02T11:30Z","id":"m11.2","op":"start","text":"started m11.2 Guida d'uso completa"}
+{"at":"2026-12-02T11:32Z","id":"m11.2","op":"close","text":"closed m11.2 Guida d'uso completa: docs/guide.md covers concepts, every command, viewer, hooks, branches, migration, export and doctor","proof":[{"type":"commit","ref":"5cd6dbf"}]}
+{"at":"2026-12-02T11:32Z","id":"m11.3","op":"start","text":"started m11.3 README come porta d'ingresso"}
