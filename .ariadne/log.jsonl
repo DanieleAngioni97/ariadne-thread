@@ -766,3 +766,5 @@
 {"at":"2026-12-02T13:18Z","id":"m12.4","op":"add","text":"added step m12.4 move toglie le dipendenze under m12, from m12.3"}
 {"at":"2026-12-02T13:18Z","id":"m7.8","op":"move","text":"moved m7.8 under m12 (your correction)"}
 {"at":"2026-12-02T13:18Z","id":"m12.2","op":"fill","text":"proof for m12.2: commit 058477e","proof":[{"type":"commit","ref":"058477e"}]}
+{"at":"2026-12-02T13:22Z","id":"m12.3","op":"close","text":"closed m12.3 Scheda staccabile: drag a tab out of the bar to open its project alone; tried in Chromium with synthetic drag events","proof":[{"type":"commit","ref":"74ef855"}]}
+{"at":"2026-12-02T13:22Z","id":"m12.4","op":"start","text":"started m12.4 move toglie le dipendenze"}
