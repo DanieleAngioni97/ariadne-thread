@@ -6,7 +6,8 @@
     "parent": "m12",
     "after": [
       "m12.3"
-    ]
+    ],
+    "stale": true
   },
-  "current": "m12.4"
+  "current": "m12"
 }
