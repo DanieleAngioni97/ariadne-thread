@@ -1,4 +1,4 @@
-// The index of the shared viewer (m7.4): one card per registered project, from /projects; a click opens
+// The index of the shared viewer: one card per registered project, from /projects; a click opens
 // its graph under /p/<id>/. Plain DOM: the page has no graph to draw.
 
 import { t } from './i18n.js'

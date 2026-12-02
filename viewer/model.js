@@ -52,12 +52,12 @@ export function holdsCurrent(data, id) {
 
 const LIMITS = { essenziale: 2, standard: 3, esteso: 5 }
 
-/** How many children of a level show at once for a profile (R4); standard when unknown. */
+/** How many children of a level show at once for a profile; standard when unknown. */
 export const limitOf = profile => LIMITS[profile] ?? LIMITS.standard
 
 /**
  * Where a level's window must sit: the current node, what holds it, or where the current detour
- * returns (specifica § Viewer, Raggruppamento); else the first open step; else the last one.
+ * returns; else the first open step; else the last one.
  */
 function anchorOf(data, live) {
   const nodes = byId(data)
@@ -95,7 +95,7 @@ function planOrder(kids) {
 
 /**
  * The children of `level` that show, at most `limit` in a window around the anchor, and what hides:
- * `above` and `below` the window, `replaced` (hidden until asked, R15, then in `tail` at the end). `revealed` holds the levels
+ * `above` and `below` the window, `replaced` (hidden until asked, then in `tail` at the end). `revealed` holds the levels
  * opened in full (their id, '' for the top) and those showing their replaced steps (`replaced:<id>`).
  */
 function levelWindow(data, level, { limit = Infinity, revealed = new Set() } = {}) {
@@ -163,7 +163,7 @@ function walkOnce(data, expanded, focus, options, keep) {
 
 /**
  * Hidden steps a shown node is joined to by `after`, unless they are next to each other in the plan:
- * a neighbour is already read through the marker beside it, a step further away is not (m10.2).
+ * a neighbour is already read through the marker beside it, a step further away is not.
  */
 function joinedHidden(data, shown, alias) {
   const nodes = byId(data)
@@ -232,7 +232,7 @@ export function visibleEdges(data, expanded, focus = null, options = {}) {
     }
   }
   // A step with no `after` among its siblings still comes after the one before it in the plan: an implied,
-  // dashed edge keeps the chain whole, and the marker of hidden steps joined to its neighbours (m5.13.7).
+  // dashed edge keeps the chain whole, and the marker of hidden steps joined to its neighbours.
   const chained = n => !n.kind || n.kind === 'step' || n.kind === 'milestone'
   const levels = new Set(data.nodes.map(n => n.parent ?? null))
   for (const level of levels) {
@@ -369,7 +369,7 @@ export function fromGraph(nodes, thread) {
 }
 
 /**
- * The label at the right of a node (specifica § Viewer): what waits on you, where a deferral went,
+ * The label at the right of a node: what waits on you, where a deferral went,
  * how far a list is, or that you decided it. Null when there is nothing to say.
  */
 export function labelOf(data, id) {
@@ -384,7 +384,7 @@ export function labelOf(data, id) {
   return node.by === 'user' ? { type: 'user' } : null
 }
 
-/** The detail panel's rows in the order of specifica § Viewer, only those with a value. */
+/** The detail panel's rows, in order, only those with a value. */
 export function panelRows(data, id) {
   const n = byId(data).get(id)
   if (!n) return []
@@ -406,7 +406,7 @@ export function panelRows(data, id) {
   return rows.filter(([, value]) => value != null && value !== '').map(([key, value]) => ({ key, value }))
 }
 
-/** Why a container has nothing inside yet (specifica § Stati del viewer): 'plan', 'list' or null. */
+/** Why a container has nothing inside yet: 'plan', 'list' or null. */
 export function emptyNote(data, id) {
   const node = byId(data).get(id)
   if (!node || hasChildren(data, id)) return null
@@ -414,7 +414,7 @@ export function emptyNote(data, id) {
 }
 
 /**
- * What closes a container (m7.2): its sub-steps and decisions, done out of total (risks only warn), and
+ * What closes a container: its sub-steps and decisions, done out of total (risks only warn), and
  * the ends of its branches — the sub-steps no sibling waits for. Null for a node with nothing inside.
  */
 export function progressOf(data, id) {
@@ -428,7 +428,7 @@ export function progressOf(data, id) {
   }
 }
 
-/** The name a project goes by: the last folder of its path, with / or \ (m7.5). */
+/** The name a project goes by: the last folder of its path, with / or \. */
 export const projectName = root => (root ?? '').replace(/[\\/]+$/, '').split(/[\\/]/).at(-1) ?? ''
 
 /** On the shared server a project's page lives under /p/<id>/: its id, or null on a project's own server. */

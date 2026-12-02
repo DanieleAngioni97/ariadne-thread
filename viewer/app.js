@@ -29,10 +29,10 @@ const elk = new ELK()
 const STEP = { width: 232, height: 64 }
 const MORE = { width: 232, height: 36 }
 const STEP_CHARS_PER_LINE = 18
-/** Titles wrap, never cut (specifica § Stati del viewer): a step grows one line at a time. */
+/** Titles wrap, never cut: a step grows one line at a time. */
 const heightOf = node => {
   const lines = Math.ceil(`${node.id} ${node.title}`.length / STEP_CHARS_PER_LINE)
-  // A compact step (m10.2) has no meta line: only id and title, to show where a link really goes.
+  // A compact step has no meta line: only id and title, to show where a link really goes.
   return node.compact ? Math.max(MORE.height, 18 + 19 * lines) : Math.max(STEP.height, 42 + 19 * lines)
 }
 const PROOFS_SHOWN = 3
@@ -44,7 +44,7 @@ const FIT_PAD = 40
 const FLY_PAD = 160
 const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }
 const GROUP_HEAD = 48
-// The join bar of a container with parallel branches (m7.2): a node of its own in the layout.
+// The join bar of a container with parallel branches: a node of its own in the layout.
 const JOIN = '::join'
 const JOIN_SIZE = { width: 36, height: 64 }
 
@@ -72,7 +72,7 @@ function load([graphText, threadText, logText]) {
 }
 const [files, ROOT] = await Promise.all([readFiles(), read('root')])
 load(files)
-// Which project this is, always in view (m7.5): its folder's name in the bar and first in the tab's title.
+// Which project this is, always in view: its folder's name in the bar and first in the tab's title.
 const PROJECT = projectName(ROOT)
 const SHARED = sharedProject(location.pathname)
 document.title = pageTitle(PROJECT)
@@ -87,9 +87,9 @@ applyTheme(readSettings(localStorage).theme)
 // The summary from src/ speaks the interface's language.
 globalThis.ARIADNE_LANG = lang
 
-// Your acts on the graph go through the viewer's server, as you (m6.19): null when done, else the refusal.
+// Your acts on the graph go through the viewer's server, as you: null when done, else the refusal.
 // The page then reads the files again at once instead of at the next tick.
-// The server's token, in a meta of the page it served: /act takes nothing else (m7.4).
+// The server's token, in a meta of the page it served: /act takes nothing else.
 const TOKEN = document.querySelector('meta[name="ariadne-token"]')?.content ?? ''
 const act = body => fetch('act', { method: 'POST', headers: { 'content-type': 'application/json', 'x-ariadne-act': TOKEN }, body: JSON.stringify(body) })
   .then(async r => {
@@ -155,7 +155,7 @@ const allContainers = () => new Set(data.nodes.filter(n => hasChildren(data, n.i
 const levelKey = id => byId.get(id)?.parent ?? ''
 
 
-/** The words at the right of a node (specifica § Viewer), else its status. */
+/** The words at the right of a node, else its status. */
 function labelText(node) {
   const label = labelOf(data, node.id)
   if (!label) return ['detour', 'decision', 'risk'].includes(kindOf(node)) ? t.kind[kindOf(node)] : t.status[node.status]
@@ -181,8 +181,8 @@ function classesOf(node, selected, arriving) {
 
 /**
  * ELK lays out the visible nodes and routes the edges; edge points come back in root coordinates.
- * Stable layout (m2.6): the layout follows the file order, so a new node moves only what comes after
- * it, sideways. ELK's interactive mode was measured worse (docs/implementazione.md § m3.2).
+ * Stable layout: the layout follows the file order, so a new node moves only what comes after
+ * it, sideways. ELK's interactive mode was measured worse.
  */
 async function layout(expanded, focus, revealed) {
   const options = { limit: LIMIT, revealed }
@@ -323,7 +323,7 @@ function Step({ data: { node } }) {
     </div>`
 }
 
-/** A hidden step a shown one is linked to (m10.2): kept in view, small, between the markers of the rest. */
+/** A hidden step a shown one is linked to: kept in view, small, between the markers of the rest. */
 function Compact({ node }) {
   const { selected, arriving, hover } = React.useContext(Ctx)
   return html`
@@ -387,7 +387,7 @@ function More({ data: { node } }) {
     </div>`
 }
 
-/** Where the branches of a container meet: it closes when all of them are done (AND-join, m7.2). */
+/** Where the branches of a container meet: it closes when all of them are done (AND-join). */
 function Join({ data: { node } }) {
   const p = progressOf(data, node.id)
   return html`
@@ -430,7 +430,7 @@ function Proof({ proof }) {
   return proof.type === 'commit' ? html`<code>${proof.ref}</code>` : html`<span>${proof.ref}</span>`
 }
 
-/** The first proofs, then `+k` that opens the full list (specifica § Stati del viewer, “many proofs”). */
+/** The first proofs, then `+k` that opens the full list. */
 function Proofs({ list }) {
   const [all, setAll] = useState(false)
   const shown = all ? list : list.slice(0, PROOFS_SHOWN)

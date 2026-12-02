@@ -187,7 +187,7 @@ button { font: inherit; color: inherit; }
 .k-dropped .title { text-decoration: line-through; }
 .step.k-deferred .title { color: var(--muted); }
 .step.k-detour { border-style: dashed; border-left-style: solid; }
-/* Done by the agent on its own, waiting on you; uncertain proof (R17). */
+/* Done by the agent on its own, waiting on you; uncertain proof. */
 .is-review { --review: #d9822b; border: 2px dashed var(--review); border-left: 6px solid var(--k); }
 .is-review .meta { color: var(--review); font-weight: 600; }
 .is-uncertain .txt, .is-uncertain .badge { opacity: 0.6; }
@@ -512,7 +512,7 @@ button { font: inherit; color: inherit; }
 .to-down .arrow { transform: rotate(90deg); }
 .legend-keys { grid-column: 1 / -1; margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
 
-/* Review and comments (m6.19): your answers to what the agent did alone. */
+/* Review and comments: your answers to what the agent did alone. */
 .btn {
   display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px;
   border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer;
@@ -547,7 +547,7 @@ button { font: inherit; color: inherit; }
 }
 .comment-form .hint { color: var(--muted); font-size: 12px; align-self: center; }
 
-/* Join bar (m7.2): the branches of a container meet here; it closes when all are done. */
+/* Join bar: the branches of a container meet here; it closes when all are done. */
 .join { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
 .join .join-line { flex: 1; width: 6px; border-radius: 3px; background: var(--line-strong); }
 .join.is-done .join-line { background: var(--done); }
@@ -566,11 +566,11 @@ button { font: inherit; color: inherit; }
 }
 .setting { display: flex; flex-direction: column; gap: 6px; }
 
-/* A hidden step kept in view because a shown one is linked to it (m10.2): small, no meta, quieter. */
+/* A hidden step kept in view because a shown one is linked to it: small, no meta, quieter. */
 .step.is-compact { gap: 6px; padding: 0 10px; border-left-width: 4px; opacity: 0.8; }
 .step.is-compact .title { font-size: 12px; font-weight: 500; }
 
-/* The index of the shared viewer (m7.4): one card per project. */
+/* The index of the shared viewer: one card per project. */
 .projects-page { overflow: auto; }
 .projects { max-width: 760px; margin: 48px auto; padding: 0 24px; }
 .projects h1 { font-size: 22px; margin: 0 0 20px; }
@@ -583,7 +583,7 @@ button { font: inherit; color: inherit; }
 .project.is-missing { opacity: 0.6; }
 .projects .empty { color: var(--muted); }
 
-/* Which project the viewer shows (m7.5): next to the brand, a menu on the shared server. */
+/* Which project the viewer shows: next to the brand, a menu on the shared server. */
 .brand .sep { color: var(--muted); font-weight: 400; }
 .project-name { font: inherit; font-weight: 600; color: var(--ink); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 select.project-name { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 2px 6px; cursor: pointer; }
