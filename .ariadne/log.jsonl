@@ -717,3 +717,5 @@
 {"at":"2026-12-02T11:06Z","id":"m7.4","op":"start","text":"started m7.4 Pagina indice dei progetti"}
 {"at":"2026-12-02T11:10Z","id":"m7.4","op":"close","text":"closed m7.4 Pagina indice dei progetti: view --all on 8790, index of projects, projects under /p/<id>/, token on /act","proof":[{"type":"commit","ref":"3e41b82"}]}
 {"at":"2026-12-02T11:10Z","id":"m7.5","op":"start","text":"started m7.5 Nome e cambio progetto nel viewer"}
+{"at":"2026-12-02T11:11Z","id":"m7.5","op":"close","text":"closed m7.5 Nome e cambio progetto nel viewer: project name in the bar and the tab title; menu to switch project on the shared server","proof":[{"type":"commit","ref":"362e1aa"}]}
+{"at":"2026-12-02T11:11Z","id":"m7.6","op":"start","text":"started m7.6 ariadne open sul server unico"}
