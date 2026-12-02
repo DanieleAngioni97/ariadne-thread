@@ -719,3 +719,5 @@
 {"at":"2026-12-02T11:10Z","id":"m7.5","op":"start","text":"started m7.5 Nome e cambio progetto nel viewer"}
 {"at":"2026-12-02T11:11Z","id":"m7.5","op":"close","text":"closed m7.5 Nome e cambio progetto nel viewer: project name in the bar and the tab title; menu to switch project on the shared server","proof":[{"type":"commit","ref":"362e1aa"}]}
 {"at":"2026-12-02T11:11Z","id":"m7.6","op":"start","text":"started m7.6 ariadne open sul server unico"}
+{"at":"2026-12-02T11:13Z","id":"m7.6","op":"close","text":"closed m7.6 ariadne open sul server unico: open goes to the shared server (started when down) in an --app window; own viewer as fallback","proof":[{"type":"commit","ref":"9c15277"}]}
+{"at":"2026-12-02T11:13Z","id":"m7.7","op":"start","text":"started m7.7 Prova nel browser con due progetti"}
