@@ -743,3 +743,7 @@
 {"at":"2026-12-02T11:38Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit b11574e","proof":[{"type":"commit","ref":"b11574e"}]}
 {"at":"2026-12-02T11:38Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit 4ef4dbb","proof":[{"type":"commit","ref":"4ef4dbb"}]}
 {"at":"2026-12-02T11:39Z","id":"","op":"confirm","text":"confirmed 1 changes"}
+{"at":"2026-12-02T11:41Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit 886ca5d","proof":[{"type":"commit","ref":"886ca5d"}]}
+{"at":"2026-12-02T11:41Z","id":"m11.4","op":"fill","text":"proof for m11.4: commit cf2174e","proof":[{"type":"commit","ref":"cf2174e"}]}
+{"at":"2026-12-02T11:41Z","id":"m11.4","op":"close","text":"closed m11.4 Revisione clear-reasoning dei documenti: docs reviewed with clear-reasoning; comments cleaned of internal references","proof":[{"type":"commit","ref":"6f7c85c"}]}
+{"at":"2026-12-02T11:41Z","id":"m11.5","op":"start","text":"started m11.5 Regola: documentazione sempre aggiornata"}
