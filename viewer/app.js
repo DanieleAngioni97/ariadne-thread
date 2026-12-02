@@ -28,7 +28,8 @@ const STEP_CHARS_PER_LINE = 18
 /** Titles wrap, never cut (specifica § Stati del viewer): a step grows one line at a time. */
 const heightOf = node => {
   const lines = Math.ceil(`${node.id} ${node.title}`.length / STEP_CHARS_PER_LINE)
-  return Math.max(STEP.height, 42 + 19 * lines)
+  // A compact step (m10.2) has no meta line: only id and title, to show where a link really goes.
+  return node.compact ? Math.max(MORE.height, 18 + 19 * lines) : Math.max(STEP.height, 42 + 19 * lines)
 }
 const PROOFS_SHOWN = 3
 const RELOAD_MS = 2000
@@ -175,6 +176,7 @@ async function layout(expanded, focus, revealed) {
   const shown = visibleNodes(data, expanded, focus, options)
   const shownIds = new Set(shown.map(n => n.id))
   const markers = new Map(shown.filter(n => n.more).map(n => [n.id, n]))
+  const compact = new Set(shown.filter(n => n.compact).map(n => n.id))
   const edges = visibleEdges(data, expanded, focus, options)
   const isOpen = n => !n.more && expanded.has(n.id) && hasChildren(data, n.id)
 
@@ -215,7 +217,7 @@ async function layout(expanded, focus, revealed) {
       nodes.push({ id: elkNode.id, type: 'join', position: { x: elkNode.x ?? 0, y: elkNode.y ?? 0 }, parentId, style: { width: elkNode.width, height: elkNode.height }, data: { node: byId.get(parentId) }, draggable: false, selectable: false, zIndex: 1 })
       return
     }
-    const node = byId.get(elkNode.id) ?? markers.get(elkNode.id)
+    const node = compact.has(elkNode.id) ? { ...byId.get(elkNode.id), compact: true } : byId.get(elkNode.id) ?? markers.get(elkNode.id)
     const open = isOpen(node)
     nodes.push({
       id: node.id,
@@ -287,6 +289,7 @@ const Alert = ({ node }) => problems.has(node.id) && html`<span class="alert" ti
 
 function Step({ data: { node } }) {
   const { selected, arriving, toggle, hover } = React.useContext(Ctx)
+  if (node.compact) return html`<${Compact} node=${node} />`
   const inside = childCount(node.id)
   return html`
     <div class=${`step ${classesOf(node, selected, arriving)}`}
@@ -301,6 +304,19 @@ function Step({ data: { node } }) {
         <button class="expand" aria-label=${t.open(inside, node.title)}
           onClick=${e => { e.stopPropagation(); toggle(node.id) }}>+${inside}</button>`}
       <${Alert} node=${node} />
+      <${Handle} type="source" position=${Position.Right} />
+    </div>`
+}
+
+/** A hidden step a shown one is linked to (m10.2): kept in view, small, between the markers of the rest. */
+function Compact({ node }) {
+  const { selected, arriving, hover } = React.useContext(Ctx)
+  return html`
+    <div class=${`step is-compact ${classesOf(node, selected, arriving)}`} title=${t.compactHint}
+      onMouseEnter=${e => hover(node, e.currentTarget)} onMouseLeave=${() => hover(null)}>
+      <${Handle} type="target" position=${Position.Left} />
+      <${Badge} node=${node} size=${14} />
+      <div class="txt"><div class="title"><span class="nid">${node.id}</span> ${node.title}</div></div>
       <${Handle} type="source" position=${Position.Right} />
     </div>`
 }

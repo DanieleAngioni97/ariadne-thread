@@ -26,6 +26,7 @@ export const STRINGS = {
       list: 'No points: the list fills up when you approve the points.',
     },
     agentReads: 'What the agent reads',
+    compactHint: 'Hidden step kept in view: a step on show is linked to it',
     more: {
       above: k => `${k} hidden above`,
       below: k => `${k} hidden below`,
@@ -130,6 +131,7 @@ export const STRINGS = {
       list: 'Nessun punto: la lista si riempie quando approvi i punti.',
     },
     agentReads: "Cosa legge l'agente",
+    compactHint: 'Passo nascosto lasciato in vista: un passo mostrato è collegato a lui',
     more: {
       above: k => (k === 1 ? '1 nascosto sopra' : `${k} nascosti sopra`),
       below: k => (k === 1 ? '1 nascosto sotto' : `${k} nascosti sotto`),

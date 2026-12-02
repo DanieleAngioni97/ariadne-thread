@@ -565,3 +565,7 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
 }
 .setting { display: flex; flex-direction: column; gap: 6px; }
+
+/* A hidden step kept in view because a shown one is linked to it (m10.2): small, no meta, quieter. */
+.step.is-compact { gap: 6px; padding: 0 10px; border-left-width: 4px; opacity: 0.8; }
+.step.is-compact .title { font-size: 12px; font-weight: 500; }

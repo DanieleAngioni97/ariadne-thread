@@ -262,6 +262,29 @@ test('edges from hidden steps end at the marker that stands for them', () => {
   assert.ok(!edges.some(e => e.startsWith('more-above:m->more-above')))
 })
 
+// s6 also comes after s1, far above the window; s9 also comes after s5, past s7 and s8 below it.
+const branched = {
+  ...long,
+  nodes: long.nodes.map(n => (n.id === 's6' ? { ...n, after: ['s5', 's1'] } : n.id === 's9' ? { ...n, after: ['s8', 's5'] } : n)),
+}
+
+test('a hidden step a shown one is joined to, beyond its neighbour, stays in view, compact, and splits the hidden steps around it', () => {
+  const nodes = visibleNodes(branched, open, null, { limit: 3 })
+  assert.deepEqual(nodes.map(n => n.id), ['m', 'more-above:m', 's1', 'more-above:m:2', 's4', 's5', 's6', 'more-below:m', 's9', 'more-replaced:m'])
+  assert.deepEqual(nodes.filter(n => n.compact).map(n => n.id), ['s1', 's9'])
+  assert.deepEqual(nodes.filter(n => n.more).map(n => `${n.id}=${n.count}`), ['more-above:m=1', 'more-above:m:2=2', 'more-below:m=2', 'more-replaced:m=1'])
+})
+
+test('each edge starts at the step it really comes from, or at the marker of the hidden steps it is among', () => {
+  const edges = visibleEdges(branched, open, null, { limit: 3 }).map(e => `${e.source}->${e.target}`)
+  for (const e of ['s1->s6', 's5->s9', 'more-above:m->s1', 's1->more-above:m:2', 'more-above:m:2->s4', 'more-below:m->s9']) assert.ok(edges.includes(e), `${e} missing: ${edges}`)
+  for (const e of ['more-above:m->s6', 's5->more-below:m', 'more-above:m:2->s6']) assert.ok(!edges.includes(e), `${e} suggests a link that is not there`)
+})
+
+test('a plain chain keeps its neighbours hidden: only links that skip a step need a compact node', () => {
+  assert.ok(!visibleNodes(long, open, null, { limit: 3 }).some(n => n.compact))
+})
+
 test('replaced steps, once asked for, show at the end of the level even when the level is windowed', () => {
   const ids = visibleNodes(long, open, null, { limit: 3, revealed: new Set(['replaced:m']) }).map(n => n.id)
   assert.deepEqual(ids.slice(-2), ['more-below:m', 'r'])

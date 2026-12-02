@@ -112,25 +112,43 @@ function levelWindow(data, level, { limit = Infinity, revealed = new Set() } = {
 
 /**
  * Visible nodes in display order: a container is followed by its children when it is open. Where a level
- * hides children, a marker node stands in their place: `{ id: 'more-<above|below|replaced>:<level>', more, count, level }`.
+ * hides children, a marker node stands for each run of them: `{ id: 'more-<above|below|replaced>:<level>[:<k>]', more, count, level }`.
+ * A hidden step in `keep` shows `compact` between the runs, so the steps around it are never drawn as one block.
  * Also returns `alias`: each hidden node → the marker that stands for it.
  */
-function walk(data, expanded, focus, options) {
+function walkOnce(data, expanded, focus, options, keep) {
   const out = []
   const alias = new Map()
-  const marker = (more, w, count, depth, parent) => ({
-    id: `more-${more}:${w.key}`, more, count, level: w.key, depth, ...(parent ? { parent } : {}),
+  const marker = (id, more, w, count, depth, parent) => ({
+    id, more, count, level: w.key, depth, ...(parent ? { parent } : {}),
   })
+  const hide = (side, w, hidden, depth, level) => {
+    let run = []
+    let k = 0
+    const flush = () => {
+      if (!run.length) return
+      k += 1
+      const id = `more-${side}:${w.key}${k > 1 ? `:${k}` : ''}`
+      out.push(marker(id, side, w, run.length, depth, level))
+      run.forEach(n => alias.set(n.id, id))
+      run = []
+    }
+    for (const n of hidden) {
+      if (!keep.has(n.id)) run.push(n)
+      else {
+        flush()
+        out.push({ ...n, depth, compact: true })
+      }
+    }
+    flush()
+  }
   const visitLevel = (level, depth) => {
     const w = levelWindow(data, level, options)
-    if (w.above.length) out.push(marker('above', w, w.above.length, depth, level))
+    hide('above', w, w.above, depth, level)
     w.shown.forEach(child => visit(child, depth))
-    if (w.below.length) out.push(marker('below', w, w.below.length, depth, level))
+    hide('below', w, w.below, depth, level)
     w.tail.forEach(child => visit(child, depth))
-    if (w.replaced) out.push(marker('replaced', w, w.replaced, depth, level))
-    for (const [side, hidden] of [['above', w.above], ['below', w.below]]) {
-      for (const n of hidden) alias.set(n.id, `more-${side}:${w.key}`)
-    }
+    if (w.replaced) out.push(marker(`more-replaced:${w.key}`, 'replaced', w, w.replaced, depth, level))
   }
   const visit = (node, depth) => {
     out.push({ ...node, depth })
@@ -139,6 +157,35 @@ function walk(data, expanded, focus, options) {
   if (focus) data.nodes.filter(n => n.id === focus).forEach(root => visit(root, 0))
   else visitLevel(null, 0)
   return { nodes: out, alias }
+}
+
+/**
+ * Hidden steps a shown node is joined to by `after`, unless they are next to each other in the plan:
+ * a neighbour is already read through the marker beside it, a step further away is not (m10.2).
+ */
+function joinedHidden(data, shown, alias) {
+  const nodes = byId(data)
+  const position = new Map()
+  for (const level of new Set(data.nodes.map(n => n.parent ?? null))) {
+    planOrder(childrenOf(data, level).filter(n => n.status !== 'replaced')).forEach((n, i) => position.set(n.id, i))
+  }
+  const adjacent = (before, after) => nodes.get(before)?.parent === nodes.get(after)?.parent && position.get(after) - position.get(before) === 1
+  const keep = new Set()
+  for (const n of data.nodes) {
+    for (const before of n.after ?? []) {
+      if (adjacent(before, n.id)) continue
+      if (shown.has(n.id) && alias.has(before)) keep.add(before)
+      if (shown.has(before) && alias.has(n.id)) keep.add(n.id)
+    }
+  }
+  return keep
+}
+
+function walk(data, expanded, focus, options) {
+  const first = walkOnce(data, expanded, focus, options, new Set())
+  const shown = new Set(first.nodes.filter(n => !n.more).map(n => n.id))
+  const keep = joinedHidden(data, shown, first.alias)
+  return keep.size ? walkOnce(data, expanded, focus, options, keep) : first
 }
 
 export function visibleNodes(data, expanded, focus = null, options = {}) {
