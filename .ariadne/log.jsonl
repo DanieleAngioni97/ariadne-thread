@@ -723,3 +723,9 @@
 {"at":"2026-12-02T11:13Z","id":"m7.7","op":"start","text":"started m7.7 Prova nel browser con due progetti"}
 {"at":"2026-12-02T11:13Z","id":"m7.7","op":"close","text":"closed m7.7 Prova nel browser con due progetti: due progetti sintetici in due finestre: titoli giusti, ogni commento nel suo progetto, indice con passo corrente e conferme; finestra --app reale non provata","proof":[{"type":"message","ref":"chat 2026-12-02: prova Playwright sul server unico con alpha e beta"}]}
 {"at":"2026-12-02T11:17Z","id":"m7.7","op":"fill","text":"proof for m7.7: commit feed5e7","proof":[{"type":"commit","ref":"feed5e7"}]}
+{"at":"2026-12-02T11:27Z","id":"m10","op":"close","text":"closed m10 Versione 0.3.0: 0.3.0 rilasciata: lineage con passi compatti, registro, server unico, nome del progetto, open in finestra --app","proof":[{"type":"commit","ref":"feed5e7"}]}
+{"at":"2026-12-02T11:27Z","id":"m12","op":"add","text":"added milestone m12 Viewer curato, from m11"}
+{"at":"2026-12-02T11:27Z","id":"m7.8","op":"move","text":"moved m7.8 under m12 (your correction)"}
+{"at":"2026-12-02T11:27Z","id":"m7.9","op":"move","text":"moved m7.9 under m12 (your correction)"}
+{"at":"2026-12-02T11:27Z","id":"m7","op":"replace","text":"replaced m7 Un viewer per tutti i progetti with m10"}
+{"at":"2026-12-02T11:27Z","id":"m11.1","op":"start","text":"started m11.1 Documentazione del codice"}
