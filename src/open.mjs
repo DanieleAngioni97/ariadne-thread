@@ -1,4 +1,4 @@
-// The "open the graph" action (specifica § Banda): opens the viewer in the browser, starting it first when this
+// The "open the graph" action: opens the viewer in the browser, starting it first when this
 // project's viewer is not up. The port, the server and the browser come in as functions, so this stays testable.
 
 import { words } from './i18n.mjs'
@@ -21,7 +21,7 @@ export function browserCommand(platform, url) {
   return ['xdg-open', [url]]
 }
 
-// Browsers that open a page as a window of its own, without tabs and address bar (m7.6), most common first.
+// Browsers that open a page as a window of its own, without tabs and address bar, most common first.
 const APP_BINARIES = ['google-chrome-stable', 'google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable']
 const APP_BUNDLES = [['/Applications/Google Chrome.app', 'Google Chrome'], ['/Applications/Chromium.app', 'Chromium'], ['/Applications/Microsoft Edge.app', 'Microsoft Edge']]
 

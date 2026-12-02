@@ -1,7 +1,7 @@
 // The viewer's local server: the page from viewer/ and the logic from src/, both in this package,
 // the data from the project's .ariadne/.
 // Bound to 127.0.0.1; nothing else in the repo is reachable. It reads files and, through POST /act, runs
-// your confirm, reject and comment with the CLI, as the chat would (m6.19).
+// your confirm, reject and comment with the CLI, as the chat would.
 
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
@@ -125,7 +125,7 @@ export function serve(root, port) {
 }
 
 /**
- * The shared viewer (m7.4): the index of the registered projects at /, their cards at /projects, each
+ * The shared viewer: the index of the registered projects at /, their cards at /projects, each
  * project under /p/<id>/ as `serve` would show it alone. `home` is the registry folder (src/projects.mjs).
  */
 export function serveAll(port, { home } = {}) {

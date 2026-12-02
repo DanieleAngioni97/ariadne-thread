@@ -1,5 +1,4 @@
-// R7: the summary the agent reads every turn, computed from the graph without any model.
-// Format: docs/ux/allineamento/specifica.md § Riassunto per l'agente.
+// The summary the agent reads every turn, computed from the graph without any model.
 
 import { makeGraph } from './graph.mjs'
 import { words } from './i18n.mjs'
@@ -75,7 +74,7 @@ export function summarize(nodes, thread) {
   const placeholder = behind.length
     ? say('cut', behind.length, current.id)
     : say('start')
-  // Your comments from the viewer, until the agent answers them (m6.19): read on the next prompt.
+  // Your comments from the viewer, until the agent answers them: read on the next prompt.
   const open = nodes.flatMap(n => (n.comments ?? []).filter(c => !c.answer).map(c => `${n.id} «${c.text.length > 60 ? c.text.slice(0, 59) + '…' : c.text}»`))
   const comments = open.length ? [say('comments', open.slice(0, 3).join(', '))] : []
   const render = deps => [where, ...comments, say('from'), ...(deps.length ? deps : [placeholder]), ...tail].join('\n')

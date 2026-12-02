@@ -1,4 +1,4 @@
-// The projects ariadne follows on this machine, for the shared viewer (m7.3): one registry outside
+// The projects ariadne follows on this machine, for the shared viewer: one registry outside
 // every repo, ~/.ariadne/projects.json, or $ARIADNE_HOME/projects.json when set.
 // Each entry: { id, root, name, seen }. The id is stable once given, usable in a URL and as an ariadne id.
 
@@ -69,7 +69,7 @@ export function listProjects({ home } = {}) {
 }
 
 /**
- * Where a project stands, for its card in the index of the shared viewer (m7.4): its milestone and
+ * Where a project stands, for its card in the index of the shared viewer: its milestone and
  * current step, how many nodes wait for your confirmation, the time of the last change in its log.
  */
 export function overview(root) {

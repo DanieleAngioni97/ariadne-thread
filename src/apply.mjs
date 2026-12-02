@@ -1,6 +1,6 @@
-// The only way to change the graph: typed operations, applied all or nothing (R14).
-// Rules: docs/implementazione.md § m3.6 and specifica.md § Operazioni. Pure: text in, text out.
-// Untouched nodes keep their line byte for byte and new nodes go at the end, so diffs stay small (R19).
+// The only way to change the graph: typed operations, applied all or nothing.
+// Pure: text in, text out.
+// Untouched nodes keep their line byte for byte and new nodes go at the end, so diffs stay small.
 
 import { isWork, makeGraph, parse } from './graph.mjs'
 import { words } from './i18n.mjs'
@@ -150,7 +150,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
   }
 
   // The end of the work chain of a level: the step no sibling comes after, the latest if several. A plan
-  // or a step added later goes on from it, so the viewer draws one chain (Enfinity m4.19: ten loose ones).
+  // or a step added later goes on from it, so the viewer draws one chain.
   function chainEnd(parent) {
     const steps = nodes.filter(c => c.parent === parent && isWork(c) && c.kind !== 'milestone' && c.status !== 'replaced' && c.status !== 'deferred')
     const before = new Set(steps.flatMap(c => c.after ?? []))
@@ -202,7 +202,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       log(id, 'pause', say('paused', id, n.title))
     },
 
-    // Waiting on someone else (a team, an answer, a scheduled run): never current, the work goes on (m5.13.6).
+    // Waiting on someone else (a team, an answer, a scheduled run): never current, the work goes on.
     wait({ id, on }) {
       const n = get(id)
       if (!isWork(n) || n.kind === 'milestone') refuse(say('notWork', id, n.kind))
@@ -226,7 +226,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
         if (fresh.length) { touch(n); log(id, 'fill', say('proofFor', id, fresh.map(p => `${p.type} ${p.ref}`).join(', ')), fresh) }
         return
       }
-      // A container is done when its sub-steps are: never before (chat 2026-11-17, m7.2).
+      // A container is done when its sub-steps are: never before.
       const open = openInside(id)
       if (open.length) refuse(say('openChildren', id, open.map(c => c.id).join(', ')))
       n.status = 'done'
@@ -357,7 +357,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       log(all ? '' : id, 'confirm', all ? say('confirmedAll', queue.length) : say('confirmed', id, queue[0].title))
     },
 
-    // Your note on a node, from the viewer or the chat; the agent reads it and answers (m6.19).
+    // Your note on a node, from the viewer or the chat; the agent reads it and answers.
     comment({ id, text }) {
       const n = get(id)
       n.comments = [...(n.comments ?? []), { at, text }]

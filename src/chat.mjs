@@ -1,4 +1,4 @@
-// What a node leaves in the chat alone (m6.16): after /clear the chat is gone, so a step or a proof that
+// What a node leaves in the chat alone: after /clear the chat is gone, so a step or a proof that
 // only points to it loses its content. Pure.
 
 import { makeGraph } from './graph.mjs'
@@ -35,7 +35,7 @@ const say = words({
 })
 
 /**
- * What a /clear could lose (m6.17): files not committed (`status` is `git status --porcelain`), and, among
+ * What a /clear could lose: files not committed (`status` is `git status --porcelain`), and, among
  * the nodes of the current milestone and the open ones, those whose content is only in the chat or
  * whose files are outside the repo.
  */

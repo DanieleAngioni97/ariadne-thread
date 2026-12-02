@@ -1,5 +1,4 @@
 // Validates an ariadne thread: one JSON node per line (.ariadne/graph.jsonl).
-// Rules come from docs/ux/allineamento/brief.md (R2, R3, R5, R15, R16, R22) and concetti.md (schema).
 // Pure, for the CLI (`ariadne validate`) and the viewer alike.
 
 // decision: a choice the user makes, blocking what has it in `after`; risk: a warning on its parent.
@@ -12,7 +11,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}/
 // A title is read in a graph box and in the card: a few words; the details go in what, shown on hover.
 export const TITLE_LIMIT = 80
 // An id you choose (add --id) and an id the viewer acts on: letters, digits, _, . and -, starting with a
-// letter, digit or _, so it is never read as a flag (--all) or a path (../x). Generated ids (m5.2) pass too.
+// letter, digit or _, so it is never read as a flag (--all) or a path (../x). Generated ids pass too.
 export const ID = /^\w[\w.-]*$/
 
 const isStructural = n => n.kind === 'milestone' || n.kind === 'detour' || n.status === 'deferred' || n.status === 'replaced'

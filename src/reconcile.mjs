@@ -1,5 +1,5 @@
 // Several versions of one thread made into one: the graph a checkout left behind, the one a merge brought,
-// the live copy other worktrees write. Nothing done anywhere is lost (chat 2026-11-20, m5.13.1).
+// the live copy other worktrees write. Nothing done anywhere is lost.
 // - the log is the union of the lines, in time order;
 // - a node changed on several sides keeps the version with the latest activity in its log, plus every proof
 //   and comment of the others;

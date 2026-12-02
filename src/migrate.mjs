@@ -1,5 +1,5 @@
-// Migration from a hand-written STATE.md and LOG.md (the `handoff` format) into the thread: m6.2,
-// docs/m6.2-migrazione.md. Pure: text in, data out; the CLI writes.
+// Migration from a hand-written STATE.md and LOG.md (the `handoff` format) into the thread.
+// Pure: text in, data out; the CLI writes.
 
 import { makeGraph } from './graph.mjs'
 import { words } from './i18n.mjs'
@@ -122,7 +122,7 @@ export function classify(text) {
 
 /**
  * The operations that move STATE.md and LOG.md into the graph, and what the preview shows. Every node
- * enters `review: confirm`: the agent chose, the user confirms later (chat 2026-11-17). `state` and `log`
+ * enters `review: confirm`: the agent chose, the user confirms later. `state` and `log`
  * are null when the file is missing; `as` maps an open item's number to decision, risk, pointer or drop.
  */
 export function propose({ state, log, nodes, thread = {}, at, as = {} }) {
@@ -176,7 +176,7 @@ export function propose({ state, log, nodes, thread = {}, at, as = {} }) {
     return item
   })
 
-  // Standing knowledge goes to CLAUDE.md or docs/, not into the graph (m6.4): listed in full for the agent.
+  // Standing knowledge goes to CLAUDE.md or docs/, not into the graph: listed in full for the agent.
   const other = [
     ...(state?.other ?? []).flatMap(s => s.items.map(text => ({ from: s.title, text }))),
     ...openItems.filter(o => o.as === 'pointer').map(o => ({ from: `${state.sections.open} ${o.n}`, text: o.text })),

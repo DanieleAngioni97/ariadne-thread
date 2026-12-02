@@ -1,4 +1,4 @@
-// The band above the prompt (specifica § Banda): at most four rows, computed from .ariadne/ alone.
+// The band above the prompt: at most four rows, computed from .ariadne/ alone.
 // Rows: where (always) · context (detour, list or reentries in waiting) · queue (what waits on you) ·
 // the last outcome or the first broken rule. Each action is a CLI call (`run`), a chat phrase (`say`),
 // a node to show in the viewer (`open`) or the queue item to review (`review`).

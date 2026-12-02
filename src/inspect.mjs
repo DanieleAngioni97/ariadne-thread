@@ -1,5 +1,5 @@
 // `ariadne show <id>` and `ariadne why <id>`: one node in full, and how it came about.
-// Rows: the detail panel of docs/ux/allineamento/specifica.md § Viewer, plus the `detail` pointer.
+// Rows: those of the viewer's detail panel, plus the `detail` pointer.
 
 import { makeGraph } from './graph.mjs'
 import { words } from './i18n.mjs'

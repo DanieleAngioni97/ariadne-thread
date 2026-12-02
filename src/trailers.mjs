@@ -1,4 +1,4 @@
-// Commits as the cheapest input to the graph (R18): the `Thread:` lines the agent already writes.
+// Commits as the cheapest input to the graph: the `Thread:` lines the agent already writes.
 // `Thread: <id>` adds the commit as proof; `Thread: <id> done: <result>` closes the node with it.
 // Commits come newest first, as `git log` prints them: `{ sha, thread: [values of the Thread lines], files? }`.
 // A commit that only saves .ariadne/ is neutral: recording it would dirty the tree again, for ever.

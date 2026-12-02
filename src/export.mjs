@@ -1,4 +1,4 @@
-// STATE.md and LOG.md regenerated from the thread (m6.7): for collaborators who do not use ariadne, or
+// STATE.md and LOG.md regenerated from the thread: for collaborators who do not use ariadne, or
 // to leave it. Same sections as the `handoff` format, so `readState` reads them back. Pure.
 
 import { isWork, makeGraph } from './graph.mjs'

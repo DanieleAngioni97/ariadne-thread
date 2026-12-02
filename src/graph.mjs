@@ -1,5 +1,4 @@
 // Pure queries on an ariadne thread: where a node sits, what it depends on, what comes next.
-// Rules: docs/implementazione.md § m3.5 (dependencies, next) and the R7 summary in specifica.md.
 
 /** One node per non-empty line, in file order; unreadable lines are skipped (the validator reports them). */
 export function parse(text) {

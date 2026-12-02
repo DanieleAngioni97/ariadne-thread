@@ -1,5 +1,5 @@
 // File proofs point where the memory lives: a path, and after `#` the start of a section title
-// (`docs/implementazione.md#m3.9`). Pure: the disk comes in as `read(path)`, so the CLI checks it
+// (`docs/guide.md#The hooks`). Pure: the disk comes in as `read(path)`, so the CLI checks it
 // and the viewer can still show refs it cannot read.
 
 /** `{ path, section }` of a file proof's ref; `section` is null without `#`. */

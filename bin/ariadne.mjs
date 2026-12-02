@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ariadne: the command line over the .ariadne/ thread (graph, thread, log) of the project it runs in, found
-// from the current folder up to the git root. Commands: the `usage` text, docs/implementazione.md § m3.5 and § m3.6.
+// from the current folder up to the git root. Commands: the `usage` text.
 // `card`, `summary`, `sync`, `check` and `band` never exit non-zero on a failure: a hook must never block the
 // prompt or a tool call.
 
@@ -39,7 +39,7 @@ const LOG = '.ariadne/log.jsonl'
 const ARCHIVE = '.ariadne/archive'
 const MIGRATION = '.ariadne/archive/migration.json'
 const VIEW = '.ariadne/STATE.md'
-// Where each Claude session stands, by session id: local to this clone, out of git (m5.13.8).
+// Where each Claude session stands, by session id: local to this clone, out of git.
 const SESSIONS = '.ariadne/sessions.json'
 const HISTORY = 2000
 const RECENT_COMMITS = 20
@@ -164,7 +164,7 @@ const FLAGS = {
 }
 const USER_OPS = ['move', 'undo', 'confirm', 'reject', 'comment']
 
-// The shared viewer's port (m7.4): fixed, so the index of every project is always at one address.
+// The shared viewer's port: fixed, so the index of every project is always at one address.
 const SHARED_PORT = 8790
 // ARIADNE_NOW fixes the clock, so the evaluation generator writes the same bytes on every run.
 const now = () => process.env.ARIADNE_NOW || new Date().toISOString().slice(0, 16) + 'Z'
@@ -235,7 +235,7 @@ function readConfig() {
   try { return JSON.parse(readFileSync(CONFIG, 'utf8')) } catch { return {} }
 }
 
-/** STATE.md and LOG.md in the project root, generated from the thread (m6.7); false over a hand-written one. */
+/** STATE.md and LOG.md in the project root, generated from the thread; false over a hand-written one. */
 function writeExport(nodes, thread) {
   const mine = ['STATE.md', 'LOG.md'].find(name => existsSync(name) && !isGenerated(readFileSync(name, 'utf8')))
   if (mine) return mine
@@ -291,7 +291,7 @@ function corrections(values) {
   return as
 }
 
-/** The move of a hand-written STATE.md and LOG.md into the thread (m6.2): the preview, checked by apply. */
+/** The move of a hand-written STATE.md and LOG.md into the thread: the preview, checked by apply. */
 function migrate(values) {
   if (values.undo) return undoMigration()
   // A file ariadne generated (export) is the thread itself, not a state to migrate.
@@ -326,7 +326,7 @@ function migrate(values) {
   console.log(say('migrated'))
 }
 
-/** Back to before `migrate --apply`: files in place, graph, thread and diary as they were (m6.2). */
+/** Back to before `migrate --apply`: files in place, graph, thread and diary as they were. */
 function undoMigration() {
   if (!existsSync(MIGRATION)) { console.error(say('noMigration')); process.exit(1) }
   const saved = JSON.parse(readFileSync(MIGRATION, 'utf8'))
@@ -356,7 +356,7 @@ function move(from, to) {
 }
 
 // The live copy: the latest thread of the repository, in the git folder its worktrees share, out of every
-// branch. A checkout puts back the branch's copy of .ariadne/; sync brings the rest back from here (m5.13.2).
+// branch. A checkout puts back the branch's copy of .ariadne/; sync brings the rest back from here.
 const gitOut = (...args) => {
   const r = spawnSync('git', args, { encoding: 'utf8' })
   return r.status === 0 ? r.stdout : null
@@ -468,14 +468,14 @@ function run(ops, by) {
       warned.add(n.id)
     }
   }
-  // Only what this command writes: older proofs were warned about when they were written (m6.16).
+  // Only what this command writes: older proofs were warned about when they were written.
   for (const op of ops.filter(o => (o.op === 'fill' || o.op === 'close') && !warned.has(o.id))) {
     const left = onlyInChat({ what: op.what, detail: op.detail, why: op.why, proof: op.proof })
     if (left.length) console.error(say('chatOnly', op.id, left.join(', ')))
   }
 }
 
-/** The band's rows as JSON for the mod (specifica § Banda); `review` is the queue item shown one at a time. */
+/** The band's rows as JSON for the mod; `review` is the queue item shown one at a time. */
 function bandJson(review) {
   const text = existsSync(GRAPH) ? readFileSync(GRAPH, 'utf8') : null
   const thread = text == null ? null : readThread(parse(text))
@@ -484,7 +484,7 @@ function bandJson(review) {
   console.log(JSON.stringify({ viewer: viewerPort(process.cwd()), rows: band({ text, thread, log, review: Number.isInteger(index) ? index : null }) }))
 }
 
-/** Puts this project in the registry of the shared viewer (m7.3); a registry it cannot write never stops the caller. */
+/** Puts this project in the registry of the shared viewer; a registry it cannot write never stops the caller. */
 function track() {
   try {
     register(process.cwd(), { at: now() })
@@ -505,7 +505,7 @@ function init() {
   for (const name of ['STATE.md', 'local.json']) keepOut(process.cwd(), name)
   mergeByUnion(process.cwd())
   console.log(say('ready'))
-  // A hand-written state next to the thread splits the truth: propose the move, touch nothing (m6.1).
+  // A hand-written state next to the thread splits the truth: propose the move, touch nothing.
   const old = ['STATE.md', 'LOG.md'].filter(name => existsSync(name) && !isGenerated(readFileSync(name, 'utf8')))
   if (old.length) console.log(say('oldState', old))
   // Claude Code loads the band only with this flag in its environment, which its Bash inherits.
@@ -808,7 +808,7 @@ else if (command === 'migrate') migrate(values)
 else if (command === 'export') exportCommand(values)
 else if (command === 'log') showLog(Number(args[0]) || undefined)
 else if (command === 'view' && values.all) {
-  // The shared viewer (m7.4): every registered project, on a fixed port so the index has one address.
+  // The shared viewer: every registered project, on a fixed port so the index has one address.
   const port = Number(values.port) || SHARED_PORT
   serveAll(port)
     .on('listening', () => console.log(say('viewing', port)))
@@ -844,7 +844,7 @@ else if (command === 'open') {
     return !r.error && r.status === 0
   }
   const onPath = name => (process.env.PATH ?? '').split(delimiter).some(dir => dir && existsSync(join(dir, name)))
-  // A window of its own when Chrome, Chromium or Edge is there (m7.6); --browser keeps the default browser.
+  // A window of its own when Chrome, Chromium or Edge is there; --browser keeps the default browser.
   const launch = url => {
     const app = values.browser ? null : appCommand(process.platform, url, process.platform === 'darwin' ? existsSync : onPath)
     launched = Boolean(app && runs(app)) || runs(browserCommand(process.platform, url))
@@ -859,7 +859,7 @@ else if (command === 'open') {
     probe: p => fetch(`http://127.0.0.1:${p}/root`).then(r => r.text(), () => null),
     start: detached(fixed ? ['--port', values.port] : []),
   })
-  // The shared server first (m7.6), with this project registered; its own viewer when the project cannot
+  // The shared server first, with this project registered; its own viewer when the project cannot
   // be registered (a temporary folder), a --port is asked for, or another server holds the shared port.
   let entry = null
   if (!fixed) {
