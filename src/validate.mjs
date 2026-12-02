@@ -11,6 +11,9 @@ const REFERENCES = ['parent', 'reentry', 'deferred_to', 'continues', 'replaced_b
 const DATE = /^\d{4}-\d{2}-\d{2}/
 // A title is read in a graph box and in the card: a few words; the details go in what, shown on hover.
 export const TITLE_LIMIT = 80
+// An id you choose (add --id) and an id the viewer acts on: letters, digits, _, . and -, starting with a
+// letter, digit or _, so it is never read as a flag (--all) or a path (../x). Generated ids (m5.2) pass too.
+export const ID = /^\w[\w.-]*$/
 
 const isStructural = n => n.kind === 'milestone' || n.kind === 'detour' || n.status === 'deferred' || n.status === 'replaced'
 const isOpen = n => n.status === 'active' || n.status === 'todo' || n.status === 'waiting'

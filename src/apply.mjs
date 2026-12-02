@@ -4,7 +4,7 @@
 
 import { isWork, makeGraph, parse } from './graph.mjs'
 import { words } from './i18n.mjs'
-import { TITLE_LIMIT, validate } from './validate.mjs'
+import { ID, TITLE_LIMIT, validate } from './validate.mjs'
 
 const isStructural = n => n.kind === 'milestone' || n.kind === 'detour' || n.status === 'deferred' || n.status === 'replaced'
 const say = words({
@@ -15,6 +15,7 @@ const say = words({
     invalid: line => `invalid graph at line ${line}: fix it before changing it`,
     unknown: id => `node ${id} not found`,
     taken: id => `id ${id} already used`,
+    badId: id => `invalid id "${id}": letters, digits, _, . and -, starting with a letter, digit or _`,
     noRef: 'plan: the reference to the approved plan is missing (ref)',
     noProof: id => `close ${id}: R3, a proof is needed (commit, file or message)`,
     milestoneWhat: id => `fill ${id}: a milestone's what is yours to change`,
@@ -57,6 +58,7 @@ const say = words({
     invalid: line => `grafo non valido alla riga ${line}: correggilo prima di cambiarlo`,
     unknown: id => `nodo ${id} non trovato`,
     taken: id => `id ${id} già usato`,
+    badId: id => `id non valido "${id}": lettere, cifre, _, . e -, a partire da una lettera, una cifra o _`,
     noRef: 'plan: serve il riferimento al piano approvato (ref)',
     noProof: id => `close ${id}: R3, serve una prova (commit, file o messaggio)`,
     milestoneWhat: id => `fill ${id}: il cosa di una milestone lo cambi tu`,
@@ -157,6 +159,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
 
   function create(fields) {
     shortTitle(fields.title)
+    if (fields.id !== undefined && !ID.test(fields.id)) refuse(say('badId', fields.id))
     const n = { ...fields, id: fields.id ?? freeId(fields.parent, fields.kind) }
     if (nodes.some(x => x.id === n.id && x !== n)) refuse(say('taken', n.id))
     for (const k of Object.keys(n)) if (n[k] === undefined) delete n[k]

@@ -9,6 +9,8 @@ import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { ID } from './validate.mjs'
+
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.jsonl': 'text/plain',
@@ -18,8 +20,8 @@ const FILE = /^[\w.-]+$/
 export const PACKAGE = fileURLToPath(new URL('..', import.meta.url))
 const CLI = join(PACKAGE, 'bin', 'ariadne.mjs')
 
-// What the page may do: your own acts on the graph, never the agent's (start, close, plan…).
-const ID = /^[\w.]+$/
+// What the page may do: your own acts on the graph, never the agent's (start, close, plan…),
+// on ids by the same rule as add --id.
 const TEXT_MAX = 2000
 const ACTS = {
   confirm: b => ID.test(b.id ?? '') && ['confirm', b.id],

@@ -29,6 +29,15 @@ const ok = (ops, opts) => {
   return { ...r, get: id => parse(r.text).find(x => x.id === id) }
 }
 
+test('an id you choose follows the rule the viewer acts on: a dash is fine, a space or a path is not', () => {
+  assert.equal(ok([{ op: 'add', node: { id: 'pd-1001', kind: 'milestone', title: 'Prova', what: 'x' } }]).get('pd-1001').title, 'Prova')
+  for (const id of ['a b', '../x', '--all', '-x', '']) {
+    const r = run([{ op: 'add', node: { id, kind: 'milestone', title: 'Prova', what: 'x' } }])
+    assert.equal(r.ok, false, id)
+    assert.match(r.errors.join('\n'), /id non valido/)
+  }
+})
+
 test('untouched lines stay byte for byte, new nodes go at the end', () => {
   const r = ok([{ op: 'add', node: { kind: 'step', title: 'New', what: 'A new step.', parent: 'm1' } }])
   const before = TEXT.trimEnd().split('\n')

@@ -81,6 +81,23 @@ test('POST /act confirms, rejects and comments as you, only with its header and 
   }
 })
 
+test('POST /act takes any id the CLI takes, with a dash too, and still refuses ids that are not ids', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ariadne-serve-'))
+  mkdirSync(join(dir, '.ariadne'))
+  writeFileSync(join(dir, '.ariadne', 'graph.jsonl'), JSON.stringify({ id: 'pd-1001', kind: 'milestone', title: 'Prova', status: 'todo', what: 'x', proof: [{ type: 'message', ref: 'chat' }], by: 'agent', at: '2026-12-02', review: 'confirm' }) + '\n')
+  const server = serve(dir, 0)
+  await new Promise(resolve => server.on('listening', resolve))
+  const act = body => fetch(`http://127.0.0.1:${server.address().port}/act`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ariadne-act': '1' }, body: JSON.stringify(body) })
+  try {
+    const r = await act({ op: 'comment', id: 'pd-1001', text: 'Why?' })
+    assert.equal(r.status, 200, await r.clone().text())
+    assert.match(readFileSync(join(dir, '.ariadne', 'graph.jsonl'), 'utf8'), /"comments":\[\{"at":"[^"]+","text":"Why\?"\}\]/)
+    for (const id of ['a b', '../x', '--all', '-x', '']) assert.equal((await act({ op: 'comment', id, text: 'Why?' })).status, 400, id)
+  } finally {
+    server.close()
+  }
+})
+
 test('POST /act answers only to a page served from 127.0.0.1 or localhost, not to a rebound name', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ariadne-serve-'))
   mkdirSync(join(dir, '.ariadne'))
