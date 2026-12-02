@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { browserCommand, openViewer } from './open.mjs'
+import { appCommand, browserCommand, openViewer } from './open.mjs'
 
 // These tests read what ariadne writes in Italian; English has its own tests.
 process.env.ARIADNE_LANG = 'it'
@@ -89,4 +89,21 @@ test('an older viewer that cannot close itself keeps its port: the new one start
   })
   assert.equal(p.calls.starts, 1)
   assert.deepEqual(p.calls.opened, ['http://127.0.0.1:8811/'])
+})
+
+test('on the shared server the project opens under its own path, on the node asked for', async () => {
+  const p = port(['shared'])
+  await openViewer({ root: 'shared', port: () => 8790, path: 'p/atlas/', id: 'm3.1', ...p })
+  assert.deepEqual(p.calls.opened, ['http://127.0.0.1:8790/p/atlas/?select=m3.1'])
+})
+
+test('a window of its own: Chrome or Chromium when installed, Edge on Windows, none elsewhere', () => {
+  const url = 'http://127.0.0.1:8790/p/atlas/'
+  const has = names => name => names.includes(name)
+  assert.deepEqual(appCommand('linux', url, has(['chromium'])), ['chromium', [`--app=${url}`]])
+  assert.deepEqual(appCommand('linux', url, has(['google-chrome-stable', 'chromium'])), ['google-chrome-stable', [`--app=${url}`]])
+  assert.equal(appCommand('linux', url, has([])), null)
+  assert.deepEqual(appCommand('darwin', url, has(['/Applications/Google Chrome.app'])), ['open', ['-na', 'Google Chrome', '--args', `--app=${url}`]])
+  assert.equal(appCommand('darwin', url, has([])), null)
+  assert.deepEqual(appCommand('win32', url, has([])), ['cmd', ['/c', 'start', '', 'msedge', `--app=${url}`]])
 })

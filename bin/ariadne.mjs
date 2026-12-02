@@ -7,7 +7,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -23,7 +23,7 @@ import { show, why } from '../src/inspect.mjs'
 import { elsewhere, preview, propose, readLog, readState } from '../src/migrate.mjs'
 import { exportLog, exportState, isGenerated } from '../src/export.mjs'
 import { beforeClear, clearReport, onlyInChat } from '../src/chat.mjs'
-import { browserCommand, openViewer } from '../src/open.mjs'
+import { appCommand, browserCommand, openViewer } from '../src/open.mjs'
 import { listProjects, register } from '../src/projects.mjs'
 import { keepOut, mergeByUnion, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
@@ -61,7 +61,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successor> · relink <old path> <new>
   move <id> <parent> [--after a,b] · undo · confirm <id>|--all · reject <id> [successor]
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] · band [--review i] · check --clear
+  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: the action comes from you (move, undo, confirm and reject always do)`,
     migrated: 'ariadne migrate: done · every new node waits for your confirmation (ariadne open) · to go back: ariadne migrate --undo',
     exported: always => `ariadne export: STATE.md and LOG.md written from the thread${always ? ', and kept in step with every change (export --off to stop)' : ''}`,
@@ -112,7 +112,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo>
   move <id> <parent> [--after a,b] · undo · confirm <id>|--all · reject <id> [successore]
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] · band [--review i] · check --clear
+  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,
     noFile: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? ariadne fill ${id} --file <percorso>[#sezione]`,
     migrated: 'ariadne migrate: fatto · ogni nodo nuovo aspetta la tua conferma (ariadne open) · per tornare indietro: ariadne migrate --undo',
@@ -157,7 +157,7 @@ const say = words({
 const FLAGS = {
   ref: { type: 'string' }, what: { type: 'string', multiple: true }, why: { type: 'string' }, detail: { type: 'string' },
   title: { type: 'string' }, under: { type: 'string' }, after: { type: 'string' }, reentry: { type: 'string' },
-  id: { type: 'string' }, start: { type: 'boolean' }, done: { type: 'boolean' }, all: { type: 'boolean' }, hook: { type: 'boolean' }, port: { type: 'string' }, review: { type: 'string' },
+  id: { type: 'string' }, start: { type: 'boolean' }, done: { type: 'boolean' }, all: { type: 'boolean' }, browser: { type: 'boolean' }, hook: { type: 'boolean' }, port: { type: 'string' }, review: { type: 'string' },
   by: { type: 'string' }, commit: { type: 'string', multiple: true }, file: { type: 'string', multiple: true },
   message: { type: 'string', multiple: true }, as: { type: 'string', multiple: true }, apply: { type: 'boolean' }, undo: { type: 'boolean' }, always: { type: 'boolean' }, off: { type: 'boolean' }, clear: { type: 'boolean' }, here: { type: 'boolean' },
 }
@@ -829,20 +829,42 @@ else if (command === 'view') {
 else if (command === 'open') {
   const root = process.cwd()
   const fixed = Boolean(values.port)
-  const port = () => Number(values.port) || viewerPort(root)
-  const probe = p => fetch(`http://127.0.0.1:${p}/root`).then(r => r.text(), () => null)
-  // The viewer outlives this command: detached, like an `ariadne view` started by hand.
-  const start = () => spawn(process.execPath, [fileURLToPath(import.meta.url), 'view', ...(fixed ? ['--port', values.port] : [])], { detached: true, stdio: 'ignore' }).unref()
+  const self = fileURLToPath(import.meta.url)
   let launched = true
-  const launch = url => {
-    const [cmd, cmdArgs] = browserCommand(process.platform, url)
+  const runs = ([cmd, cmdArgs]) => {
     const r = spawnSync(cmd, cmdArgs, { stdio: 'ignore' })
-    launched = !r.error && r.status === 0
+    return !r.error && r.status === 0
+  }
+  const onPath = name => (process.env.PATH ?? '').split(delimiter).some(dir => dir && existsSync(join(dir, name)))
+  // A window of its own when Chrome, Chromium or Edge is there (m7.6); --browser keeps the default browser.
+  const launch = url => {
+    const app = values.browser ? null : appCommand(process.platform, url, process.platform === 'darwin' ? existsSync : onPath)
+    launched = Boolean(app && runs(app)) || runs(browserCommand(process.platform, url))
   }
   // A viewer left from another installed copy (before `claude plugin update`) is closed, then replaced.
   const packageOf = p => fetch(`http://127.0.0.1:${p}/package`).then(r => (r.ok ? r.text() : null), () => null)
   const quit = p => fetch(`http://127.0.0.1:${p}/quit`, { method: 'POST', headers: { 'x-ariadne-quit': '1' } }).then(() => {}, () => {})
-  openViewer({ root, port, id: args[0], probe, start, launch, fixed, own: PACKAGE, packageOf, quit })
+  // The viewers outlive this command: detached, like an `ariadne view` started by hand.
+  const detached = viewArgs => () => spawn(process.execPath, [self, 'view', ...viewArgs], { detached: true, stdio: 'ignore' }).unref()
+  const alone = () => openViewer({
+    root, port: () => Number(values.port) || viewerPort(root), id: args[0], launch, fixed, own: PACKAGE, packageOf, quit,
+    probe: p => fetch(`http://127.0.0.1:${p}/root`).then(r => r.text(), () => null),
+    start: detached(fixed ? ['--port', values.port] : []),
+  })
+  // The shared server first (m7.6), with this project registered; its own viewer when the project cannot
+  // be registered (a temporary folder), a --port is asked for, or another server holds the shared port.
+  let entry = null
+  if (!fixed) {
+    try {
+      entry = register(root, { at: now() })
+    } catch {}
+  }
+  const shared = () => openViewer({
+    root: 'shared', port: () => SHARED_PORT, path: `p/${encodeURIComponent(entry.id)}/`, id: args[0], launch, fixed: true, own: PACKAGE, packageOf, quit,
+    probe: p => fetch(`http://127.0.0.1:${p}/projects`).then(r => (r.ok ? 'shared' : 'other'), () => null),
+    start: detached(['--all']),
+  })
+  ;(entry ? shared().catch(alone) : alone())
     .then(url => console.log(say(launched ? 'opened' : 'openByHand', url)))
     .catch(error => {
       console.error(`ariadne: ${error.message}`)
