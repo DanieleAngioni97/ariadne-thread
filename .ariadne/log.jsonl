@@ -708,3 +708,8 @@
 {"at":"2026-12-02T10:22Z","id":"m7.3","op":"pause","text":"back among the todo steps m7.3 Registro dei progetti"}
 {"at":"2026-12-02T10:22Z","id":"m10.1","op":"fill","text":"proof for m10.1: commit ba95582","proof":[{"type":"commit","ref":"ba95582"}]}
 {"at":"2026-12-02T10:22Z","id":"m5.13.9","op":"fill","text":"proof for m5.13.9: commit ad7a83a","proof":[{"type":"commit","ref":"ad7a83a"}]}
+{"at":"2026-12-02T11:00Z","id":"m5.13.9","op":"close","text":"closed m5.13.9 Rilascio 0.2.5: 0.2.5 rilasciata: main, marketplace e plugin allineati","proof":[{"type":"commit","ref":"ad7a83a"}]}
+{"at":"2026-12-02T11:00Z","id":"m5.13","op":"close","text":"closed m5.13 Il filo segue checkout, merge e lavoro: all 10 sub-steps done","proof":[{"type":"commit","ref":"899a8af"},{"type":"commit","ref":"f6c9438"},{"type":"commit","ref":"406f29b"},{"type":"commit","ref":"a12f547"},{"type":"commit","ref":"59bed7c"},{"type":"commit","ref":"12796e5"},{"type":"commit","ref":"9d10e9d"},{"type":"commit","ref":"f0ea8fc"},{"type":"commit","ref":"97d5c54"},{"type":"commit","ref":"6f39494"},{"type":"commit","ref":"ad7a83a"},{"type":"commit","ref":"b46a814"}]}
+{"at":"2026-12-02T11:00Z","id":"m10.2","op":"start","text":"started m10.2 Lineage con nodi nascosti"}
+{"at":"2026-12-02T11:04Z","id":"m10.2","op":"close","text":"closed m10.2 Lineage con nodi nascosti: hidden steps linked beyond their neighbour stay compact in view; markers split by run","proof":[{"type":"commit","ref":"6aaa668"}]}
+{"at":"2026-12-02T11:04Z","id":"m7.3","op":"start","text":"started m7.3 Registro dei progetti"}
