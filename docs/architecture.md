@@ -26,7 +26,7 @@ summary, check and view is computed from files.
 | `thread.json` | Project, current node, profile (how many steps a level shows) | yes |
 | `STATE.md` | One line per node, generated for `Read` and `grep` | no |
 | `sessions.json` | The current node of each Claude Code session | no |
-| `local.json` | The port of this project's own viewer, when the derived one was taken | no |
+| `local.json` | The port of this project's own viewer, when the one derived from its path was taken | no |
 | `config.json` | Optional settings, such as the viewer's language | yes |
 
 `graph.jsonl`, `log.jsonl` and `thread.json` merge by union (`.ariadne/.gitattributes`); `src/reconcile.mjs`
