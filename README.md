@@ -7,7 +7,7 @@ from and what comes next — even after `/clear`.
 - **A state card** when a session starts, and a short summary on each prompt when it changed.
 - **A band above the prompt:** the current step, what waits for your confirmation, the last outcome.
 - **A viewer in the browser:** the whole graph, a timeline and a list, with why each step exists.
-- **No extra work:** Claude records steps as it goes; each commit with a `Thread:` line is the proof of a step.
+- **No extra work:** Claude records steps as it goes; a commit that names its step in a `Thread:` line is the proof of that step.
 
 ## Install
 
@@ -24,7 +24,7 @@ Answer `y` to add the marketplace, pick a scope, then, in each project you want 
 /ariadne:init
 ```
 
-That's all. The plugin stays silent in projects without `ariadne init`.
+That's all. The plugin stays silent in projects without `/ariadne:init`.
 
 **The band** above the prompt runs on Claude Code's hooks modules, still in early access and off by
 default. To turn them on, add this to `~/.claude/settings.json` and restart Claude Code:
@@ -64,33 +64,37 @@ Work as usual and talk in plain words; Claude runs the commands.
 
 Everything lives in `.ariadne/` in your project: commit it with your code.
 
-## Learn more
-
-- [User guide](docs/guide.md): concepts, every command, the viewer, hooks, branches, migration and export.
-- [Architecture](docs/architecture.md): the files, the modules and how a change flows through them.
-- [Evaluation](docs/valutazione/) (in Italian): the method and full results of the test below.
-
 ## Does it work?
 
 We tested whether an agent resuming work with ariadne does as well as with handwritten handoff
 notes. Each of 12 synthetic projects existed in two identical copies, one with notes, one with ariadne.
-Claude Sonnet answered six questions about each project and was then told "resume the work".
+Claude Sonnet answered six questions about each project and was then told "resume the work"; every
+project ran twice per copy.
 
-- **Answers:** not worse than with notes, the hypothesis fixed in advance: 98.6% against 96.5% correct.
-- **Resuming:** the first edit landed in the open step 24 times out of 24 with ariadne, 14 with notes
+- **Answers:** not worse than with notes, the hypothesis fixed in advance: 98.6% against 96.5% of
+  144 answers correct.
+- **Resuming:** the first edit landed in the open step in 24 runs out of 24 with ariadne, 14 with notes
   (20 with a looser criterion decided afterwards). This was observed, not a pre-registered test.
 - **Cost:** about the same; the 5% saving is not significant.
 
 Limits: synthetic projects, one model, and the test was built by the author. Method, pre-registration
 and full results are in [`docs/valutazione/`](docs/valutazione/) (in Italian).
 
+## Learn more
+
+- [User guide](docs/guide.md): concepts, every command, the viewer, hooks, branches, migration and export.
+- [Architecture](docs/architecture.md): the files, the modules and how a change flows through them.
+- [Evaluation](docs/valutazione/) (in Italian): the method and full results of the test above.
+
 ## Status
 
 Early. The band uses Claude Code's hooks modules, still in early access (see [Install](#install) to turn them on).
 
-ariadne speaks your language: English or Italian, from your system's locale (and your browser's, for
-the viewer); anything else falls back to English. To pin a language for a project, put
-`{ "lang": "en" }` or `{ "lang": "it" }` in `.ariadne/config.json`.
+## Language
+
+ariadne speaks English or Italian, from your system's locale (and your browser's, for the viewer);
+anything else falls back to English. To pin a language for a project, put `{ "lang": "en" }` or
+`{ "lang": "it" }` in `.ariadne/config.json`.
 
 ## Develop
 
