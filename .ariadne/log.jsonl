@@ -757,3 +757,5 @@
 {"at":"2026-12-02T12:00Z","id":"m12.1","op":"move","text":"moved m12.1 under m11 (your correction)"}
 {"at":"2026-12-02T12:00Z","id":"m12.1","op":"move","text":"moved m12.1 under m12 (your correction)"}
 {"at":"2026-12-02T12:00Z","id":"m7.8","op":"move","text":"moved m7.8 under m12 (your correction)"}
+{"at":"2026-12-02T12:01Z","id":"m12.3","op":"add","text":"added step m12.3 Scheda staccabile under m12, from m12.2"}
+{"at":"2026-12-02T12:01Z","id":"m7.8","op":"move","text":"moved m7.8 under m12 (your correction)"}

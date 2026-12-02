@@ -4,7 +4,9 @@
   "last_correction": {
     "id": "m7.8",
     "parent": "m12",
-    "after": null
+    "after": [
+      "m12.2"
+    ]
   },
   "current": "m12.1"
 }
