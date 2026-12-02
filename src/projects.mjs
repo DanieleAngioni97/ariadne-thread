@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFil
 import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 
-import { makeGraph, parse } from './graph.mjs'
+import { makeGraph, parse, position } from './graph.mjs'
 
 const defaultHome = () => process.env.ARIADNE_HOME || join(homedir(), '.ariadne')
 const fileOf = home => join(home, 'projects.json')
@@ -89,6 +89,16 @@ export function leave(root, session, { home } = {}) {
 }
 
 /**
+ * The ids of the Claude Code sessions open in `root`, or null when the project is not registered, so
+ * nothing is known of them (`now` is the time to judge by, the clock by default).
+ */
+export function openSessions(root, { home, now = new Date().toISOString() } = {}) {
+  const dir = dirOf(root, home)
+  const entry = dir && read(dir).find(p => p.root === root)
+  return entry ? Object.keys(fresh(entry.sessions, now)) : null
+}
+
+/**
  * Every registered project, `missing` when its folder or its .ariadne/ is gone, `live` while a Claude Code
  * session is open in it (`now` is the time to judge by, the clock by default).
  */
@@ -116,7 +126,8 @@ export function overview(root) {
   try {
     at = JSON.parse(read('thread.json')).current ?? null
   } catch {}
-  const here = at ? g.get(at) : null
+  // A position on a closed node is none, as in the card.
+  const here = g.get(position(nodes, at).current) ?? null
   const outward = here ? [here.id, ...g.containers(here.id)] : []
   const milestone = outward.map(g.get).find(n => n.kind === 'milestone') ?? (outward.length ? g.get(outward.at(-1)) : null)
   let last = null

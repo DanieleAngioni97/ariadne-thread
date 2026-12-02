@@ -21,7 +21,7 @@ const say = words({
     approveAll: 'Approve all', oneByOne: 'Review one by one',
     invalid: (line, id, rule, message, more) => `⚠ invalid graph: line ${line}${id ? ` ${id}` : ''} [${rule}] ${message}${more}`,
     empty: 'ariadne: no graph in .ariadne/ yet · the agent starts it with the first plan',
-    next: title => ` · next: ${title}`, open: 'Open the graph',
+    next: title => ` · next: ${title}`, open: 'Open the graph', closed: title => `no open step (closed: ${title})`,
   },
   it: {
     detour: back => `⤷ deviazione · rientro: ${back}`, closeAndBack: 'Chiudi e torna', back: 'torna',
@@ -33,7 +33,7 @@ const say = words({
     approveAll: 'Approva tutto', oneByOne: 'Rivedi una per una',
     invalid: (line, id, rule, message, more) => `⚠ grafo non valido: riga ${line}${id ? ` ${id}` : ''} [${rule}] ${message}${more}`,
     empty: "ariadne: nessun grafo in .ariadne/ · l'agente lo crea con il primo piano",
-    next: title => ` · prossimo: ${title}`, open: 'Apri il grafo',
+    next: title => ` · prossimo: ${title}`, open: 'Apri il grafo', closed: title => `nessun passo aperto (chiuso: ${title})`,
   },
 })
 
@@ -99,7 +99,7 @@ function last(text, log) {
 }
 
 /**
- * The band's rows for graph `text` (null when there is no graph), `thread` ({ current }), the diary
+ * The band's rows for graph `text` (null when there is no graph), `thread` ({ current } or { closed }), the diary
  * entries in `log`, and `review`, the queue item being reviewed one at a time (null for the count).
  */
 export function band({ text, thread, log = [], review = null }) {
@@ -116,6 +116,16 @@ export function band({ text, thread, log = [], review = null }) {
       kind: 'where',
       before: path.map(n => `${cut(n.title, WIDTH.container)} › `).join(''),
       current: cut(current.title, WIDTH.current),
+      after: next ? say('next', cut(g.get(next).title, WIDTH.next)) : '',
+      actions: [{ label: say('open'), run: ['open'] }],
+    })
+  }
+  // A position on a closed node is none (`thread.closed`, see position() in graph.mjs): say so, and what comes next.
+  else if (thread?.closed) {
+    const next = g.first()
+    rows.push({
+      kind: 'where', before: '',
+      current: cut(say('closed', g.get(thread.closed)?.title ?? thread.closed), WIDTH.current),
       after: next ? say('next', cut(g.get(next).title, WIDTH.next)) : '',
       actions: [{ label: say('open'), run: ['open'] }],
     })

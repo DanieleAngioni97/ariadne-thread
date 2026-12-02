@@ -154,3 +154,25 @@ test('the card lists the steps waiting on someone else, apart from the work', ()
   const text = card(nodes, { current: 'b' })
   assert.match(text, /## (Waiting on others|In attesa di altri)\n- a Read the Monday run: the scheduled run on Monday/)
 })
+
+// LaMarzocco, 02/12: the position stayed on a finished milestone, shown as active above its own done section.
+const SWITCH = [
+  n('a', { kind: 'milestone', title: 'A Clients', status: 'active', what: 'Client names.' }),
+  n('a.1', { parent: 'a' }),
+  n('b', { kind: 'milestone', title: 'B Terragrunt', status: 'todo', after: ['a'], what: 'Move to Terragrunt.' }),
+  n('b.1', { parent: 'b', status: 'todo', title: 'Title b.1' }),
+]
+
+test('a position on a closed node is none: the card says what closed and the command to go on', () => {
+  const text = card(SWITCH, { closed: 'a' }, new Map())
+  const lines = text.split('\n')
+  assert.equal(lines[1], 'Sei in: nessun passo aperto (chiuso: A Clients) · per continuare: ariadne start b.1')
+  assert.match(text, /\nProssimo: b\.1 Title b\.1\n/)
+  assert.match(text, /## B Terragrunt \(todo\)/, 'the milestone of what comes next, in full')
+  assert.doesNotMatch(text, /\(active\)/)
+})
+
+test('where you are shows the state a milestone gets from its steps, not the one stored on it', () => {
+  const nodes = SWITCH.map(x => (x.id === 'b.1' ? { ...x, status: 'active' } : x))
+  assert.match(card(nodes, { current: 'b' }, new Map()), /Sei in: B Terragrunt \(active\)/)
+})

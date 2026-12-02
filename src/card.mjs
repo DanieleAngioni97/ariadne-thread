@@ -9,7 +9,8 @@ import { showRef } from './refs.mjs'
 const say = words({
   en: {
     notFound: '(not found)', where: (path, status) => `You are in: ${path} (${status})`,
-    lost: id => `You are in: ${id} (node not found in the graph)`, idle: 'You are in: no step started (ariadne start <id>)', left: what => `Left to do: ${what ?? '(not written)'}`,
+    lost: id => `You are in: ${id} (node not found in the graph)`,
+    closed: (title, next) => `You are in: no open step (closed: ${title})${next ? ` · to go on: ariadne start ${next}` : ''}`, idle: 'You are in: no step started (ariadne start <id>)', left: what => `Left to do: ${what ?? '(not written)'}`,
     next: 'Next', none: 'none in the plan', waiting: 'Returns waiting', back: 'returns to', noWaiting: 'Returns waiting: none',
     because: 'why', loose: '## Outside the milestones', replacedBy: 'replaced by', deferredTo: 'deferred to',
     changed: '## Replaced decisions and deferrals', others: '## Other milestones',
@@ -21,7 +22,8 @@ const say = words({
   },
   it: {
     notFound: '(non trovato)', where: (path, status) => `Sei in: ${path} (${status})`,
-    lost: id => `Sei in: ${id} (nodo non trovato nel grafo)`, idle: 'Sei in: nessun passo avviato (ariadne start <id>)', left: what => `Resta da fare: ${what ?? '(non scritto)'}`,
+    lost: id => `Sei in: ${id} (nodo non trovato nel grafo)`,
+    closed: (title, next) => `Sei in: nessun passo aperto (chiuso: ${title})${next ? ` · per continuare: ariadne start ${next}` : ''}`, idle: 'Sei in: nessun passo avviato (ariadne start <id>)', left: what => `Resta da fare: ${what ?? '(non scritto)'}`,
     next: 'Prossimo', none: 'nessuno nel piano', waiting: 'Rientri in sospeso', back: 'rientra in', noWaiting: 'Rientri in sospeso: nessuno',
     because: 'perché', loose: '## Fuori dalle milestone', replacedBy: 'sostituito da', deferredTo: 'rinviato a',
     changed: '## Decisioni sostituite e rinvii', others: '## Altre milestone',
@@ -42,7 +44,7 @@ function filesOf(node, files) {
   return [...new Set(own.filter(f => !f.startsWith('.ariadne/')))].sort().slice(0, MAX_FILES)
 }
 
-/** The card text for `thread`: `full` writes every milestone in full, `brief` (0-2) shortens the others; `files` maps a commit to the files it touched. */
+/** The card text for `thread` ({ current } or { closed }, as position() in graph.mjs gives it): `full` writes every milestone in full, `brief` (0-2) shortens the others; `files` maps a commit to the files it touched. */
 export function render(nodes, thread, files = new Map(), { full = false, brief = 0 } = {}) {
   const g = makeGraph(nodes)
   const current = g.get(thread.current)
@@ -50,13 +52,14 @@ export function render(nodes, thread, files = new Map(), { full = false, brief =
   const titled = id => `${id} ${g.get(id)?.title ?? say('notFound')}`
   const target = id => g.get(milestoneOf(id) ?? id)?.title ?? id
 
+  const nextId = current ? g.next(current.id) : thread.current ? null : g.first()
+  // A position on a closed node is none (`thread.closed`, see position() in graph.mjs): say what closed and how to go on.
   const head = current
     ? [
-        say('where', [...g.containers(current.id)].reverse().map(id => g.get(id).title).concat(current.title).join(' › '), current.status),
+        say('where', [...g.containers(current.id)].reverse().map(id => g.get(id).title).concat(current.title).join(' › '), g.state(current.id)),
         say('left', current.detail ?? current.what),
       ]
-    : [thread.current ? say('lost', thread.current) : say('idle')]
-  const nextId = current ? g.next(current.id) : thread.current ? null : g.first()
+    : [thread.current ? say('lost', thread.current) : thread.closed ? say('closed', g.get(thread.closed)?.title ?? thread.closed, nextId) : say('idle')]
   const open = nodes.filter(n => n.kind === 'detour' && (n.status === 'active' || n.status === 'todo') && n.reentry)
   head.push(`${say('next')}: ${nextId ? titled(nextId) : say('none')}`)
   head.push(open.length ? `${say('waiting')}: ${open.map(n => `${n.title} → ${say('back')} ${n.reentry}`).join(' · ')}` : say('noWaiting'))
@@ -74,12 +77,7 @@ export function render(nodes, thread, files = new Map(), { full = false, brief =
   const milestones = nodes.filter(n => n.kind === 'milestone')
   const inside = m => nodes.filter(n => n.kind !== 'milestone' && milestoneOf(n.id) === m.id)
   // No one closes a milestone by hand: its steps tell its state.
-  const state = m => {
-    const steps = inside(m).filter(n => n.kind !== 'risk')
-    if (steps.some(n => n.status === 'active')) return 'active'
-    if (steps.length && steps.every(n => ['done', 'replaced', 'deferred'].includes(n.status))) return 'done'
-    return m.status
-  }
+  const state = m => g.state(m.id)
   // An open decision or risk has its own section in the card: not repeated among the steps.
   const waits = n => !isWork(n) && n.status === 'todo'
   const section = m => [`## ${m.title} (${state(m)})${m.what ? `: ${m.what}` : ''}`, ...inside(m).filter(n => full || !waits(n)).map(line)]

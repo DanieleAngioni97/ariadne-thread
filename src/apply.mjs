@@ -2,7 +2,7 @@
 // Pure: text in, text out.
 // Untouched nodes keep their line byte for byte and new nodes go at the end, so diffs stay small.
 
-import { isWork, makeGraph, parse } from './graph.mjs'
+import { isWork, makeGraph, parse, position } from './graph.mjs'
 import { words } from './i18n.mjs'
 import { ID, TITLE_LIMIT, validate } from './validate.mjs'
 
@@ -253,10 +253,12 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
         else state.thread.current = back.id
         return
       }
-      // The next step of the same level; a finished level goes back to its container, which you close.
+      // The next step of the same level; a finished level goes back to its container, which you close. A
+      // finished milestone closes by itself and is no position: which milestone comes next is the person's choice.
       const following = g().next(top.id)
       if (following && get(following).parent === top.parent) start(get(following))
-      else if (top.parent) state.thread.current = top.parent
+      else if (top.parent && position(nodes, top.parent).current) state.thread.current = top.parent
+      else if (top.parent) delete state.thread.current
       else if (following) start(get(following))
     },
 

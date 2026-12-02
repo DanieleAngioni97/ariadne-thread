@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { parse, makeGraph } from './graph.mjs'
+import { parse, makeGraph, position } from './graph.mjs'
 
 const AT = '2026-11-11'
 const n = (id, fields) => ({ id, kind: 'step', title: id, status: 'done', what: `${id} result.`, by: 'agent', at: AT, ...fields })
@@ -128,4 +128,27 @@ test('a detour comes from the node it left, and from what that node comes from',
 test('own dependencies stop at the node: no containers', () => {
   const g = makeGraph([...NODES, n('k1', { parent: 'd', kind: 'point' }), n('k2', { parent: 'd', kind: 'point', after: ['k1'] })])
   assert.deepEqual(g.dependencies('k2', { own: true }), ['k1'])
+})
+
+// LaMarzocco, 02/12: the last step of a milestone closed, the position stayed on the milestone, whose
+// stored status nobody updates, and the card called it active next to its own section saying done.
+test('a milestone is done when its steps are, whatever its stored status; a position is an open step or nothing', () => {
+  const nodes = [
+    n('a', { kind: 'milestone', status: 'active' }),
+    n('a.1', { parent: 'a' }),
+    n('a.2', { parent: 'a', status: 'replaced', after: ['a.1'] }),
+    n('b', { kind: 'milestone', status: 'todo', after: ['a'] }),
+    n('b.1', { parent: 'b', status: 'todo' }),
+    n('b.2', { parent: 'b', status: 'todo', after: ['b.1'] }),
+  ]
+  const g = makeGraph(nodes)
+  assert.equal(g.state('a'), 'done')
+  assert.equal(g.state('b'), 'todo')
+  assert.equal(g.state('b.1'), 'todo')
+  assert.deepEqual(position(nodes, 'a'), { closed: 'a' }, 'a finished milestone is no position')
+  assert.deepEqual(position(nodes, 'a.1'), { closed: 'a.1' })
+  assert.deepEqual(position(nodes, 'b'), { current: 'b' }, 'a milestone with work left still is one')
+  assert.deepEqual(position(nodes, 'b.1'), { current: 'b.1' })
+  assert.deepEqual(position(nodes, 'gone'), { current: 'gone' }, 'a missing node stays, for the card to say it is lost')
+  assert.deepEqual(position(nodes, undefined), {})
 })

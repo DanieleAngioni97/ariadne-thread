@@ -27,8 +27,11 @@ deleted: a deferred or replaced node points to what took its place.
 **Proof.** A node closes with evidence: a commit, a file (with an optional `#section`), or a chat message
 (`chat <date>: …`) when the result lives nowhere else.
 
-**The current node.** Where the work is now. Each Claude Code session keeps its own, so two sessions on
-the same project do not pull the thread back and forth.
+**The current node.** Where the work is now: always an open step, or none. Each Claude Code session keeps
+its own, so two sessions on the same project do not pull the thread back and forth. When a node closes, the
+thread moves to the next step of the same level. When a whole milestone closes, there is no current node
+until you start one: the card says what closed and gives the command for the next ready step, because
+which milestone comes next is your choice.
 
 **Your confirmation.** Structural changes the agent makes on its own (a new milestone, a detour, a
 deferral, a replaced step) enter marked *to confirm*. You approve or reject them in the viewer or in chat;
@@ -37,7 +40,8 @@ the agent never confirms for you.
 ## What you see
 
 - **The state card**, when a session starts, after `/clear` and after compaction: where you are, what is
-  left of the open step, what comes next, detours waiting to return, open decisions and risks.
+  left of the open step, what comes next, detours waiting to return, open decisions and risks. If another
+  session that is still open holds the position, a line of its own says so, with the command to take your own.
 - **The summary**, on each prompt, only when it changed since the last one.
 - **The band** above the prompt (needs Claude Code's hooks modules, see the README): the current step,
   what waits for your confirmation, the last outcome, and buttons such as *Open the graph*.
@@ -71,8 +75,8 @@ the agent never confirms for you.
 | `start <id>` | Makes `id` the current node |
 | `pause <id>` | A step started too early goes back to todo |
 | `wait <id> "<on what>"` | The step waits on someone or something; the thread moves on, `start` takes it back |
-| `close <id> "<outcome>" --commit sha \| --file path \| --message text` | Closes a node with its proof |
-| `fill <id> [--what …] [--why …] [--detail …] [--title …] [--commit …] [--file …] [--message …]` | Completes a node, or adds a proof or a direction to it |
+| `close <id> "<outcome>" --commit sha \| --file path \| --message text` | Closes a node with its proof; the thread moves to the next step of the same level, and to none when the milestone is finished |
+| `fill <id> [--what …] [--why …] [--detail …] [--title …] [--commit …] [--file …] [--message …]` | Completes a node, or adds a proof or a direction to it. It does not move the thread: on an open step outside the milestone you are in, it warns and gives the `start` command |
 | `add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start \| --done]` | Adds one node. An id you choose may hold letters, digits, `_`, `.` and `-`, and starts with a letter, digit or `_` |
 
 **Commits move the thread.** End a commit message with `Thread: <id>` to add the commit as proof of the
@@ -126,7 +130,7 @@ commit `.ariadne/`. A checkout does not rewind the thread.
 | `sync --here` | After a history rewrite that cleaned `.ariadne/`, makes this copy the thread |
 | `recover <branch or commit>…` | Joins the thread as committed there into this copy: what an old rewind lost comes back |
 | `relink <old path> <new>` | A file moved: every proof that pointed to it follows |
-| `check --clear` | Before `/clear`: what is not committed, what lives only in the chat, what lives outside the repo |
+| `check --clear` | Before `/clear`: what is not committed, what lives only in the chat, what lives outside the repo, and a position on a closed node or away from the last work recorded |
 
 ### Moving in and out
 

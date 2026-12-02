@@ -10,7 +10,7 @@ import {
 import ELK from 'elkjs'
 import htm from 'htm'
 
-import { parse } from '/src/graph.mjs'
+import { parse, position } from '/src/graph.mjs'
 import { fileRef, showRef } from '/src/refs.mjs'
 import { summarize } from '/src/summary.mjs'
 import { validate } from '/src/validate.mjs'
@@ -64,8 +64,12 @@ function load([graphText, threadText, logText]) {
   missing = graphText == null
   errors = missing ? [] : validate(graphText)
   const nodes = parse(graphText ?? '')
-  data = fromGraph(nodes, threadText ? JSON.parse(threadText) : null)
-  agentSummary = data.current ? summarize(nodes, { current: data.current }) : ''
+  const saved = threadText ? JSON.parse(threadText) : null
+  data = fromGraph(nodes, saved)
+  // A position on a closed node is none: nothing is marked current, the summary says what closed.
+  const at = saved ? position(nodes, saved.current) : { current: data.current }
+  if (saved) data.current = at.current ?? null
+  agentSummary = at.current || at.closed ? summarize(nodes, at) : ''
   byId = new Map(data.nodes.map(n => [n.id, n]))
   thread = threadSet(data)
   problems = new Map(anomalies(data).map(a => [a.id, a.reason]))

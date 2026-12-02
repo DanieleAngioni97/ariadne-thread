@@ -123,3 +123,15 @@ test('open comments come right after where you are, with how to answer', () => {
   assert.equal(lines[1], 'Commenti da leggere: a «Why this order?» · rispondi: ariadne answer <id> "…"')
   assert.equal(summarize(nodes.slice(1), { current: 'b' }).includes('Commenti'), false)
 })
+
+test('a position on a closed node is none: the summary says what closed and the command to go on', () => {
+  const nodes = [
+    n('a', { kind: 'milestone', title: 'A Clients', status: 'active' }),
+    n('a.1', { parent: 'a' }),
+    n('b', { kind: 'milestone', title: 'B Terragrunt', status: 'todo', after: ['a'] }),
+    n('b.1', { parent: 'b', status: 'todo' }),
+  ]
+  const text = summarize(nodes, { closed: 'a' })
+  assert.match(text, /^Sei in: nessun passo aperto \(chiuso: A Clients\) · per continuare: ariadne start b\.1\n/)
+  assert.match(text, /\nProssimo: b\.1 Title b\.1\n/)
+})

@@ -8,6 +8,7 @@ const say = words({
   en: {
     where: (path, status) => `You are in: ${path} (${status})`, lost: id => `You are in: ${id} (node not found in the graph)`,
     idle: 'You are in: no step started (ariadne start <id>)',
+    closed: (title, next) => `You are in: no open step (closed: ${title})${next ? ` · to go on: ariadne start ${next}` : ''}`,
     uncertain: 'uncertain', waiting: 'Returns waiting:', back: 'returns to', noWaiting: 'Returns waiting: none',
     next: 'Next', none: 'none in the plan', files: 'Useful files', more: 'To dig deeper: ariadne show <id> · ariadne why <id>',
     cut: (k, id) => `- (${k} cut to stay within the limit: ariadne why ${id})`, start: '- (start of the branch)',
@@ -17,6 +18,7 @@ const say = words({
   it: {
     where: (path, status) => `Sei in: ${path} (${status})`, lost: id => `Sei in: ${id} (nodo non trovato nel grafo)`,
     idle: 'Sei in: nessun passo avviato (ariadne start <id>)',
+    closed: (title, next) => `Sei in: nessun passo aperto (chiuso: ${title})${next ? ` · per continuare: ariadne start ${next}` : ''}`,
     uncertain: 'incerto', waiting: 'Rientri in sospeso:', back: 'rientra in', noWaiting: 'Rientri in sospeso: nessuno',
     next: 'Prossimo', none: 'nessuno nel piano', files: 'File utili', more: 'Per approfondire: ariadne show <id> · ariadne why <id>',
     cut: (k, id) => `- (${k} tagliate per stare nel limite: ariadne why ${id})`, start: '- (inizio del ramo)',
@@ -47,9 +49,11 @@ export const tokens = text => Math.ceil(text.length / 4)
 export function summarize(nodes, thread) {
   const g = makeGraph(nodes)
   const current = g.get(thread.current)
+  const nextId = current ? g.next(current.id) : thread.current ? null : g.first()
+  // A position on a closed node is none (`thread.closed`, see position() in graph.mjs): say what closed and how to go on.
   const where = current
-    ? say('where', [...g.containers(current.id)].reverse().map(id => g.get(id).title).concat(current.title).join(' › '), current.status)
-    : thread.current ? say('lost', thread.current) : say('idle')
+    ? say('where', [...g.containers(current.id)].reverse().map(id => g.get(id).title).concat(current.title).join(' › '), g.state(current.id))
+    : thread.current ? say('lost', thread.current) : thread.closed ? say('closed', g.get(thread.closed)?.title ?? thread.closed, nextId) : say('idle')
 
   const behind = current
     ? g.dependencies(current.id).map(g.get).filter(n => n.status === 'done').slice(0, MAX_DEPENDENCIES)
@@ -63,7 +67,6 @@ export function summarize(nodes, thread) {
 
   const files = current ? usefulFiles(g, current.id) : []
 
-  const nextId = current ? g.next(current.id) : thread.current ? null : g.first()
   const tail = [
     ...reentries,
     `${say('next')}: ${nextId ? `${nextId} ${g.get(nextId).title}` : say('none')}`,

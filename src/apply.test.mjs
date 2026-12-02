@@ -434,3 +434,10 @@ test('a waiting step keeps its container open, and start takes it back', () => {
 test('wait needs what the step waits on', () => {
   assert.equal(run([{ op: 'wait', id: 'b' }]).ok, false)
 })
+
+test('closing the last step of a milestone leaves no position: the next milestone is the person\'s choice', () => {
+  const nodes = [...NODES.map(x => (x.id === 'b' ? { ...x, status: 'done' } : x)), n('m2.1', { parent: 'm2', status: 'todo' })]
+  const r = ok([{ op: 'close', id: 'c', what: 'C.', proof: PLAN }], { text: nodes.map(x => JSON.stringify(x)).join('\n') + '\n', thread: { ...THREAD, current: 'c' } })
+  assert.equal(r.thread.current, undefined)
+  assert.equal(r.get('m2.1').status, 'todo', 'the next milestone does not start by itself')
+})

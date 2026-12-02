@@ -48,6 +48,12 @@ Operations come from three places:
 
 ## Reading: computed views
 
+Every reader starts from the same position: `position()` in `src/graph.mjs` turns the current node of the
+session (or of `thread.json`) into an open step, or into none when that node is closed. A milestone counts
+as closed when its steps are, whatever status it stores, since no one closes a milestone by hand. The card,
+the summary, the band, `check --clear` and the viewer then say what closed and which step comes next,
+instead of showing a finished milestone as the place where the work is.
+
 All pure, from the graph and git:
 
 | Module | Output |

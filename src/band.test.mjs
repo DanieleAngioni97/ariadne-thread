@@ -87,3 +87,16 @@ test('with no graph the band says how one is born', () => {
     { kind: 'empty', text: "ariadne: nessun grafo in .ariadne/ · l'agente lo crea con il primo piano", actions: [] },
   ])
 })
+
+test('a position on a closed node is none: the band says so and what comes next', () => {
+  const nodes = [
+    { id: 'a', kind: 'milestone', title: 'A Clienti', status: 'active' },
+    { id: 'a.1', kind: 'step', title: 'Nomi', status: 'done', parent: 'a' },
+    { id: 'b', kind: 'milestone', title: 'B Terragrunt', status: 'todo' },
+    { id: 'b.1', kind: 'step', title: 'Migrazione', status: 'todo', parent: 'b' },
+  ]
+  const [where] = band({ text: graph(nodes), thread: { closed: 'a' }, log: [] })
+  assert.equal(where.kind, 'where')
+  assert.equal(where.current, 'nessun passo aperto (chiuso: A Clienti)')
+  assert.equal(where.after, ' · prossimo: Migrazione')
+})

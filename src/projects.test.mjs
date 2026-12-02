@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { leave, listProjects, register } from './projects.mjs'
+import { leave, listProjects, openSessions, overview, register } from './projects.mjs'
 
 const place = () => mkdtempSync(join(tmpdir(), 'ariadne-projects-'))
 const project = (parent, name) => {
@@ -83,4 +83,27 @@ test('leaving a project that is not registered changes nothing', () => {
   const home = place()
   leave(project(place(), 'ghost'), 's1', { home })
   assert.deepEqual(listProjects({ home }), [])
+})
+
+test('the open sessions of a project: none known when it is not registered, the fresh ones once it is', () => {
+  const home = place()
+  const root = project(place(), 'atlas')
+  assert.equal(openSessions(root, { home, now: '2026-12-02T10:00Z' }), null)
+  register(root, { home, at: '2026-12-02T10:00Z', session: 's1' })
+  register(root, { home, at: '2026-12-02T10:05Z', session: 's2' })
+  assert.deepEqual(openSessions(root, { home, now: '2026-12-02T10:10Z' }), ['s1', 's2'])
+  leave(root, 's1', { home })
+  assert.deepEqual(openSessions(root, { home, now: '2026-12-02T10:10Z' }), ['s2'])
+  assert.deepEqual(openSessions(root, { home, now: '2026-12-02T20:00Z' }), [], 'silent for 8 hours')
+})
+
+test('the index card of a project left on a finished milestone shows no current step', () => {
+  const root = project(place(), 'lamarzocco')
+  const line = x => JSON.stringify({ by: 'agent', at: '2026-12-02', what: x.title, ...x })
+  writeFileSync(join(root, '.ariadne', 'graph.jsonl'), [
+    { id: 'a', kind: 'milestone', title: 'A', status: 'active' },
+    { id: 'a.1', kind: 'step', title: 'A1', status: 'done', parent: 'a' },
+  ].map(line).join('\n') + '\n')
+  writeFileSync(join(root, '.ariadne', 'thread.json'), JSON.stringify({ current: 'a' }))
+  assert.equal(overview(root).current, null)
 })

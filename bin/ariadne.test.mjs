@@ -786,20 +786,54 @@ test('comment is yours and answer is the agent\'s; the card shows the comment un
   assert.doesNotMatch(run(dir, 'card').stdout, /Commenti da leggere/)
 })
 
-test('each session keeps its own current node; a new one is told the position comes from another session', () => {
+test('each session keeps its own current node; a new one is told the position belongs to a session still open', () => {
   // Enfinity, 18/11: a Power BI chat got the card of the video session running beside it.
   const dir = project({ graph: [...PLAN, n('c', { parent: 'm', status: 'todo', after: ['b'] })], thread: { current: 'a' } })
-  const as = (sid, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env: { ...process.env, CLAUDE_CODE_SESSION_ID: sid } })
+  const env = { ...process.env, ARIADNE_HOME: join(dir, 'home') }
+  const as = (sid, ...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env: { ...env, CLAUDE_CODE_SESSION_ID: sid } })
+  const hook = (sid, ...args) => spawnSync(process.execPath, [CLI, ...args, '--hook'], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify({ session_id: sid }) })
   const sid = `${Date.now()}`
+  hook(`A${sid}`, 'card')
   as(`A${sid}`, 'start', 'b')
-  const fresh = as(`B${sid}`, 'card')
+  const fresh = hook(`B${sid}`, 'card')
   assert.match(fresh.stdout, /Sei in: .*Title b/)
-  assert.match(fresh.stdout, /un'altra sessione/)
+  assert.match(fresh.stdout, /\nLa posizione è della sessione ancora aperta .*: se lavori su altro, ariadne start <id>\n/)
   as(`B${sid}`, 'start', 'c')
   assert.match(as(`A${sid}`, 'card').stdout, /Sei in: .*Title b \(active\)/)
   assert.match(as(`B${sid}`, 'card').stdout, /Sei in: .*Title c \(active\)/)
-  assert.doesNotMatch(as(`B${sid}`, 'card').stdout, /un'altra sessione/)
+  assert.doesNotMatch(as(`B${sid}`, 'card').stdout, /sessione ancora aperta/)
   assert.match(read(dir, '.gitignore'), /sessions\.json/)
+  // After /clear the old session has ended: the next one takes the position without the warning.
+  hook(`B${sid}`, 'leave')
+  hook(`A${sid}`, 'leave')
+  assert.doesNotMatch(hook(`C${sid}`, 'card').stdout, /sessione ancora aperta/)
+})
+
+// LaMarzocco, 02/12: milestone A finished with the position on it, B next; after /clear the agent worked on
+// B with fill, never ran start, and card, band and check --clear all kept saying A.
+test('a position left on a finished milestone is none: card, fill, band and check --clear point to the work', () => {
+  const graph = [
+    n('a', { kind: 'milestone', title: 'A Clienti', status: 'active', confirmed: { at: AT, ref: 'chat' } }),
+    n('a.1', { parent: 'a' }),
+    n('b', { kind: 'milestone', title: 'B Terragrunt', status: 'todo', after: ['a'], confirmed: { at: AT, ref: 'chat' } }),
+    n('b.1', { parent: 'b', status: 'todo' }),
+    n('b.2', { parent: 'b', status: 'todo', after: ['b.1'] }),
+  ]
+  const dir = project({ graph, thread: { current: 'a' } })
+  writeFileSync(join(dir, '.ariadne', 'sessions.json'), JSON.stringify({ last: 'old', sessions: { old: { current: 'a', at: AT } } }))
+  const env = { ...process.env, ARIADNE_HOME: join(dir, 'home'), CLAUDE_CODE_SESSION_ID: 'new' }
+  const as = (...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env })
+  const card = spawnSync(process.execPath, [CLI, 'card', '--hook'], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify({ session_id: 'new' }) }).stdout
+  assert.match(card, /\nSei in: nessun passo aperto \(chiuso: A Clienti\) · per continuare: ariadne start b\.1\n/)
+  assert.doesNotMatch(card, /\(active\)|un'altra sessione|sessione ancora aperta/)
+  const fill = as('fill', 'b.1', '--message', 'chat 2026-12-02: la migrazione parte dai moduli di rete')
+  assert.equal(fill.status, 0, fill.stderr)
+  assert.match(fill.stderr, /b\.1 è fuori dalla posizione \(nessuna\): se ci lavori, ariadne start b\.1/)
+  assert.match(as('check', '--clear').stdout, /chiuso: ariadne start b\.1/)
+  assert.match(JSON.parse(as('band').stdout).rows[0].current, /nessun passo aperto/)
+  assert.equal(as('start', 'b.1').status, 0)
+  assert.match(as('card').stdout, /Sei in: B Terragrunt › Title b\.1 \(active\)/)
+  assert.doesNotMatch(as('fill', 'b.1', '--message', 'chat 2026-12-02: moduli di rete fatti').stderr, /fuori dalla posizione/)
 })
 
 test('a command from a session that no hook ever reached warns that the plugin may not be loaded', () => {

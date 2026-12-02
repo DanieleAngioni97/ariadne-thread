@@ -16,7 +16,7 @@ export function parse(text) {
 /** A decision waits for the user and a risk only warns: neither is work to start. */
 export const isWork = n => n.kind !== 'decision' && n.kind !== 'risk'
 
-/** Queries on `nodes`: `{ get, childrenOf, containers, dependencies, next, first }`. */
+/** Queries on `nodes`: `{ get, childrenOf, containers, dependencies, next, first, state }`. */
 export function makeGraph(nodes) {
   const byId = new Map(nodes.map(n => [n.id, n]))
   const get = id => byId.get(id)
@@ -95,5 +95,32 @@ export function makeGraph(nodes) {
     return nodes.find(ready)?.id ?? null
   }
 
-  return { get, childrenOf, containers, dependencies, next, first }
+  /**
+   * The status of `id`; a milestone's comes from its steps, since no one closes a milestone by hand:
+   * active while one is, done when all are done, replaced or deferred (risks aside), else the stored one.
+   */
+  function state(id) {
+    const n = get(id)
+    if (n?.kind !== 'milestone') return n?.status
+    const inside = nodes.filter(x => x.kind !== 'milestone' && x.kind !== 'risk' && containers(x.id).find(c => get(c).kind === 'milestone') === id)
+    if (inside.some(x => x.status === 'active')) return 'active'
+    if (inside.length && inside.every(x => CLOSED.includes(x.status))) return 'done'
+    return n.status
+  }
+
+  return { get, childrenOf, containers, dependencies, next, first, state }
+}
+
+const CLOSED = ['done', 'replaced', 'deferred']
+
+/**
+ * Where you stand, from the `id` a thread or a session holds: an open step (todo or active, a milestone with
+ * work left) is the position; a closed one is none, so it is returned as `closed`, for the card to say what
+ * closed and what comes next. An id missing from the graph stays, for the card to report it lost.
+ */
+export function position(nodes, id) {
+  if (!id) return {}
+  const g = makeGraph(nodes)
+  const n = g.get(id)
+  return !n || (isWork(n) && ['todo', 'active'].includes(g.state(id))) ? { current: id } : { closed: id }
 }

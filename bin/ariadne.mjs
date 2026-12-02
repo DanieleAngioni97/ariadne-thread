@@ -17,7 +17,7 @@ import { band } from '../src/band.mjs'
 import { card, view } from '../src/card.mjs'
 import { behind } from '../src/check.mjs'
 import { findConflicts, report } from '../src/doctor.mjs'
-import { isWork, parse } from '../src/graph.mjs'
+import { isWork, makeGraph, parse, position } from '../src/graph.mjs'
 import { reconcile } from '../src/reconcile.mjs'
 import { systemLang, words } from '../src/i18n.mjs'
 import { show, why } from '../src/inspect.mjs'
@@ -25,7 +25,7 @@ import { elsewhere, preview, propose, readLog, readState } from '../src/migrate.
 import { exportLog, exportState, isGenerated } from '../src/export.mjs'
 import { beforeClear, clearReport, onlyInChat } from '../src/chat.mjs'
 import { appCommand, browserCommand, openViewer } from '../src/open.mjs'
-import { leave, listProjects, register } from '../src/projects.mjs'
+import { leave, listProjects, openSessions, register } from '../src/projects.mjs'
 import { keepOut, mergeByUnion, savePort, viewerPort } from '../src/port.mjs'
 import { brokenRefs } from '../src/refs.mjs'
 import { summarize } from '../src/summary.mjs'
@@ -90,7 +90,8 @@ const say = words({
     missing: 'not found',
     noBand: error => `⚠ ariadne: band unavailable (${error})`,
     noSync: error => `ariadne: sync failed (${error})`,
-    otherSession: id => `(this position was left by another session: ariadne start <id> takes your own; ${id} stays theirs)`,
+    otherSession: (session, id) => `The position belongs to session ${session}, still open, which stays on ${id}: working on something else? ariadne start <id>`,
+    elsewhere: (id, here) => `ariadne: ${id} is outside the position (${here ?? 'none'}): working on it? ariadne start ${id}`,
     noHooks: 'ariadne: ⚠ no ariadne hook reached this session: the plugin may not be loaded (claude plugin list; restart Claude Code). The thread is not kept by itself until it is.',
     adopted: 'ariadne: this copy of .ariadne/ is now the thread; the live copy shared by the branches took it as it is',
     noThreadAt: rev => `ariadne recover: no .ariadne/ at ${rev}`,
@@ -141,7 +142,8 @@ const say = words({
     missing: 'non trovato',
     noBand: error => `⚠ ariadne: banda non disponibile (${error})`,
     noSync: error => `ariadne: sync non riuscito (${error})`,
-    otherSession: id => `(posizione lasciata da un'altra sessione: ariadne start <id> prende la tua; ${id} resta sua)`,
+    otherSession: (session, id) => `La posizione è della sessione ancora aperta ${session}, che resta su ${id}: se lavori su altro, ariadne start <id>`,
+    elsewhere: (id, here) => `ariadne: ${id} è fuori dalla posizione (${here ?? 'nessuna'}): se ci lavori, ariadne start ${id}`,
     noHooks: 'ariadne: ⚠ nessun hook di ariadne ha raggiunto questa sessione: il plugin potrebbe non essere caricato (claude plugin list; riavvia Claude Code). Finché non lo è, il filo non si aggiorna da solo.',
     adopted: 'ariadne: questa copia di .ariadne/ ora è il filo; la copia viva condivisa dai branch l\'ha presa così com\'è',
     noThreadAt: rev => `ariadne recover: nessun .ariadne/ in ${rev}`,
@@ -169,12 +171,15 @@ const SHARED_PORT = 8790
 // ARIADNE_NOW fixes the clock, so the evaluation generator writes the same bytes on every run.
 const now = () => process.env.ARIADNE_NOW || new Date().toISOString().slice(0, 16) + 'Z'
 
-/** The thread, with this session's own current node when it has one: parallel sessions do not share it. */
+/**
+ * The thread, with this session's own current node when it has one: parallel sessions do not share it.
+ * A position on a closed node is none: it comes back as `closed`, never as `current` (position() in src/graph.mjs).
+ */
 function readThread(nodes) {
-  const base = existsSync(THREAD) ? JSON.parse(readFileSync(THREAD, 'utf8')) : { current: nodes.find(n => n.status === 'active' && n.kind !== 'milestone')?.id }
+  const { current, ...base } = existsSync(THREAD) ? JSON.parse(readFileSync(THREAD, 'utf8')) : { current: nodes.find(n => n.status === 'active' && n.kind !== 'milestone')?.id }
   const session = thisSession()
   const own = session && readSessions().sessions?.[session]?.current
-  return own && nodes.some(n => n.id === own) ? { ...base, current: own } : base
+  return { ...base, ...position(nodes, own && nodes.some(n => n.id === own) ? own : current) }
 }
 
 const readSessions = () => { try { return JSON.parse(readFileSync(SESSIONS, 'utf8')) } catch { return {} } }
@@ -436,7 +441,8 @@ function carry(extra = []) {
 function commit(ops, by, at = now()) {
   // Before the first node there is no graph yet: it starts empty.
   const text = existsSync(GRAPH) ? readFileSync(GRAPH, 'utf8') : ''
-  const thread = readThread(parse(text))
+  // `closed` only tells the readers what closed: thread.json keeps the position alone.
+  const { closed, ...thread } = readThread(parse(text))
   const r = apply({ text, thread, ops, at, by })
   if (!r.ok) return r
   if (r.text !== text) writeFileSync(GRAPH, r.text)
@@ -467,6 +473,15 @@ function run(ops, by) {
       console.error(say('noFile', n.id))
       warned.add(n.id)
     }
+  }
+  // Work recorded on an open step away from the position: the thread would go on saying you are elsewhere.
+  const g = makeGraph(parse(r.text))
+  const milestoneOf = id => [id, ...g.containers(id)].find(c => g.get(c)?.kind === 'milestone')
+  const here = r.thread.current
+  for (const op of ops.filter(o => o.op === 'fill')) {
+    const n = g.get(op.id)
+    const open = isWork(n) && n.kind !== 'milestone' && ['todo', 'active'].includes(n.status)
+    if (open && op.id !== here && (!here || milestoneOf(op.id) !== milestoneOf(here))) console.error(say('elsewhere', op.id, here))
   }
   // Only what this command writes: older proofs were warned about when they were written.
   for (const op of ops.filter(o => (o.op === 'fill' || o.op === 'close') && !warned.has(o.id))) {
@@ -522,7 +537,10 @@ function cardOut(hook) {
   const lines = card(nodes, thread, commitFiles()).split('\n')
   const all = readSessions()
   const mine = thisSession()
-  if (mine && !all.sessions?.[mine] && all.last && all.last !== mine) lines.splice(2, 0, say('otherSession', thread.current))
+  // A position another session holds, while that session is still open (unknown when the project is not registered).
+  const open = openSessions(process.cwd())
+  const theirs = all.last && all.last !== mine && (open === null || open.includes(all.last))
+  if (mine && thread.current && !all.sessions?.[mine] && theirs) lines.splice(2, 0, say('otherSession', all.last.slice(0, 8), thread.current))
   console.log(lines.join('\n'))
   const session = hook && sessionOf()
   if (session) told(session).remember(summaryText())
@@ -797,7 +815,8 @@ else if (command === 'check' && values.clear) {
   const text = existsSync(GRAPH) ? readFileSync(GRAPH, 'utf8') : ''
   const nodes = parse(text)
   const status = spawnSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).stdout ?? ''
-  console.log(clearReport(beforeClear({ nodes, thread: readThread(nodes), status })))
+  const log = existsSync(LOG) ? readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []
+  console.log(clearReport(beforeClear({ nodes, thread: readThread(nodes), status, log })))
 }
 else if (command === 'check') {
   try {
