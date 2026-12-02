@@ -721,3 +721,4 @@
 {"at":"2026-12-02T11:11Z","id":"m7.6","op":"start","text":"started m7.6 ariadne open sul server unico"}
 {"at":"2026-12-02T11:13Z","id":"m7.6","op":"close","text":"closed m7.6 ariadne open sul server unico: open goes to the shared server (started when down) in an --app window; own viewer as fallback","proof":[{"type":"commit","ref":"9c15277"}]}
 {"at":"2026-12-02T11:13Z","id":"m7.7","op":"start","text":"started m7.7 Prova nel browser con due progetti"}
+{"at":"2026-12-02T11:13Z","id":"m7.7","op":"close","text":"closed m7.7 Prova nel browser con due progetti: due progetti sintetici in due finestre: titoli giusti, ogni commento nel suo progetto, indice con passo corrente e conferme; finestra --app reale non provata","proof":[{"type":"message","ref":"chat 2026-12-02: prova Playwright sul server unico con alpha e beta"}]}
