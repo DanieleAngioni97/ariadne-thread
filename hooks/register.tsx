@@ -1,4 +1,4 @@
-// The band above the prompt (specifica § Banda). The rows come from `ariadne band` (src/band.mjs):
+// The band above the prompt. The rows come from `ariadne band` (src/band.mjs):
 // this module only draws them and runs their actions, so the logic stays tested in src/.
 
 import { atom, read, update } from 'claude-code'
