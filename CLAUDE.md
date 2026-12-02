@@ -29,6 +29,15 @@ a ogni prompt il riassunto, solo se è cambiato. Non frenare il lavoro per il gr
 - Le correzioni della persona («sposta X sotto Y», «annulla», «approvo tutto») →
   `move`, `undo`, `confirm --all`. Mai modificare `.ariadne/` a mano.
 
+## Documentazione sempre aggiornata
+
+- Modifica al comportamento (comando, opzione, hook, viewer, file in `.ariadne/`) → nello stesso commit aggiorna
+  ciò che la descrive: `README.md`, `docs/guide.md`, `docs/architecture.md`, commenti del codice toccato.
+- Prima del commit: `rg` del nome vecchio (comando, opzione, file) in README e `docs/` → zero risultati superati.
+- Commenti: dicono cosa fa il codice e perché; niente id di passi, requisiti (`R14`), date della chat né
+  rimandi a documenti di lavoro in italiano: la provenienza sta nel filo e nei commit.
+- Documenti pubblici in inglese, rivisti con `clear-reasoning` quando cambia una sezione intera.
+
 ## Note operative
 
 - Verifica: `node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs` · `node bin/ariadne.mjs validate` ·
