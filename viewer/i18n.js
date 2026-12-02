@@ -35,6 +35,12 @@ export const STRINGS = {
       switch: 'Project',
       all: 'All projects…',
     },
+    tabs: {
+      label: 'Open projects',
+      live: 'Claude Code session open',
+      close: name => `Close the tab of ${name}`,
+      add: 'Open another project',
+    },
     agentReads: 'What the agent reads',
     compactHint: 'Hidden step kept in view: a step on show is linked to it',
     more: {
@@ -149,6 +155,12 @@ export const STRINGS = {
       missing: 'cartella non trovata',
       switch: 'Progetto',
       all: 'Tutti i progetti…',
+    },
+    tabs: {
+      label: 'Progetti aperti',
+      live: 'Sessione di Claude Code aperta',
+      close: name => `Chiudi la scheda di ${name}`,
+      add: 'Apri un altro progetto',
     },
     agentReads: "Cosa legge l'agente",
     compactHint: 'Passo nascosto lasciato in vista: un passo mostrato è collegato a lui',

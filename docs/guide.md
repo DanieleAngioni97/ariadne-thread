@@ -150,6 +150,10 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
 
 - **The index** (`/`) has one card per registered project: its milestone and current step, how many
   nodes wait for your confirmation, the last change. A click opens the project at `/p/<id>/`.
+- **Tabs** above the bar, on the shared viewer: one per project you work on, to switch with a click. A
+  project has a tab while a Claude Code session is open in it (the dot), or once you opened it here (it
+  stays, in this browser, until you close it with its x); the number is what waits for your confirmation,
+  and *+* goes to the index.
 - **The project's name** is always in the bar, next to the logo, and first in the tab's title. On the
   shared viewer it is a menu to switch project or go back to the index.
 - **Views:** Graph, Timeline (the diary by day), List (every node by kind) and *To confirm*, where you

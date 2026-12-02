@@ -71,6 +71,8 @@ of steps per level and markers for the hidden ones.
   Projects are registered in `~/.ariadne/projects.json` by `init` and at every session start
   (`src/projects.mjs`). Each entry also holds the open Claude Code sessions, refreshed on every prompt and
   dropped at SessionEnd or after 8 hours of silence: a project with one is *live*.
+- **Tabs** (`viewer/tabs.js`): on the shared viewer, the live projects and those opened by hand, kept in
+  the browser's `localStorage`.
 - **`ariadne open`** opens the project on the shared server, starting it when it is down, in an app window
   when Chrome, Chromium or Edge is installed.
 - **Acts** (`POST act`) need the token the server puts in the page it served and a local host name, so a

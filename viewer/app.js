@@ -15,6 +15,7 @@ import { fileRef, showRef } from '/src/refs.mjs'
 import { summarize } from '/src/summary.mjs'
 import { validate } from '/src/validate.mjs'
 import { StatusIcon } from './icons.js'
+import { afterClose, pin, tabsOf, unpin } from './tabs.js'
 import { absoluteOf, fitTarget, keepAt, nearest, offscreen, viewportFor } from './nav.js'
 import { dayOffset, groupOf, kindOf, lastActivity, listCounts, listRows, openComments, parseLog, reviewQueue, searchNodes, timeline } from './views.js'
 import { lang, t } from './i18n.js'
@@ -353,6 +354,42 @@ function Project() {
       ${others.map(p => html`<option key=${p.id} value=${p.id}>${p.name}</option>`)}
       <option value="">${t.projects.all}</option>
     </select>`
+}
+
+const TABS_RELOAD_MS = 5000
+
+/**
+ * The tab bar of the shared viewer: a tab per project with an open Claude Code session (the dot), or
+ * opened here by hand (it stays until its x), with what waits for your confirmation. A click switches.
+ */
+function Tabs() {
+  const [list, setList] = useState([])
+  const [pinned, setPinned] = useState(() => pin(localStorage, SHARED))
+  useEffect(() => {
+    const load = () => fetch('/projects').then(r => r.json()).then(setList, () => {})
+    load()
+    const timer = setInterval(load, TABS_RELOAD_MS)
+    return () => clearInterval(timer)
+  }, [])
+  const tabs = tabsOf(list, pinned, SHARED)
+  const close = (e, id) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setPinned(unpin(localStorage, id))
+    if (id === SHARED) location.href = afterClose(tabs, id)
+  }
+  return html`
+    <nav class="tabs" aria-label=${t.tabs.label}>
+      ${tabs.map(tab => html`
+        <a key=${tab.id} class=${`tab ${tab.current ? 'tab-current' : ''}`} href=${`/p/${encodeURIComponent(tab.id)}/`}
+          aria-current=${tab.current ? 'page' : undefined} title=${tab.live ? `${tab.name} · ${t.tabs.live}` : tab.name}>
+          ${tab.live && html`<span class="tab-live" aria-label=${t.tabs.live}></span>`}
+          <span class="tab-name">${tab.name}</span>
+          ${tab.toConfirm > 0 && html`<span class="tab-count" title=${t.projects.toConfirm(tab.toConfirm)}>${tab.toConfirm}</span>`}
+          ${tab.closable && html`<button class="tab-close" aria-label=${t.tabs.close(tab.name)} onClick=${e => close(e, tab.id)}>×</button>`}
+        </a>`)}
+      <a class="tab tab-add" href="/" title=${t.tabs.add} aria-label=${t.tabs.add}>+</a>
+    </nav>`
 }
 
 /** An open container: its heading (the children are drawn inside it) with the button that closes it. */
@@ -1113,7 +1150,8 @@ function App() {
 
   return html`
     <${Ctx.Provider} value=${ctx}>
-      <div class=${`shell ${panelOpen && node ? 'panel-open' : ''}`}>
+      <div class=${`shell ${SHARED ? 'has-tabs' : ''} ${panelOpen && node ? 'panel-open' : ''}`}>
+        ${SHARED && html`<${Tabs} />`}
         <header class="bar">
           <div class="brand">
             <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
