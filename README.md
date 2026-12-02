@@ -36,60 +36,39 @@ default. To turn them on, add this to `~/.claude/settings.json` and restart Clau
 Without it, the state card, the summaries, the commit hook and the viewer work all the same;
 `/ariadne:init` reminds you when the flag is missing.
 
-## Use it
+## Try it in two minutes
 
-Work as usual. When you approve a plan, Claude records its steps; when it commits, the step's
-evidence is recorded and the thread moves on. Things you can say:
+1. In a project, run `/ariadne:init` and ask Claude for a plan: "plan how to add X, in three steps".
+2. Say "ok, go with that plan": Claude records the steps and starts the first one.
+3. Let it work and commit: each commit with a `Thread:` line is the proof of a step, and the thread
+   moves on by itself.
+4. Say "open the graph": the viewer opens in a window of its own, with every project you follow.
+5. Run `/clear`: the next session starts from the state card, knowing where you were.
+
+## What you can say
+
+Work as usual and talk in plain words; Claude runs the commands.
 
 | You say | Claude runs |
 | --- | --- |
-| "ok, go with that plan" | `ariadne plan <parent> "<step>"… --what "<detail>"… --ref "chat <date>: …"` (short titles, one detail per step) |
+| "ok, go with that plan" | `ariadne plan <parent> "<step>"… --what "<detail>"… --ref "chat <date>: …"` |
 | "fix CI first" | `ariadne add detour "…" --start` (it returns where you were) |
 | "I'll decide where to host it later" | `ariadne add decision "Where to host?" --what "…"` (shown in the card until you answer) |
 | "careful, the keys expire" | `ariadne add risk "Keys expire" --what "…" --under <step>` |
-| "not that one yet, it comes later" | `ariadne pause <id>` (a step started too early goes back to todo) |
+| "not that one yet, it comes later" | `ariadne pause <id>` |
 | "move X under Y", "undo", "approve all" | `ariadne move X Y`, `ariadne undo`, `ariadne confirm --all` |
 | "open the graph" | `ariadne open` |
 | "why are we doing this?" | `ariadne why <id>` |
-| "move my STATE.md and LOG.md into the thread" | `ariadne migrate` (preview), then `ariadne migrate --apply`; `ariadne migrate --undo` goes back |
-| "a teammate doesn't use ariadne" / "I want out" | `ariadne export --always` keeps a generated STATE.md and LOG.md in step; `ariadne export` writes them once, to leave |
-| "can I /clear now?" | `ariadne check --clear` (what is not committed, only in the chat, or outside the repo) |
-| "something still reads STATE.md" | `ariadne doctor` (hooks, skills and rules that still use STATE.md or LOG.md, and what to change; it edits nothing) |
+| "move my STATE.md and LOG.md into the thread" | `ariadne migrate`, then `ariadne migrate --apply` |
+| "can I /clear now?" | `ariadne check --clear` |
 
-The band's **Open the graph** button opens the viewer too. Each project gets its own viewer port,
-so sessions on several projects don't collide.
+Everything lives in `.ariadne/` in your project: commit it with your code.
 
-Everything lives in `.ariadne/` in your project: `graph.jsonl` (the steps), `log.jsonl` (the diary)
-and `thread.json` (where you are). Commit them with your code; the generated `STATE.md` and the
-machine-local `local.json` stay out of git.
+## Learn more
 
-## How it works
-
-- **The thread is a file.** `.ariadne/graph.jsonl` holds one JSON node per line: a milestone, a step, a
-  detour, a list and its points for an investigation, a decision only you can make, or a risk on a
-  step. Each node has a status (todo, active, done, deferred, replaced), a why, and proofs: a commit,
-  a file, or a chat message. A decision blocks the work that waits for it and closes only with your
-  answer; a risk only warns.
-- **Changes are typed operations.** `ariadne plan`, `add`, `close`, `defer`, `replace` and the others
-  are checked against the graph rules and applied all or nothing. Untouched lines stay byte for byte,
-  so diffs stay small. Nothing is deleted: a deferred or replaced step stays, pointing to what took
-  its place. Every change also lands in `log.jsonl`, the diary.
-- **Commits move the thread.** A commit carries a `Thread: <id>` trailer, and the last one of a step
-  `Thread: <id> done: <outcome>`. After a `git commit`, a hook runs `ariadne sync`: it links the
-  commit to the step as proof, closes the step and starts the next one. Commits that touch only
-  `.ariadne/` are not proof.
-- **The agent gets the state on its own.** On session start, `/clear` and compaction, a hook injects
-  the state card, at most 3,500 characters: where you are, what is left of the open step, what comes
-  next, detours waiting to return, open decisions and the open risks of the milestone. On each prompt, a short summary arrives only when it changed.
-- **Decisions taken in chat.** The skill asks Claude to record approvals, directions and files saved
-  outside the project in the same turn. At the end of each turn, a Stop hook (`ariadne check`) reads
-  the turn and, once, hands Claude back what the thread missed: a short "yes" with nothing recorded,
-  a file written outside the project that no step cites, or a commit without `Thread:`. The check is
-  rule-based and not yet measured.
-- **Detours come back.** `ariadne add detour … --start` opens a detour from where you are; when it
-  closes, the thread returns to the step you left.
-- **Files outside the project** are saved as `~/…`, so the graph in git does not carry your user name.
-  Folder names still show: check them before you publish a repository.
+- [User guide](docs/guide.md): concepts, every command, the viewer, hooks, branches, migration and export.
+- [Architecture](docs/architecture.md): the files, the modules and how a change flows through them.
+- [Evaluation](docs/valutazione/) (in Italian): the method and full results of the test below.
 
 ## Does it work?
 
@@ -107,7 +86,7 @@ and full results are in [`docs/valutazione/`](docs/valutazione/) (in Italian).
 
 ## Status
 
-Early. The band uses Claude Code's mods API, which is in early access (see [Install](#install) to turn it on).
+Early. The band uses Claude Code's hooks modules, still in early access (see [Install](#install) to turn them on).
 
 ariadne speaks your language: English or Italian, from your system's locale (and your browser's, for
 the viewer); anything else falls back to English. To pin a language for a project, put
