@@ -681,3 +681,18 @@
 {"at":"2026-12-02T10:06Z","id":"m5.13.10","op":"add","text":"detour m5.13.10 Id con trattino nel viewer, returns to m5.13.9"}
 {"at":"2026-12-02T10:08Z","id":"m5.13.10","op":"close","text":"closed m5.13.10 Id con trattino nel viewer: viewer and add --id share one id rule; pd-1001 commentable from the panel","proof":[{"type":"commit","ref":"b46a814"}]}
 {"at":"2026-12-02T10:09Z","id":"","op":"confirm","text":"confirmed 1 changes"}
+{"at":"2026-12-02T10:16Z","id":"m5.13.9","op":"fill","text":"filled m5.13.9: what, title"}
+{"at":"2026-12-02T10:16Z","id":"m10","op":"add","text":"added milestone m10 Versione 0.3.0, from m5"}
+{"at":"2026-12-02T10:16Z","id":"m11","op":"add","text":"added milestone m11 Documentazione e guida, from m10"}
+{"at":"2026-12-02T10:16Z","id":"m5.6.4","op":"defer","text":"deferred m5.6.4 Documentazione del codice to Documentazione e guida (m11.1)"}
+{"at":"2026-12-02T10:16Z","id":"m5.6.5","op":"defer","text":"deferred m5.6.5 Guida d'uso completa to Documentazione e guida (m11.2)"}
+{"at":"2026-12-02T10:16Z","id":"m5.6.6","op":"defer","text":"deferred m5.6.6 README come porta d'ingresso to Documentazione e guida (m11.3)"}
+{"at":"2026-12-02T10:16Z","id":"m5.6","op":"close","text":"closed m5.6 Rendere pubblico il repo: repo già pubblico; documentazione rinviata a m11","proof":[{"type":"message","ref":"chat 2026-12-02: il repo è già pubblico"}]}
+{"at":"2026-12-02T10:16Z","id":"m5.14","op":"add","text":"added decision m5.14 Niente segnalibri under m5"}
+{"at":"2026-12-02T10:16Z","id":"m5.1","op":"replace","text":"replaced m5.1 Segnalibri nella chat with m5.14"}
+{"at":"2026-12-02T10:16Z","id":"m10","op":"plan","text":"plan for Versione 0.3.0: Ricerca: app desktop o browser → Lineage con nodi nascosti"}
+{"at":"2026-12-02T10:16Z","id":"m7.3","op":"move","text":"moved m7.3 under m10 (your correction)"}
+{"at":"2026-12-02T10:16Z","id":"m7.4","op":"move","text":"moved m7.4 under m10 (your correction)"}
+{"at":"2026-12-02T10:16Z","id":"m7.5","op":"move","text":"moved m7.5 under m10 (your correction)"}
+{"at":"2026-12-02T10:16Z","id":"m7.6","op":"move","text":"moved m7.6 under m10 (your correction)"}
+{"at":"2026-12-02T10:16Z","id":"m7.7","op":"move","text":"moved m7.7 under m10 (your correction)"}
