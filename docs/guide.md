@@ -184,7 +184,7 @@ need a token the server put in it.
 
 ## The hooks
 
-The plugin declares five hooks. They do nothing in a folder without `.ariadne/`.
+The plugin declares five hooks. They do nothing in a folder without `.ariadne/`, nor inside a subagent (the hook input carries `agent_id`) or in a session whose folder is under `.claude/worktrees/`: only the orchestrating session keeps the thread.
 
 | When | Runs | You get |
 |---|---|---|
