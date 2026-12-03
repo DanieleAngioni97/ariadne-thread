@@ -35,6 +35,7 @@ import { summarize } from '../src/summary.mjs'
 import { PACKAGE, serve, serveAll } from '../src/serve.mjs'
 import { opsFromCommits, threadLines, untracked } from '../src/trailers.mjs'
 import { validate } from '../src/validate.mjs'
+import { availableVersion, updateNote } from '../src/version.mjs'
 
 const GRAPH = '.ariadne/graph.jsonl'
 const THREAD = '.ariadne/thread.json'
@@ -80,6 +81,7 @@ const say = words({
     noFile: id => `ariadne: ⚠ ${id} closes with no file or commit: where does the result live? ariadne fill ${id} --file <path>[#section]`,
     ready: 'ariadne: project ready in .ariadne/ · ask the agent to keep the thread: the graph starts with the first plan',
     oldState: files => `ariadne: found ${files.join(' and ')}: two sources of state are one too many. ariadne migrate shows how they move into the thread (Next → steps, open decisions and risks → nodes, commands and paths → CLAUDE.md or docs/); --apply moves the files into .ariadne/archive/, --undo goes back. Then ariadne doctor lists the hooks and skills that still use STATE.md or LOG.md.`,
+    autoUpdate: 'ariadne: to get new versions by themselves, turn on auto-update for the ariadne-thread marketplace (/plugin → Marketplaces), or set "autoUpdate": true on it under extraKnownMarketplaces in ~/.claude/settings.json; README, Install.',
     bandOff: 'ariadne: the band above the prompt needs hooks modules, in early access: add "env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" } to ~/.claude/settings.json and restart Claude Code. Everything else works without it.',
     noGraph: 'ariadne: no graph in .ariadne/ yet · the agent starts it with the first plan',
     invalid: (line, id, rule, message, more) => `⚠ invalid graph: line ${line}${id ? ` ${id}` : ''} [${rule}] ${message}${more}`,
@@ -132,6 +134,7 @@ const say = words({
     badAs: value => `ariadne migrate: --as ${value}: scrivi n=decision, risk, pointer o drop, con n il numero nell'anteprima`,
     ready: "ariadne: progetto pronto in .ariadne/ · chiedi all'agente di tracciare il lavoro: il grafo nasce con il primo piano",
     oldState: files => `ariadne: ${files.length > 1 ? 'trovati' : 'trovato'} ${files.join(' e ')}: due fonti dello stato sono una di troppo. ariadne migrate mostra come portarli nel filo (Next → passi, decisioni aperte e rischi → nodi, comandi e percorsi → CLAUDE.md o docs/); --apply sposta i file in .ariadne/archive/, --undo torna indietro. Poi ariadne doctor elenca hook e skill che usano ancora STATE.md o LOG.md.`,
+    autoUpdate: 'ariadne: per ricevere le nuove versioni da sole, attiva l\'aggiornamento automatico del marketplace ariadne-thread (/plugin → Marketplaces), oppure metti "autoUpdate": true sul marketplace in extraKnownMarketplaces di ~/.claude/settings.json; README, Install.',
     bandOff: 'ariadne: la banda sopra il prompt richiede gli hooks modules, in early access: aggiungi "env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" } a ~/.claude/settings.json e riavvia Claude Code. Tutto il resto funziona anche senza.',
     noGraph: "ariadne: nessun grafo in .ariadne/ · l'agente lo crea con il primo piano",
     invalid: (line, id, rule, message, more) => `⚠ grafo non valido: riga ${line}${id ? ` ${id}` : ''} [${rule}] ${message}${more}`,
@@ -529,6 +532,7 @@ function init() {
   if (old.length) console.log(say('oldState', old))
   // Claude Code loads the band only with this flag in its environment, which its Bash inherits.
   if (process.env.CLAUDE_CODE_ENABLE_FUNCTION_HOOKS !== '1') console.log(say('bandOff'))
+  console.log(say('autoUpdate'))
 }
 
 /** The card at the start of a session; with `hook`, the session remembers the summary it stands for. */
@@ -545,10 +549,15 @@ function cardOut(hook) {
   const open = openSessions(process.cwd())
   const theirs = all.last && all.last !== mine && (open === null || open.includes(all.last))
   if (mine && thread.current && !all.sessions?.[mine] && theirs) lines.splice(2, 0, say('otherSession', all.last.slice(0, 8), thread.current))
+  // A newer ariadne in the marketplace clone than the one running: say how to update.
+  const note = hook && updateNote(installedVersion(), availableVersion(process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')))
+  if (note) lines.splice(1, 0, note)
   console.log(lines.join('\n'))
   const session = hook && sessionOf()
   if (session) told(session).remember(summaryText())
 }
+
+const installedVersion = () => { try { return JSON.parse(readFileSync(join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), 'utf8')).version } catch { return null } }
 
 /** On every prompt; with `hook`, only when it changed since this session last heard it. */
 function summary(hook) {

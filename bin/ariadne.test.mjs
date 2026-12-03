@@ -51,6 +51,26 @@ test('outside an ariadne project the hooks and the band say nothing, so the plug
   assert.equal(existsSync(join(dir, '.ariadne')), false)
 })
 
+test('the card at the start of a session says when a newer ariadne waits in the marketplace', () => {
+  const dir = project({ graph: GOOD, thread: { current: 'b' } })
+  const config = mkdtempSync(join(tmpdir(), 'ariadne-config-'))
+  const clone = join(config, 'plugins', 'marketplaces', 'ariadne-thread', '.claude-plugin')
+  mkdirSync(clone, { recursive: true })
+  writeFileSync(join(clone, 'marketplace.json'), JSON.stringify({ plugins: [{ name: 'ariadne' }] }))
+  writeFileSync(join(clone, 'plugin.json'), JSON.stringify({ name: 'ariadne', version: '99.0.0' }))
+  const card = () => spawnSync(process.execPath, [CLI, 'card', '--hook'], { cwd: dir, encoding: 'utf8', input: '{}', env: { ...process.env, CLAUDE_CONFIG_DIR: config } }).stdout
+  assert.match(card(), /è disponibile la 99\.0\.0/)
+  writeFileSync(join(clone, 'plugin.json'), JSON.stringify({ name: 'ariadne', version: '0.0.1' }))
+  assert.doesNotMatch(card(), /disponibile/)
+})
+
+test('init says how to keep ariadne up to date, and writes no settings', () => {
+  const dir = project()
+  const r = run(dir, 'init')
+  assert.match(r.stdout, /autoUpdate/)
+  assert.equal(existsSync(join(dir, '.claude')), false)
+})
+
 test('init makes the project an ariadne project, says what comes next, and can run again', () => {
   const dir = project()
   const first = run(dir, 'init')

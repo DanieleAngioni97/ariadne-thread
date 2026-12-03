@@ -26,6 +26,23 @@ Answer `y` to add the marketplace, pick a scope, then, in each project you want 
 
 That's all. The plugin stays silent in projects without `/ariadne:init`.
 
+**Updates.** Auto-update is off for a marketplace you add yourself. Turn it on once, in `/plugin` →
+*Marketplaces* → `ariadne-thread` → *Enable auto-update*, or in `~/.claude/settings.json`:
+
+```json
+"extraKnownMarketplaces": {
+  "ariadne-thread": {
+    "source": { "source": "github", "repo": "DanieleAngioni97/ariadne-thread" },
+    "autoUpdate": true
+  }
+}
+```
+
+If you set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` (or `DISABLE_AUTOUPDATER`), it turns plugin
+updates off too; add `"FORCE_AUTOUPDATE_PLUGINS": "1"` to the same `env` block to keep them. When a newer
+version waits in the marketplace than the one running, the card at the start of a session says so.
+`/ariadne:init` does not write these settings: whether a project's collaborators update is their choice.
+
 **The band** above the prompt runs on Claude Code's hooks modules, still in early access and off by
 default. To turn them on, add this to `~/.claude/settings.json` and restart Claude Code:
 

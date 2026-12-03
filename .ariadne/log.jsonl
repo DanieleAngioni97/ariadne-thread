@@ -803,3 +803,5 @@
 {"at":"2026-12-03T13:31Z","id":"m13.4","op":"start","text":"iniziato m13.4 Comando keep e hook asincrono"}
 {"at":"2026-12-03T13:38Z","id":"m13.4","op":"close","text":"chiuso m13.4 Comando keep e hook asincrono: keep --hook on Stop and SessionEnd; real run on Haiku 6.5 s, $0.0028, 2 ops applied; 462 tests green","proof":[{"type":"commit","ref":"168cd32"}]}
 {"at":"2026-12-03T13:38Z","id":"m13.5","op":"start","text":"iniziato m13.5 Hook nel repo toccato"}
+{"at":"2026-12-03T13:39Z","id":"m13.5","op":"close","text":"chiuso m13.5 Hook nel repo toccato: sync --hook follows cd and git -C to every repo with .ariadne/; keep already does; 324 tests green","proof":[{"type":"commit","ref":"8a7a521"}]}
+{"at":"2026-12-03T13:39Z","id":"m13.6","op":"start","text":"iniziato m13.6 Eval del keeper"}

@@ -64,6 +64,7 @@ All pure, from the graph and git:
 | `src/check.mjs` | At the end of a turn, what the thread does not know yet (files, commits, decisions in chat) |
 | `src/facts.mjs` | The raw facts of the turns the keeper has not read: prompts, what was said and done, the repositories touched |
 | `src/keep.mjs` | When the keeper runs, how `claude -p` is called, how its reply is read |
+| `src/version.mjs` | Whether a newer ariadne waits in the marketplace clone than the one running |
 | `src/keeper.mjs` | The keeper's rules (the body of `agents/keeper.md`), the operations it may reply with, the check that drops a malformed one |
 | `src/inspect.mjs` | `ariadne show` and `ariadne why` |
 | `src/export.mjs` | STATE.md and LOG.md in the hand-written format, for people without ariadne |
