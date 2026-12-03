@@ -181,6 +181,14 @@ test('validate reports a file proof whose file is gone or whose section is not i
   assert.match(run(dir, 'validate').stderr, /:2 b \[file-ref\] x\.md#Piano: section not found\n/)
 })
 
+test('unlink drops the proofs to a file gone for good, so validate passes again', () => {
+  const dir = project({ graph: [n('a'), n('c', { proof: [{ type: 'file', ref: 'gone.md' }, { type: 'commit', ref: 'abc' }] })] })
+  writeFileSync(join(dir, 'x.md'), '# Result\n')
+  assert.equal(run(dir, 'validate').status, 1)
+  assert.match(run(dir, 'unlink', 'gone.md').stdout, /tolte le prove verso gone\.md in 1 nodo \(c\)/)
+  assert.equal(run(dir, 'validate').status, 0)
+})
+
 test('an unknown command or a missing id prints the usage', () => {
   const dir = project({ graph: GOOD })
   for (const args of [['nope'], ['show'], []]) {

@@ -130,6 +130,7 @@ commit `.ariadne/`. A checkout does not rewind the thread.
 | `sync --here` | After a history rewrite that cleaned `.ariadne/`, makes this copy the thread |
 | `recover <branch or commit>…` | Joins the thread as committed there into this copy: what an old rewind lost comes back |
 | `relink <old path> <new>` | A file moved: every proof that pointed to it follows |
+| `unlink <path>` | A file or folder gone for good: the proofs that pointed to it are dropped, and the diary says so |
 | `check --clear` | Before `/clear`: what is not committed, what lives only in the chat, what lives outside the repo, and a position on a closed node or away from the last work recorded |
 
 ### Moving in and out

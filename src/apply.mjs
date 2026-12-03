@@ -21,6 +21,7 @@ const say = words({
     milestoneWhat: id => `fill ${id}: a milestone's what is yours to change`,
     longTitle: k => `title too long (${k} characters, max ${TITLE_LIMIT}): a few words, the details go in --what`,
     noRelink: from => `relink: no proof points to ${from}`,
+    noUnlink: path => `unlink: no proof points to ${path}`,
     nothingToUndo: 'No correction to undo.',
     staleUndo: id => `I can't undo it: ${id} changed afterwards. Tell me where to move it.`,
     rejectWhich: id => `reject ${id}: tell me which node replaces it`,
@@ -36,6 +37,7 @@ const say = words({
     closed: (id, title, what) => `closed ${id} ${title}: ${what}`,
     filled: (id, parts) => `filled ${id}: ${parts}`,
     relinked: (from, to, ids) => `relinked ${from} → ${to} in ${ids.length} ${ids.length === 1 ? 'node' : 'nodes'} (${ids.join(', ')})`,
+    unlinked: (path, ids) => `dropped the proofs to ${path} in ${ids.length} ${ids.length === 1 ? 'node' : 'nodes'} (${ids.join(', ')})`,
     detour: (id, title, reentry) => `detour ${id} ${title}, returns to ${reentry}`,
     added: (label, id, title, parent, after) => `added ${label} ${id} ${title}${parent ? ` under ${parent}` : ''}${after?.length ? `, from ${after.join(', ')}` : ''}`,
     deferred: (id, title, target, resume) => `deferred ${id} ${title} to ${target} (${resume})`,
@@ -64,6 +66,7 @@ const say = words({
     milestoneWhat: id => `fill ${id}: il cosa di una milestone lo cambi tu`,
     longTitle: k => `titolo troppo lungo (${k} caratteri, massimo ${TITLE_LIMIT}): poche parole, i dettagli vanno in --what`,
     noRelink: from => `relink: nessuna prova punta a ${from}`,
+    noUnlink: path => `unlink: nessuna prova punta a ${path}`,
     nothingToUndo: 'Nessuna correzione da annullare.',
     staleUndo: id => `Non posso annullarla: ${id} è cambiato dopo. Dimmi dove spostarlo.`,
     rejectWhich: id => `reject ${id}: dimmi quale nodo lo sostituisce`,
@@ -79,6 +82,7 @@ const say = words({
     closed: (id, title, what) => `chiuso ${id} ${title}: ${what}`,
     filled: (id, parts) => `completato ${id}: ${parts}`,
     relinked: (from, to, ids) => `ricollegato ${from} → ${to} in ${ids.length} ${ids.length === 1 ? 'nodo' : 'nodi'} (${ids.join(', ')})`,
+    unlinked: (path, ids) => `tolte le prove verso ${path} in ${ids.length} ${ids.length === 1 ? 'nodo' : 'nodi'} (${ids.join(', ')})`,
     detour: (id, title, reentry) => `deviazione ${id} ${title}, rientra in ${reentry}`,
     added: (label, id, title, parent, after) => `aggiunto ${label} ${id} ${title}${parent ? ` sotto ${parent}` : ''}${after?.length ? `, da ${after.join(', ')}` : ''}`,
     deferred: (id, title, target, resume) => `rinviato ${id} ${title} a ${target} (${resume})`,
@@ -285,6 +289,18 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
         touch(n)
       }
       log(null, 'relink', say('relinked', from, to, relinked.map(n => n.id)))
+    },
+
+    // A file or folder gone for good: its file proofs are dropped, so validate stops reporting them.
+    unlink({ path }) {
+      const gone = ref => ref === path || ref.startsWith(`${path}/`) || ref.startsWith(`${path}#`)
+      const unlinked = nodes.filter(n => (n.proof ?? []).some(p => p.type === 'file' && gone(p.ref)))
+      if (unlinked.length === 0) refuse(say('noUnlink', path))
+      for (const n of unlinked) {
+        n.proof = n.proof.filter(p => !(p.type === 'file' && gone(p.ref)))
+        touch(n)
+      }
+      log(null, 'unlink', say('unlinked', path, unlinked.map(n => n.id)))
     },
 
     add({ node }) {

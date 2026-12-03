@@ -307,6 +307,22 @@ test('relink points the file proofs of a moved file or folder to where it is now
   assert.match(run([{ op: 'relink', from: 'nowhere', to: 'x' }], { text }).errors[0], /nessuna prova punta a nowhere/)
 })
 
+test('unlink drops the file proofs of a file or folder gone for good, sections included, and keeps the rest', () => {
+  const nodes = [
+    n('x', { proof: [{ type: 'file', ref: '~/report' }, { type: 'commit', ref: 'abc' }] }),
+    n('y', { proof: [{ type: 'file', ref: '~/report/slides.html#Intro' }, { type: 'file', ref: '~/reports.md' }] }),
+    n('z'),
+  ]
+  const text = nodes.map(x => JSON.stringify(x)).join('\n') + '\n'
+  const r = ok([{ op: 'unlink', path: '~/report' }], { text, thread: { current: 'z' } })
+  const [x, y] = parse(r.text)
+  assert.deepEqual(x.proof, [{ type: 'commit', ref: 'abc' }])
+  assert.deepEqual(y.proof, [{ type: 'file', ref: '~/reports.md' }])
+  assert.equal(r.text.split('\n')[2], JSON.stringify(nodes[2]))
+  assert.deepEqual(r.log.map(e => e.text), ['tolte le prove verso ~/report in 2 nodi (x, y)'])
+  assert.match(run([{ op: 'unlink', path: 'nowhere' }], { text }).errors[0], /nessuna prova punta a nowhere/)
+})
+
 test('a title is a few words: a long one is refused, so the details go in what', () => {
   const long = 'Migrazione guidata: Next e passi aperti diventano nodi, la storia resta leggibile, i file vanno in un archivio'
   for (const ops of [

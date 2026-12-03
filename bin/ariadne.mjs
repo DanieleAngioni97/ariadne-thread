@@ -59,7 +59,7 @@ const say = words({
   start <id> · pause <id> · wait <id> "<on what>" · close <id> "<outcome>" (--commit sha | --file path | --message text)
   add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
   fill <id> [--what|--why|--detail|--title …] [--commit|--file|--message …]
-  defer <id> <milestone> · replace <id> <successor> · relink <old path> <new>
+  defer <id> <milestone> · replace <id> <successor> · relink <old path> <new> · unlink <path>
   move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successor]
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
   apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
@@ -111,7 +111,7 @@ const say = words({
   start <id> · pause <id> · wait <id> "<su cosa>" · close <id> "<esito>" (--commit sha | --file path | --message testo)
   add <kind> "<titolo>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
   fill <id> [--what|--why|--detail|--title …] [--commit|--file|--message …]
-  defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo>
+  defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo> · unlink <percorso>
   move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successore]
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
   apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
@@ -736,6 +736,7 @@ function operation(command, args, v) {
     }
     case 'defer': return a && b ? { op: 'defer', id: a, to: b } : null
     case 'relink': return a && b ? { op: 'relink', from: a, to: b } : null
+    case 'unlink': return a ? { op: 'unlink', path: a } : null
     case 'replace': return a && b ? { op: 'replace', id: a, by: b } : null
     case 'move': return a && b ? { op: 'move', id: a, parent: b, after: list(v.after) } : null
     case 'undo': return { op: 'undo' }
