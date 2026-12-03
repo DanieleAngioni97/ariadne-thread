@@ -811,3 +811,4 @@
 {"at":"2026-12-03T13:53Z","id":"m13.6","op":"close","text":"chiuso m13.6 Eval del keeper: session e5381cc0, ariadne-thread: 6/27 events recorded by hand, keeper 11/27 then 19/27 after the fixes, 0 invented; 8 runs $0.075","proof":[{"type":"commit","ref":"90a71a0"}]}
 {"at":"2026-12-03T13:55Z","id":"m14","op":"add","text":"aggiunto milestone m14 Feedback dal lettore-adattivo, da m13"}
 {"at":"2026-12-03T13:55Z","id":"m14","op":"fill","text":"completato m14: detail, message chat 2026-12-03: piano e decisioni §5 da rivedere dopo il clear","proof":[{"type":"message","ref":"chat 2026-12-03: piano e decisioni §5 da rivedere dopo il clear"}]}
+{"at":"2026-12-03T13:56Z","id":"m14","op":"fill","text":"prova per m14: commit 229f5b1","proof":[{"type":"commit","ref":"229f5b1"}]}
