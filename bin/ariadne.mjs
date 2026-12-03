@@ -654,7 +654,7 @@ function syncHook() {
   const command = input?.tool_input?.command ?? ''
   if (!input || !MOVES.test(command)) return
   const cwd = input.cwd ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
-  const roots = [...new Set(folders(command, cwd, homedir()).map(projectRoot).filter(Boolean))]
+  const roots = [...new Set(folders(command, cwd, homedir()).map(projectRoot).filter(root => root && !inWorktree(root)))]
   const home = process.cwd()
   const lines = []
   for (const root of roots) {
@@ -888,7 +888,7 @@ const inWorktree = dir => typeof dir === 'string' && /[\\/]\.claude[\\/]worktree
 if (values.hook) {
   const input = hookInput()
   if (input?.agent_id || [process.cwd(), input?.cwd].some(inWorktree)) process.exit(0)
-}
+} else if (command === 'sync' && !values.here && inWorktree(process.cwd())) process.exit(0)
 
 /** The folder with .ariadne/, from `start` up to the root of its git repository; null if none. */
 function projectRoot(start) {

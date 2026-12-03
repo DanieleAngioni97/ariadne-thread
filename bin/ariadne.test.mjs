@@ -982,3 +982,20 @@ test('hooks do nothing inside a subagent or under .claude/worktrees: only the or
   // the folder may also come from the hook input rather than the process cwd
   assert.equal(hook(dir, { session_id: 's4', cwd: worktree }).stdout, '')
 })
+
+test('sync leaves the thread of an agent worktree alone, from the session start in it and from a git command aimed at it', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  const worktree = join(dir, '.claude', 'worktrees', 'w')
+  mkdirSync(join(worktree, '.ariadne'), { recursive: true })
+  writeFileSync(join(worktree, '.ariadne', 'graph.jsonl'), PLAN.map(x => JSON.stringify(x)).join('\n') + '\n')
+  writeFileSync(join(worktree, '.ariadne', 'thread.json'), JSON.stringify({ current: 'a' }))
+  git(worktree, 'init', '-q')
+  git(worktree, 'commit', '-q', '--allow-empty', '-m', 'feat: a\n\nThread: a done: A shipped.')
+  const before = read(worktree, 'graph.jsonl')
+  // SessionStart and UserPromptSubmit run a plain `sync` in the session folder
+  assert.equal(run(worktree, 'sync').stdout, '')
+  // the orchestrator's PostToolUse hook, after `git -C <worktree> commit`
+  const r = spawnSync(process.execPath, [CLI, 'sync', '--hook'], { cwd: dir, encoding: 'utf8', input: JSON.stringify({ cwd: dir, tool_name: 'Bash', tool_input: { command: `git -C ${worktree} commit -m x` } }) })
+  assert.equal(r.stdout, '')
+  assert.equal(read(worktree, 'graph.jsonl'), before)
+})
