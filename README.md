@@ -64,6 +64,9 @@ Work as usual and talk in plain words; Claude runs the commands.
 
 Everything lives in `.ariadne/` in your project: commit it with your code.
 
+Many records at once (a long plan, what the end-of-turn check hands back) go to the `ariadne:keeper`
+agent in the background, so the main session keeps working.
+
 ## Does it work?
 
 We tested whether an agent resuming work with ariadne does as well as with handwritten handoff

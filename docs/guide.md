@@ -194,6 +194,14 @@ The plugin declares five hooks. They do nothing in a folder without `.ariadne/`.
 
 They never block Claude Code: on any failure they stay quiet and exit cleanly.
 
+## The keeper agent
+
+`ariadne:keeper` records a batch of operations on the thread in the background: a small model that
+runs only `ariadne` commands, never edits a file by hand and does not commit. Claude hands it three
+or more records at once (a long approved plan, the list `check --clear` or the end-of-turn hook gives
+back) and goes on working; one or two records it runs itself. The keeper decides nothing: it runs
+the operations in the brief, skips any that do not match the graph and ends with `ariadne validate`.
+
 ## Files and settings
 
 | Where | What |

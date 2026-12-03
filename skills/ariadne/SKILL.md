@@ -95,6 +95,16 @@ command it names, or say in one line why there is nothing to record.
     what to do>" --under <step>`; close it with what happened when it no longer applies;
   - a standing rule or command ("never run X", "tests: …") is neither: it goes in CLAUDE.md or `docs/`.
 
+## Hand a batch to the keeper
+
+One or two records: run them yourself, it is cheaper. Three or more at once (a long approved plan
+with a `--what` per step, the list `ariadne check --clear` or the end-of-turn hook hands back, a
+session's directions to file) → the `ariadne:keeper` agent, in the background, while you go on working.
+The brief lists the operations in order, each with its id, title, `--what` and evidence (`--ref`,
+`--message "chat <date>: …"`, `--file`); the keeper decides nothing and skips what does not match.
+Until it reports, run no `ariadne` command that writes, so the two never edit the graph at once.
+It does not commit: `.ariadne/` goes in with your next commit.
+
 ## Investigator reasoning (when the user asks for it)
 
 One `ariadne add list "<question>" --what "…"` for the investigation, one
