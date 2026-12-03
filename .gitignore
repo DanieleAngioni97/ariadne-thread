@@ -1,1 +1,3 @@
 .claude-plugin/types/
+# Feedback from real projects stays local: it names private projects.
+docs/feedback/
