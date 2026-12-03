@@ -781,3 +781,9 @@
 {"at":"2026-12-02T16:22Z","id":"m7.8","op":"pause","text":"back among the todo steps m7.8 Viewer curato stile Jira"}
 {"at":"2026-12-02T16:23Z","id":"m12","op":"fill","text":"proof for m12: commit 88430c0","proof":[{"type":"commit","ref":"88430c0"}]}
 {"at":"2026-12-03T12:41Z","id":"n.1","op":"add","text":"deviazione n.1 Agent keeper e prove sparite, rientra in m12"}
+{"at":"2026-12-03T12:42Z","id":"n.1","op":"fill","text":"prova per n.1: commit c3f876b","proof":[{"type":"commit","ref":"c3f876b"}]}
+{"at":"2026-12-03T12:42Z","id":null,"op":"relink","text":"ricollegato ~/ariadne-report → ~/Sviluppo/Linkalab/ariadne-report in 16 nodi (m4.4.12.3, m4.4.12.4, m4.4.12.3.2, m4.4.12.3.3, m4.9, m4.4.12.7, m4.4.12.14, m4.4.12.15, m4.4.12.16, m4.4.12.17, m4.4.12.18, m4.4.12.19, m5.3, m9.2, m5.6.3, m5.6.3.3)"}
+{"at":"2026-12-03T12:42Z","id":null,"op":"relink","text":"ricollegato ~/.claude/skills/handoff/SKILL.md → ~/.claude/skills/plan/skills/handoff/SKILL.md in 1 nodo (m6.18)"}
+{"at":"2026-12-03T12:42Z","id":null,"op":"unlink","text":"tolte le prove verso ~/Sviluppo/Linkalab/ariadne-report/slide-v3.html in 1 nodo (m9.2)"}
+{"at":"2026-12-03T12:42Z","id":null,"op":"unlink","text":"tolte le prove verso ~/Sviluppo/Linkalab/ariadne-report/ariadne-thread-before-cleanup-3.bundle in 2 nodi (m5.6.3, m5.6.3.3)"}
+{"at":"2026-12-03T12:42Z","id":"m5.6","op":"fill","text":"prova per m5.6: message chat 2026-11-16: il report (~/Sviluppo/Linkalab/ariadne-report) va in un repo privato separato, DanieleAngioni97/ariadne-report, per clonarlo sul PC Linux; contiene i bundle pre-pulizia, quindi resta privato","proof":[{"type":"message","ref":"chat 2026-11-16: il report (~/Sviluppo/Linkalab/ariadne-report) va in un repo privato separato, DanieleAngioni97/ariadne-report, per clonarlo sul PC Linux; contiene i bundle pre-pulizia, quindi resta privato"}]}
