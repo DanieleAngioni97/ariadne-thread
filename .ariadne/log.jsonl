@@ -805,3 +805,5 @@
 {"at":"2026-12-03T13:38Z","id":"m13.5","op":"start","text":"iniziato m13.5 Hook nel repo toccato"}
 {"at":"2026-12-03T13:39Z","id":"m13.5","op":"close","text":"chiuso m13.5 Hook nel repo toccato: sync --hook follows cd and git -C to every repo with .ariadne/; keep already does; 324 tests green","proof":[{"type":"commit","ref":"8a7a521"}]}
 {"at":"2026-12-03T13:39Z","id":"m13.6","op":"start","text":"iniziato m13.6 Eval del keeper"}
+{"at":"2026-12-03T13:44Z","id":"m13.7","op":"start","text":"iniziato m13.7 Avviso di versione e auto-update"}
+{"at":"2026-12-03T13:44Z","id":"m13.7","op":"close","text":"chiuso m13.7 Avviso di versione e auto-update: update note in the card from src/version.mjs; init tip; README Updates; 472 tests green","proof":[{"type":"commit","ref":"684700c"}]}

@@ -7,7 +7,7 @@ const WRITES = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit'])
 // Outputs worth keeping: they carry a sha, a branch, a version or a merge result.
 const TELLING = /\bgit\b[^|;&]*\b(commit|merge|push|tag|rebase|pull)\b|\bgh\s+(pr|release)\b/
 const OUT = 400
-const SAID = 1500
+const SAID = 8000
 const PROMPT = 3000
 
 const blocks = e => (Array.isArray(e.message?.content) ? e.message.content : [])
@@ -87,7 +87,7 @@ function turnText(t) {
 }
 
 /** The facts as one text for the keeper; past `limit` characters the oldest turns go first. */
-export function render({ turns, git, thread, limit = 60000 }) {
+export function render({ turns, git, thread, limit = 150000 }) {
   const head = `## The thread now\n\n${thread}\n\n## Git since the last record\n\n${git || '(nothing new)'}\n\n## The turns\n`
   const kept = []
   let size = head.length

@@ -47,6 +47,21 @@ explanation, a file read).
 - `file`: a path in the repository, or an absolute path for a file outside it.
 - `message`: `chat <date>: <the person's words, quoted, short>`; the date is the turn's, `YYYY-MM-DD`.
 
+## How to read the turns
+
+Missing a fact is worse than recording one with a doubt: the next session knows only what you record.
+
+1. Go through the turns one by one, in order. For each turn, list to yourself every event in it: what the
+   person asked, approved, refused or decided; what the assistant started, finished, released, found
+   out (a cause, a number, a limit of a tool), produced (a file, a command, a version); what was put off.
+2. A turn with work usually holds several events; a turn where the person decides holds at least one.
+3. Every event becomes an operation. A fact that fits no step goes on the node of the current position
+   ("Sei in" / "You are at"), or on the milestone it concerns, with `fill`; never drop it because no
+   step fits.
+4. A direction or a decision of the person is recorded even when nothing was done about it yet.
+5. Work announced for later ("dopo", "next", "in another session") is a step: `add` it (`node.kind`
+   `step`) or `defer` the existing one.
+
 ## How to write
 
 - **Specific, technical.** `what` says what changed and how it was checked: files, functions, commands,

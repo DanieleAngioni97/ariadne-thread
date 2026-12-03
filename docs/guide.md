@@ -213,9 +213,13 @@ confirmation. Its rules, with real examples, are the body of `agents/keeper.md`.
   questions wait for a batch of five; the end of the session (SessionEnd) runs what is left.
 - **Where it records:** in every repository the turns touched that has `.ariadne/` (files written, `cd`,
   `git -C`, the session's folder), so work done from a session opened elsewhere reaches its thread.
-- **What it costs:** about $0.003 per run on Haiku, a few seconds in the background. Every run is
+- **What it costs:** measured on a real session of 26 turns, 8 runs on Haiku cost $0.075 in all
+  ($0.004 to $0.016 a run) and took 4 to 80 seconds each, in the background. Every run is
   logged in `~/.ariadne/keeper/runs.jsonl`: time, project, turns read, cost, operations applied and
   dropped, errors.
+- **How well it records:** `eval/keeper.mjs` replays a real session turn by turn as the hook would and
+  has a judge compare the operations with a hand-checked list of expected events. On the first session
+  measured it found 19 of 27 events, against 6 recorded by hand, with no invented fact.
 - **Settings:** `ARIADNE_KEEPER=off` or `"keeper": false` in `.ariadne/config.json` turn it off; then the
   end-of-turn check hands back to the session what the thread missed, as before. `ARIADNE_KEEPER_MODEL`
   picks another model; `ARIADNE_CLAUDE` points to the `claude` executable when it is not on the `PATH`.
