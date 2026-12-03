@@ -95,7 +95,7 @@ Declared in `hooks/hooks.json`, they only speak in a folder where `ariadne init`
 |---|---|---|
 | SessionStart | `sync`, `card --hook` | The state card; the project is registered |
 | UserPromptSubmit | `sync`, `summary --hook` | The summary, when it changed |
-| PostToolUse (Bash) | `sync --hook` | Commits with `Thread:` move the thread |
+| PostToolUse (Bash) | `sync --hook` | Commits with `Thread:` move the thread of every repository the command worked in |
 | Stop | `check --hook`, `keep --hook` | The keeper records the turn in the background; with the keeper off, the check hands back what the turn left out |
 | SessionEnd | `leave --hook`, `keep --hook --flush` | The session no longer makes its project live; the keeper records what is left |
 

@@ -56,7 +56,7 @@ export function turnsAfter(entries, cursor) {
 }
 
 /** The folders a command works in: its own folder, the targets of `cd` and of `git -C`. */
-function folders(command, cwd, home) {
+export function folders(command, cwd, home) {
   const path = p => {
     const clean = p.replace(/^["']|["']$/g, '').replace(/^~(?=\/|$)/, home)
     return isAbsolute(clean) ? clean : resolve(cwd ?? '/', clean)

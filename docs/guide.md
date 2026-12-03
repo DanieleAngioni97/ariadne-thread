@@ -190,7 +190,7 @@ The plugin declares five hooks. They do nothing in a folder without `.ariadne/`.
 |---|---|---|
 | Session start, `/clear`, compaction | `sync`, `card --hook` | The state card; the project is registered |
 | Each prompt | `sync`, `summary --hook` | The summary, when it changed; the session counts as open |
-| After each Bash call | `sync --hook` | Commits with `Thread:` recorded; a reminder to save `.ariadne/` |
+| After each Bash call | `sync --hook` | Commits with `Thread:` recorded in every repository the command worked in (its folder, `cd`, `git -C`); a reminder to save `.ariadne/` |
 | End of turn | `check --hook`, `keep --hook` | The keeper records the turn in the background; with the keeper off, what the turn left out, once |
 | Session end | `leave --hook`, `keep --hook --flush` | The project is no longer live through this session; the keeper records what is left |
 

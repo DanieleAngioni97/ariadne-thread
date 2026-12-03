@@ -388,6 +388,19 @@ test('keep hands the new turns to the model in the background and applies its op
   assert.match(runs[0].dropped[0], /move/)
 })
 
+test('the commit hook records in the repository the command worked in, not only in the session folder', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  git(dir, 'init', '-q')
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'feat: a\n\nThread: a')
+  const elsewhere = project()
+  const hook = (command, cwd = elsewhere) => spawnSync(process.execPath, [CLI, 'sync', '--hook'], { cwd: elsewhere, encoding: 'utf8', input: JSON.stringify({ cwd, tool_name: 'Bash', tool_input: { command } }) })
+  assert.equal(hook('git commit -m x').stdout, '')
+  const out = JSON.parse(hook(`cd ${dir} && git commit -m x`).stdout)
+  assert.match(out.hookSpecificOutput.additionalContext, /prova per a: commit/)
+  git(dir, 'commit', '-q', '--allow-empty', '-m', 'feat: b\n\nThread: b')
+  assert.match(JSON.parse(hook(`git -C ${dir} commit -m y`).stdout).hookSpecificOutput.additionalContext, /prova per b: commit/)
+})
+
 test('with the keeper on, the end-of-turn check stays quiet: the keeper records instead', () => {
   const dir = project({ graph: PLAN, thread: { current: 'a' } })
   const transcript = join(dir, 'transcript.jsonl')

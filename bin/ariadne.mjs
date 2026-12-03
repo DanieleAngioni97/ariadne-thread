@@ -16,7 +16,7 @@ import { apply } from '../src/apply.mjs'
 import { band } from '../src/band.mjs'
 import { card, view } from '../src/card.mjs'
 import { behind } from '../src/check.mjs'
-import { render, touched, turnsAfter } from '../src/facts.mjs'
+import { folders, render, touched, turnsAfter } from '../src/facts.mjs'
 import { claudeArgs, keeperInput, readResult, worthRunning } from '../src/keep.mjs'
 import { checkOps, parseReply, rules } from '../src/keeper.mjs'
 import { findConflicts, report } from '../src/doctor.mjs'
@@ -616,10 +616,6 @@ const MOVES = /\bgit\b[^|;&]*\b(commit|checkout|switch|merge|pull|rebase|reset|s
  * one operation at a time, so one bad line blocks nothing.
  */
 function sync(hook) {
-  if (hook) {
-    const input = hookInput()
-    if (!input || !MOVES.test(input.tool_input?.command ?? '')) return
-  }
   if (!existsSync(GRAPH)) return
   const recent = commits()
   if (!recent) return
@@ -637,7 +633,31 @@ function sync(hook) {
   // The proof is written after the commit, so .ariadne/ is left changed: the agent commits it at once.
   const current = readThread(parse(readFileSync(GRAPH, 'utf8'))).current
   if (current) lines.push(say('saveGraph', current))
-  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: `ariadne:\n${lines.join('\n')}` } }))
+  return lines
+}
+
+/**
+ * After a git command, from the PostToolUse hook: syncs every project the command worked in (its folder,
+ * `cd`, `git -C`), so a session opened on another folder still records the commits of this one.
+ */
+function syncHook() {
+  const input = hookInput()
+  const command = input?.tool_input?.command ?? ''
+  if (!input || !MOVES.test(command)) return
+  const cwd = input.cwd ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
+  const roots = [...new Set(folders(command, cwd, homedir()).map(projectRoot).filter(Boolean))]
+  const home = process.cwd()
+  const lines = []
+  for (const root of roots) {
+    process.chdir(root)
+    try {
+      const out = sync(true)
+      if (out?.length) lines.push(...(roots.length > 1 ? [`${root}:`] : []), ...out)
+    } finally {
+      process.chdir(home)
+    }
+  }
+  if (lines.length) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: `ariadne:\n${lines.join('\n')}` } }))
 }
 
 /** At the end of a turn, hands the agent back what the thread missed (src/check.mjs); once, never in a loop. */
@@ -867,7 +887,10 @@ if (root) process.chdir(root)
 // Installed once for every project, the hooks and the band speak only where `ariadne init` ran.
 const quiet = !existsSync('.ariadne') && (values.hook || command === 'band')
 
-if (command === 'keep') {
+if (command === 'sync' && values.hook) {
+  try { syncHook() } catch {}
+}
+else if (command === 'keep') {
   try {
     if (values.run) {
       const job = JSON.parse(readFileSync(values.run, 'utf8'))

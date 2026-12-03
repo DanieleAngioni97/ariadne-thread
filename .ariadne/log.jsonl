@@ -801,3 +801,5 @@
 {"at":"2026-12-03T13:29Z","id":"m13.3","op":"fill","text":"prova per m13.3: commit c626fad","proof":[{"type":"commit","ref":"c626fad"}]}
 {"at":"2026-12-03T13:31Z","id":"m13.3","op":"close","text":"chiuso m13.3 Voci da confermare: doubt on any op sets review confirm and uncertain; card section To confirm; confirm drops the doubt; 375 tests green","proof":[{"type":"commit","ref":"a3da29d"}]}
 {"at":"2026-12-03T13:31Z","id":"m13.4","op":"start","text":"iniziato m13.4 Comando keep e hook asincrono"}
+{"at":"2026-12-03T13:38Z","id":"m13.4","op":"close","text":"chiuso m13.4 Comando keep e hook asincrono: keep --hook on Stop and SessionEnd; real run on Haiku 6.5 s, $0.0028, 2 ops applied; 462 tests green","proof":[{"type":"commit","ref":"168cd32"}]}
+{"at":"2026-12-03T13:38Z","id":"m13.5","op":"start","text":"iniziato m13.5 Hook nel repo toccato"}
