@@ -11,14 +11,13 @@ const frontmatter = text => Object.fromEntries(
     .map(([, key, value]) => [key, value]),
 )
 
-test('the keeper agent records on the thread with the ariadne command only, on a small model', () => {
+test('the keeper agent decides on a small model and replies with operations, running no command', () => {
   const text = read('agents/keeper.md')
   const fields = frontmatter(text)
   assert.equal(fields.name, 'keeper')
-  assert.equal(fields.tools, 'Bash, Read')
+  assert.equal(fields.tools, 'Read')
   assert.equal(fields.model, 'haiku')
-  assert.match(text, /skills:\n {2}- ariadne:ariadne\n/)
-  assert.match(text, /ariadne validate/)
+  assert.match(text, /\{"ops": \[/)
 })
 
 test('the skill says when to hand a batch of records to the keeper', () => {

@@ -196,11 +196,13 @@ They never block Claude Code: on any failure they stay quiet and exit cleanly.
 
 ## The keeper agent
 
-`ariadne:keeper` records a batch of operations on the thread in the background: a small model that
-runs only `ariadne` commands, never edits a file by hand and does not commit. Claude hands it three
-or more records at once (a long approved plan, the list `check --clear` or the end-of-turn hook gives
-back) and goes on working; one or two records it runs itself. The keeper decides nothing: it runs
-the operations in the brief, skips any that do not match the graph and ends with `ariadne validate`.
+`ariadne:keeper` decides what the thread must learn from the raw facts of the last turns: what the
+person wrote, what the assistant said and ran, the files it wrote, the commits since the last record and the
+thread as it is. A small model (Haiku) reads them and replies with the operations as JSON for
+`ariadne apply`: plans approved, steps started and finished, decisions, directions, detours, deferrals and
+technical facts, each with its proof. It writes what changed in specific terms (files, commands, numbers,
+shas) and marks with a `doubt` what it is not sure of, instead of guessing. Its rules, with real examples,
+are the body of `agents/keeper.md`.
 
 ## Files and settings
 

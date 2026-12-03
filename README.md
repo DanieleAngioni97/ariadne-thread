@@ -64,8 +64,8 @@ Work as usual and talk in plain words; Claude runs the commands.
 
 Everything lives in `.ariadne/` in your project: commit it with your code.
 
-Many records at once (a long plan, what the end-of-turn check hands back) go to the `ariadne:keeper`
-agent in the background, so the main session keeps working.
+The `ariadne:keeper` agent, a small model, reads the raw facts of the last turns and decides what the
+thread must learn, so the main session spends no context on bookkeeping.
 
 ## Does it work?
 

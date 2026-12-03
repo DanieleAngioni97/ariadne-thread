@@ -62,7 +62,7 @@ All pure, from the graph and git:
 | `src/summary.mjs` | The short summary injected on each prompt, only when it changed |
 | `src/band.mjs` | The rows of the band above the prompt, drawn by `hooks/register.tsx` |
 | `src/check.mjs` | At the end of a turn, what the thread does not know yet (files, commits, decisions in chat) |
-| `src/facts.mjs` | The raw facts of the turns the keeper has not read: prompts, what was said and done, the repositories touched |
+| `src/facts.mjs` | The raw facts of the turns the keeper has not read: prompts, what was said and done, the repositories touched | | `src/keeper.mjs` | The keeper's rules (the body of `agents/keeper.md`), the operations it may reply with, the check that drops a malformed one |
 | `src/inspect.mjs` | `ariadne show` and `ariadne why` |
 | `src/export.mjs` | STATE.md and LOG.md in the hand-written format, for people without ariadne |
 | `src/graph.mjs` | Queries the others share: containers, dependencies, next step |
