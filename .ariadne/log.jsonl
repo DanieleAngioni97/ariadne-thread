@@ -794,3 +794,5 @@
 {"at":"2026-12-03T13:23Z","id":"m13","op":"plan","text":"piano per Keeper automatico: Fatti grezzi del turno → Regole del keeper per Haiku → Voci da confermare → Comando keep e hook asincrono → Hook nel repo toccato → Eval del keeper → Avviso di versione e auto-update"}
 {"at":"2026-12-03T13:24Z","id":"m13.1","op":"start","text":"iniziato m13.1 Fatti grezzi del turno"}
 {"at":"2026-12-03T13:24Z","id":"","op":"confirm","text":"confermate 1 modifiche"}
+{"at":"2026-12-03T13:25Z","id":"m13.1","op":"close","text":"chiuso m13.1 Fatti grezzi del turno: src/facts.mjs reads turns after a cursor, the repos they touched and renders them; 6 tests green","proof":[{"type":"commit","ref":"7d583ad"}]}
+{"at":"2026-12-03T13:25Z","id":"m13.2","op":"start","text":"iniziato m13.2 Regole del keeper per Haiku"}
