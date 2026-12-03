@@ -457,3 +457,24 @@ test('closing the last step of a milestone leaves no position: the next mileston
   assert.equal(r.thread.current, undefined)
   assert.equal(r.get('m2.1').status, 'todo', 'the next milestone does not start by itself')
 })
+
+test('an operation with a doubt leaves its node to confirm, with the reason', () => {
+  const r = ok([
+    { op: 'close', id: 'b', what: 'fatto', proof: [{ type: 'commit', ref: 'abc1234' }], doubt: 'il commit forse è di c' },
+    { op: 'add', node: { kind: 'step', title: 'Nuovo', what: 'x' }, doubt: 'non so se è approvato' },
+  ])
+  assert.equal(r.get('b').review, 'confirm')
+  assert.equal(r.get('b').uncertain, 'il commit forse è di c')
+  const added = parse(r.text).at(-1)
+  assert.equal(added.review, 'confirm')
+  assert.equal(added.uncertain, 'non so se è approvato')
+})
+
+test('confirming a doubtful node drops the doubt; a node with no proof keeps it', () => {
+  const doubtful = n('a', { parent: 'm1', review: 'confirm', uncertain: 'forse' })
+  const bare = n('x', { parent: 'm1', proof: [], review: 'confirm', uncertain: 'nessuna prova' })
+  const text = [...NODES.filter(x => x.id !== 'a'), doubtful, bare].map(x => JSON.stringify(x)).join('\n') + '\n'
+  const r = ok([{ op: 'confirm', all: true }], { text, by: 'user' })
+  assert.equal(r.get('a').uncertain, undefined)
+  assert.equal(r.get('x').uncertain, 'nessuna prova')
+})

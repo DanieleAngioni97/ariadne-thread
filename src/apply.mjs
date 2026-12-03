@@ -371,6 +371,8 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       const queue = all ? nodes.filter(n => n.review === 'confirm') : [get(id)]
       for (const n of queue) {
         delete n.review
+        // The person's word settles a doubt, unless the node has no proof at all.
+        if (n.proof?.length) delete n.uncertain
         n.confirmed = { at, ref: 'chat' }
         touch(n)
       }
@@ -406,9 +408,18 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
   }
 
   try {
-    for (const { op, ...args } of ops) {
+    for (const { op, doubt, ...args } of ops) {
       const handler = Object.hasOwn(handlers, op) ? handlers[op] : refuse(say('unknownOp', op))
+      const before = nodes.length
       handler(args)
+      // What the agent was not sure of waits for the person, with the reason.
+      if (doubt && by !== 'user') {
+        for (const n of op === 'add' || op === 'plan' ? nodes.slice(before) : [get(args.id)]) {
+          n.review = 'confirm'
+          n.uncertain = doubt
+          touch(n)
+        }
+      }
     }
   } catch (error) {
     if (error instanceof Refusal) return { ok: false, errors: [error.message] }

@@ -34,8 +34,10 @@ until you start one: the card says what closed and gives the command for the nex
 which milestone comes next is your choice.
 
 **Your confirmation.** Structural changes the agent makes on its own (a new milestone, a detour, a
-deferral, a replaced step) enter marked *to confirm*. You approve or reject them in the viewer or in chat;
-the agent never confirms for you.
+deferral, a replaced step) enter marked *to confirm*. So does anything the keeper was not sure of: an
+operation with `"doubt": "<why>"` leaves its node to confirm, with the reason in `uncertain`, listed in the
+card under *To confirm*. You approve or reject them in the viewer or in chat; the agent never confirms for
+you. Confirming settles the doubt.
 
 ## What you see
 

@@ -176,3 +176,10 @@ test('where you are shows the state a milestone gets from its steps, not the one
   const nodes = SWITCH.map(x => (x.id === 'b.1' ? { ...x, status: 'active' } : x))
   assert.match(card(nodes, { current: 'b' }, new Map()), /Sei in: B Terragrunt \(active\)/)
 })
+
+test('the card lists what waits for the person to confirm, with the doubt', () => {
+  const nodes = [...NODES.filter(x => x.id !== 'e'), n('e', { parent: 'm2', status: 'todo', after: ['d'], review: 'confirm', uncertain: 'forse è di m3' })]
+  const text = card(nodes, { current: 'd' }, FILES)
+  assert.match(text, /Da confermare/)
+  assert.match(text, /- e Title e: forse è di m3/)
+})
