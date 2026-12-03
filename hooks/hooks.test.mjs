@@ -26,6 +26,13 @@ test('the plugin hooks the start of a session, every prompt, every Bash call, th
   for (const event of Object.keys(hooks)) assert.ok(commands(event).every(c => c.includes('${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs')))
 })
 
+test('the end of every turn and of the session hand the facts to the keeper, from wherever the session works', () => {
+  const keep = event => commands(event).find(c => c.includes(' keep --hook'))
+  assert.ok(keep('Stop'))
+  assert.match(keep('SessionEnd'), /--flush/)
+  for (const event of ['Stop', 'SessionEnd']) assert.doesNotMatch(keep(event), /CLAUDE_PROJECT_DIR/)
+})
+
 test('in a project without .ariadne/ every hook exits 0 and says nothing', () => {
   const project = mkdtempSync(join(tmpdir(), 'ariadne-hooks-'))
   for (const event of Object.keys(hooks)) {

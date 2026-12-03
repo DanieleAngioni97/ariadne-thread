@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -302,13 +302,13 @@ test('the commit hook reports to the agent only after a git commit', () => {
   assert.match(out.hookSpecificOutput.additionalContext, /git add \.ariadne && git commit -m "chore\(ariadne\): .*Thread: a/s)
 })
 
-test('the end-of-turn hook hands the agent back what the thread missed, once per turn', () => {
+test('with the keeper off, the end-of-turn hook hands the agent back what the thread missed, once per turn', () => {
   const dir = project({ graph: PLAN, thread: { current: 'a' } })
   git(dir, 'init', '-q')
   git(dir, 'commit', '-q', '--allow-empty', '-m', 'feat: a\n\nThread: a')
   const transcript = join(dir, 'transcript.jsonl')
   const turn = entries => writeFileSync(transcript, entries.map(e => JSON.stringify(e)).join('\n') + '\n')
-  const hook = (input = {}) => spawnSync(process.execPath, [CLI, 'check', '--hook'], { cwd: dir, encoding: 'utf8', env: { ...process.env, TMPDIR: '/scratch-elsewhere' }, input: JSON.stringify({ transcript_path: transcript, ...input }) })
+  const hook = (input = {}) => spawnSync(process.execPath, [CLI, 'check', '--hook'], { cwd: dir, encoding: 'utf8', env: { ...process.env, TMPDIR: '/scratch-elsewhere', ARIADNE_KEEPER: 'off' }, input: JSON.stringify({ transcript_path: transcript, ...input }) })
   const write = path => ({ type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Write', input: { file_path: path } }] } })
 
   turn([{ type: 'user', message: { content: 'Procedi pure' } }])
@@ -327,6 +327,73 @@ test('the end-of-turn hook hands the agent back what the thread missed, once per
   turn([{ type: 'user', message: { content: 'spiegami' } }])
   assert.equal(hook().stdout, '')
   assert.equal(hook({ transcript_path: join(dir, 'missing.jsonl') }).status, 0)
+})
+
+// A stand-in for `claude -p`: it saves what it read and replies with the operations in $FAKE_OPS.
+function fakeClaude(dir) {
+  const bin = join(dir, 'fake-claude.cjs')
+  writeFileSync(bin, `#!/usr/bin/env node
+const fs = require('node:fs')
+const input = fs.readFileSync(0, 'utf8')
+fs.appendFileSync(process.env.FAKE_LOG, JSON.stringify({ args: process.argv.slice(2), input, keeper: process.env.ARIADNE_KEEPER }) + '\\n')
+console.log(JSON.stringify({ result: process.env.FAKE_OPS, total_cost_usd: 0.003, duration_ms: 1500 }))
+`)
+  chmodSync(bin, 0o755)
+  return bin
+}
+
+test('keep hands the new turns to the model in the background and applies its operations, once', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  git(dir, 'init', '-q')
+  const home = mkdtempSync(join(tmpdir(), 'ariadne-home-'))
+  const transcript = join(dir, 'transcript.jsonl')
+  const entries = [
+    { type: 'user', uuid: 'u1', cwd: dir, timestamp: '2026-12-03T10:00:00Z', message: { content: 'aggiungi il dettaglio ad a' } },
+    { type: 'assistant', uuid: 'u2', cwd: dir, message: { content: [{ type: 'tool_use', id: 't1', name: 'Bash', input: { command: 'node --test' } }] } },
+  ]
+  writeFileSync(transcript, entries.map(e => JSON.stringify(e)).join('\n') + '\n')
+  const log = join(home, 'fake.jsonl')
+  const ops = JSON.stringify({ ops: [{ op: 'fill', id: 'a', detail: 'dal keeper: 12 test verdi', proof: [{ type: 'message', ref: 'chat 2026-12-03: aggiungi il dettaglio' }] }, { op: 'move', id: 'a', parent: 'b' }] })
+  const env = { ...process.env, ARIADNE_HOME: home, ARIADNE_CLAUDE: fakeClaude(home), FAKE_LOG: log, FAKE_OPS: ops }
+  const keep = (args, input) => spawnSync(process.execPath, [CLI, 'keep', ...args], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify(input) })
+  const input = { session_id: 's1', transcript_path: transcript, cwd: dir }
+
+  const r = keep(['--hook', '--wait'], input)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(r.stdout, '')
+  const calls = readFileSync(log, 'utf8').trim().split('\n').map(l => JSON.parse(l))
+  assert.equal(calls.length, 1)
+  assert.match(calls[0].input, /Events and operations/)
+  assert.match(calls[0].input, /aggiungi il dettaglio ad a/)
+  assert.equal(calls[0].keeper, '1')
+  assert.ok(calls[0].args.includes('--no-session-persistence'))
+  const a = readFileSync(join(dir, '.ariadne', 'graph.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).find(x => x.id === 'a')
+  assert.equal(a.detail, 'dal keeper: 12 test verdi')
+  assert.equal(a.parent, 'm')
+
+  // Nothing new since the last run: the model is not called again.
+  keep(['--hook', '--wait'], input)
+  assert.equal(readFileSync(log, 'utf8').trim().split('\n').length, 1)
+
+  // The model's own run never starts another keeper.
+  writeFileSync(transcript, [...entries, { type: 'user', uuid: 'u3', cwd: dir, message: { content: 'ancora' } }].map(e => JSON.stringify(e)).join('\n') + '\n')
+  spawnSync(process.execPath, [CLI, 'keep', '--hook', '--wait'], { cwd: dir, encoding: 'utf8', env: { ...env, ARIADNE_KEEPER: '1' }, input: JSON.stringify(input) })
+  assert.equal(readFileSync(log, 'utf8').trim().split('\n').length, 1)
+
+  // What each run cost and did stays on this machine, for the person and the evaluation.
+  const runs = readFileSync(join(home, 'keeper', 'runs.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l))
+  assert.equal(runs.length, 1)
+  assert.equal(runs[0].cost, 0.003)
+  assert.equal(runs[0].applied, 1)
+  assert.match(runs[0].dropped[0], /move/)
+})
+
+test('with the keeper on, the end-of-turn check stays quiet: the keeper records instead', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  const transcript = join(dir, 'transcript.jsonl')
+  writeFileSync(transcript, JSON.stringify({ type: 'user', message: { content: 'Procedi pure' } }) + '\n')
+  const r = spawnSync(process.execPath, [CLI, 'check', '--hook'], { cwd: dir, encoding: 'utf8', input: JSON.stringify({ transcript_path: transcript }) })
+  assert.equal(r.stdout, '')
 })
 
 // A repository with the PLAN graph committed on main.

@@ -191,20 +191,34 @@ The plugin declares five hooks. They do nothing in a folder without `.ariadne/`.
 | Session start, `/clear`, compaction | `sync`, `card --hook` | The state card; the project is registered |
 | Each prompt | `sync`, `summary --hook` | The summary, when it changed; the session counts as open |
 | After each Bash call | `sync --hook` | Commits with `Thread:` recorded; a reminder to save `.ariadne/` |
-| End of turn | `check --hook` | What the turn left out of the thread, once |
-| Session end | `leave --hook` | The project is no longer live in the shared viewer through this session |
+| End of turn | `check --hook`, `keep --hook` | The keeper records the turn in the background; with the keeper off, what the turn left out, once |
+| Session end | `leave --hook`, `keep --hook --flush` | The project is no longer live through this session; the keeper records what is left |
 
 They never block Claude Code: on any failure they stay quiet and exit cleanly.
 
 ## The keeper agent
 
-`ariadne:keeper` decides what the thread must learn from the raw facts of the last turns: what the
-person wrote, what the assistant said and ran, the files it wrote, the commits since the last record and the
-thread as it is. A small model (Haiku) reads them and replies with the operations as JSON for
-`ariadne apply`: plans approved, steps started and finished, decisions, directions, detours, deferrals and
-technical facts, each with its proof. It writes what changed in specific terms (files, commands, numbers,
-shas) and marks with a `doubt` what it is not sure of, instead of guessing. Its rules, with real examples,
-are the body of `agents/keeper.md`.
+`ariadne:keeper` keeps the thread so the main session does not have to. At the end of every turn the
+Stop hook runs `ariadne keep --hook`, which hands the turn to a detached process and returns at once:
+neither you nor the session waits. That process reads the raw facts of the turns since its last run
+(what the person wrote, what the assistant said and ran, the files it wrote, the commits since then and
+the thread as it is) and gives them to a small model (Haiku) through `claude -p`, with no tools and no
+hooks. The model replies with operations as JSON: plans approved, steps started and finished, decisions,
+directions, detours, deferrals and technical facts, each with its proof, written in specific terms
+(files, commands, numbers, shas). Each operation is applied on its own, as `by: agent`; one the graph
+refuses blocks none of the others. What the model is not sure of carries a `doubt` and waits for your
+confirmation. Its rules, with real examples, are the body of `agents/keeper.md`.
+
+- **When it runs:** after any turn with work, a request or an answered question; turns with only
+  questions wait for a batch of five; the end of the session (SessionEnd) runs what is left.
+- **Where it records:** in every repository the turns touched that has `.ariadne/` (files written, `cd`,
+  `git -C`, the session's folder), so work done from a session opened elsewhere reaches its thread.
+- **What it costs:** about $0.003 per run on Haiku, a few seconds in the background. Every run is
+  logged in `~/.ariadne/keeper/runs.jsonl`: time, project, turns read, cost, operations applied and
+  dropped, errors.
+- **Settings:** `ARIADNE_KEEPER=off` or `"keeper": false` in `.ariadne/config.json` turn it off; then the
+  end-of-turn check hands back to the session what the thread missed, as before. `ARIADNE_KEEPER_MODEL`
+  picks another model; `ARIADNE_CLAUDE` points to the `claude` executable when it is not on the `PATH`.
 
 ## Files and settings
 

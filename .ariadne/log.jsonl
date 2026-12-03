@@ -799,3 +799,5 @@
 {"at":"2026-12-03T13:29Z","id":"m13.2","op":"close","text":"chiuso m13.2 Regole del keeper per Haiku: agents/keeper.md rules with 7 examples checked by src/keeper.test.mjs; keeper.mjs parseReply and checkOps; 452 tests green","proof":[{"type":"commit","ref":"a4fade8"}]}
 {"at":"2026-12-03T13:29Z","id":"m13.3","op":"start","text":"iniziato m13.3 Voci da confermare"}
 {"at":"2026-12-03T13:29Z","id":"m13.3","op":"fill","text":"prova per m13.3: commit c626fad","proof":[{"type":"commit","ref":"c626fad"}]}
+{"at":"2026-12-03T13:31Z","id":"m13.3","op":"close","text":"chiuso m13.3 Voci da confermare: doubt on any op sets review confirm and uncertain; card section To confirm; confirm drops the doubt; 375 tests green","proof":[{"type":"commit","ref":"a3da29d"}]}
+{"at":"2026-12-03T13:31Z","id":"m13.4","op":"start","text":"iniziato m13.4 Comando keep e hook asincrono"}

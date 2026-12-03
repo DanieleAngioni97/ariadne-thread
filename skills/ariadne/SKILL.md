@@ -40,6 +40,15 @@ then `ariadne why <id>` only for the nodes you need. Don't read the whole graph.
 
 ## While you work
 
+**The keeper records for you.** At the end of every turn a hook hands the turn to the `ariadne:keeper`
+agent in the background: it reads what was said and done and records plans approved, steps started and
+finished, decisions, directions, detours, deferrals and technical facts, marking with a doubt what it is
+not sure of. So do not run `ariadne` commands to keep the thread: they only add lines to the chat. Your
+part is the `Thread:` line in each commit, `.ariadne/` staged with your commits, and the user's
+corrections (`move`, `undo`, `confirm`, `reject`). The rest of this section is what the keeper records,
+and what you record yourself only when it is off (`ARIADNE_KEEPER=off`, or `"keeper": false` in
+`.ariadne/config.json`).
+
 The test of the thread: the user can `/clear` at any moment and the next session needs nothing from
 you. Commits are recorded by a hook; what is decided in chat is recorded only if you do it, there and
 then. If you ever feel you should write a recap before `/clear`, something was not recorded when it
@@ -94,12 +103,6 @@ command it names, or say in one line why there is nothing to record.
   - something that may go wrong while a step is open: `ariadne add risk "<risk>" --what "<what happens,
     what to do>" --under <step>`; close it with what happened when it no longer applies;
   - a standing rule or command ("never run X", "tests: …") is neither: it goes in CLAUDE.md or `docs/`.
-
-## The keeper
-
-The `ariadne:keeper` agent decides by itself what to record from the raw facts of the turns and replies
-with operations for `ariadne apply`; do not brief it with a list of operations. One or two records you
-run yourself.
 
 ## Investigator reasoning (when the user asks for it)
 
