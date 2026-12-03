@@ -816,3 +816,4 @@
 {"at":"2026-12-03T13:57Z","id":"","op":"confirm","text":"confermate 1 modifiche"}
 {"at":"2026-12-03T14:02Z","id":"m13","op":"plan","text":"piano per Keeper automatico: Grafo nel commit di lavoro → Spiegare la lista attesa"}
 {"at":"2026-12-03T14:06Z","id":"m14","op":"fill","text":"prova per m14: commit c8330e3","proof":[{"type":"commit","ref":"c8330e3"}]}
+{"at":"2026-12-03T14:13Z","id":"m13","op":"fill","text":"completato m13: detail, commit c8330e3","proof":[{"type":"commit","ref":"c8330e3"}]}
