@@ -39,6 +39,11 @@ const request = (id, method, params) => ({ jsonrpc: '2.0', id, method, ...(param
 const INIT = request(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } })
 const INITIALIZED = { jsonrpc: '2.0', method: 'notifications/initialized' }
 
+test('.mcp.json registers this server through the plugin root', () => {
+  const config = JSON.parse(readFileSync(fileURLToPath(new URL('../.mcp.json', import.meta.url)), 'utf8'))
+  assert.deepEqual(config, { mcpServers: { ariadne: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs'] } } })
+})
+
 test('initialize echoes the client protocol version and offers tools; the initialized notification gets no reply', async () => {
   const answers = await talk([INIT, INITIALIZED, request(2, 'ping')])
   assert.equal(answers.length, 2)
