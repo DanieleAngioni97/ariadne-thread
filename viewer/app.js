@@ -271,7 +271,8 @@ async function layout(expanded, focus, revealed) {
         type: 'routed',
         data: { sections: routes.get(e.id) ?? [] },
         zIndex: 2,
-        style: { stroke: color, strokeWidth: e.isThread ? 2.5 : 1.5, strokeDasharray: e.isDetour ? '5 4' : e.isJoin || e.isImplied ? '2 3' : undefined },
+        // Where a detour leaves from: round dots in the detour's colour, apart from the dashes of its own `after` edges.
+        style: { stroke: color, strokeWidth: e.isThread || e.isReentry ? 2.5 : 1.5, strokeDasharray: e.isReentry ? '0.1 6' : e.isDetour ? '5 4' : e.isJoin || e.isImplied ? '2 3' : undefined, strokeLinecap: e.isReentry ? 'round' : undefined },
         markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color },
       }
     }),

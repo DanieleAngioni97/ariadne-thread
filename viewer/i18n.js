@@ -66,7 +66,7 @@ export const STRINGS = {
     keys: 'Arrows move between steps · / searches · Esc closes the panel',
     kinds: { active: 'in progress', done: 'done', todo: 'to do', waiting: 'waiting on others', deferred: 'deferred', detour: 'detour', decision: 'decision to make', risk: 'open risk', dropped: 'replaced or rejected' },
     cues: [
-      ['current', 'current step'], ['thread', 'where it comes from'], ['review', 'to confirm'], ['uncertain', 'uncertain proof'],
+      ['current', 'current step'], ['thread', 'where it comes from'], ['origin', 'where a detour leaves from'], ['review', 'to confirm'], ['uncertain', 'uncertain proof'],
     ],
     views: { label: 'Views', graph: 'Graph', timeline: 'Timeline', list: 'List', review: k => (k ? `To confirm (${k})` : 'To confirm') },
     review: {
@@ -188,7 +188,7 @@ export const STRINGS = {
     keys: 'Frecce: da un passo all’altro · / cerca · Esc chiude il pannello',
     kinds: { active: 'in corso', done: 'fatto', todo: 'da fare', waiting: 'in attesa di altri', deferred: 'rimandato', detour: 'deviazione', decision: 'decisione da prendere', risk: 'rischio aperto', dropped: 'sostituito o rifiutato' },
     cues: [
-      ['current', 'passo corrente'], ['thread', 'da dove viene'], ['review', 'da confermare'], ['uncertain', 'prova incerta'],
+      ['current', 'passo corrente'], ['thread', 'da dove viene'], ['origin', 'da dove parte una deviazione'], ['review', 'da confermare'], ['uncertain', 'prova incerta'],
     ],
     views: { label: 'Viste', graph: 'Grafo', timeline: 'Cronologia', list: 'Elenco', review: k => (k ? `Da confermare (${k})` : 'Da confermare') },
     review: {

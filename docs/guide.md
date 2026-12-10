@@ -179,6 +179,8 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
   beyond its neighbour stays in view, small, so every arrow starts at the step it really comes from.
 - **Arrows:** solid for a written `after`, dotted for the plan's order when none is written, red for the
   thread that led to the current node, dashed for detours.
+  A detour also has a dotted amber arrow from the step it left from (its *Returns to*), at every level of
+  nesting; when that step is inside a closed container, the arrow starts at the container.
 - **The panel** of a node: what, why, status, proofs (files open in your editor), history, links, and a
   box for your comments.
 - **Keys:** arrows move between steps, Enter opens or closes a container, `/` searches, Esc closes the panel.

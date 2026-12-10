@@ -306,6 +306,7 @@ button { font: inherit; color: inherit; }
 .cue { flex: none; width: 16px; height: 12px; border-radius: 3px; }
 .cue-current .cue { border: 2px solid var(--thread); box-shadow: 0 0 0 2px var(--thread-soft); }
 .cue-thread .cue { height: 0; border-top: 2.5px solid var(--thread); border-radius: 0; }
+.cue-origin .cue { height: 0; border-top: 3px dotted var(--detour); border-radius: 0; }
 .cue-review .cue { border: 2px dashed #d9822b; }
 .cue-uncertain .cue { border: 1px solid var(--line); opacity: 0.6; }
 .cue-uncertain .cue::after { content: '?'; display: block; font-size: 9px; font-weight: 700; line-height: 8px; text-align: center; }
