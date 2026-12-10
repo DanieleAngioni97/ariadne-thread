@@ -654,7 +654,7 @@ function syncHook() {
   const command = input?.tool_input?.command ?? ''
   if (!input || !MOVES.test(command)) return
   const cwd = input.cwd ?? process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
-  const roots = [...new Set(folders(command, cwd, homedir()).map(projectRoot).filter(Boolean))]
+  const roots = [...new Set(folders(command, cwd, homedir()).map(projectRoot).filter(root => root && !inWorktree(root)))]
   const home = process.cwd()
   const lines = []
   for (const root of roots) {
@@ -671,8 +671,8 @@ function syncHook() {
 
 /** At the end of a turn, hands the agent back what the thread missed (src/check.mjs); once, never in a loop. */
 function endOfTurn() {
-  let input = {}
-  try { input = JSON.parse(readFileSync(0, 'utf8')) } catch { return }
+  const input = hookInput()
+  if (!input) return
   if (input.stop_hook_active || !input.transcript_path || !existsSync(GRAPH) || keeperOn()) return
   const entries = readFileSync(input.transcript_path, 'utf8').split('\n').filter(Boolean).flatMap(l => {
     try { return [JSON.parse(l)] } catch { return [] }
@@ -881,6 +881,14 @@ try {
   usage()
 }
 const { positionals: [command, ...args], values } = parsed
+
+/** Only the orchestrating session keeps the thread: a hook fired in a subagent (its input carries `agent_id`) or in a
+ *  session whose folder is an agent worktree (`.claude/worktrees/`) leaves the thread alone. */
+const inWorktree = dir => typeof dir === 'string' && /[\\/]\.claude[\\/]worktrees[\\/]/.test(`${dir}/`)
+if (values.hook) {
+  const input = hookInput()
+  if (input?.agent_id || [process.cwd(), input?.cwd].some(inWorktree)) process.exit(0)
+} else if (command === 'sync' && !values.here && inWorktree(process.cwd())) process.exit(0)
 
 /** The folder with .ariadne/, from `start` up to the root of its git repository; null if none. */
 function projectRoot(start) {

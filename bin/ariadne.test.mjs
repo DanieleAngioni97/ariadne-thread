@@ -962,3 +962,40 @@ test('move --after "" drops the order a node had under the same parent', () => {
   const b = readFileSync(join(dir, '.ariadne', 'graph.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).find(x => x.id === 'b')
   assert.equal(b.after, undefined)
 })
+
+test('hooks do nothing inside a subagent or under .claude/worktrees: only the orchestrating session keeps the thread', () => {
+  const dir = project({ graph: GOOD, thread: { current: 'b' } })
+  const worktree = join(dir, '.claude', 'worktrees', 'w')
+  mkdirSync(join(worktree, '.ariadne'), { recursive: true })
+  writeFileSync(join(worktree, '.ariadne', 'graph.jsonl'), GOOD.map(x => JSON.stringify(x)).join('\n') + '\n')
+  writeFileSync(join(worktree, '.ariadne', 'thread.json'), JSON.stringify({ current: 'b' }))
+  const hook = (cwd, input, command = 'summary') => spawnSync(process.execPath, [CLI, command, '--hook'], { cwd, encoding: 'utf8', input: JSON.stringify(input) })
+  // control: the same hook speaks in the main session
+  assert.match(hook(dir, { session_id: 's' }).stdout, /Sei in: Title b/)
+  // a subagent is told apart by agent_id in the hook input
+  for (const command of ['summary', 'card', 'check', 'keep']) {
+    assert.equal(hook(dir, { session_id: `sub-${command}`, agent_id: 'sub1', agent_type: 'implementer' }, command).stdout, '', command)
+  }
+  // a session whose folder is under .claude/worktrees stays silent too
+  assert.equal(hook(worktree, { session_id: 's2' }).stdout, '')
+  assert.equal(hook(worktree, { session_id: 's3' }, 'card').stdout, '')
+  // the folder may also come from the hook input rather than the process cwd
+  assert.equal(hook(dir, { session_id: 's4', cwd: worktree }).stdout, '')
+})
+
+test('sync leaves the thread of an agent worktree alone, from the session start in it and from a git command aimed at it', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  const worktree = join(dir, '.claude', 'worktrees', 'w')
+  mkdirSync(join(worktree, '.ariadne'), { recursive: true })
+  writeFileSync(join(worktree, '.ariadne', 'graph.jsonl'), PLAN.map(x => JSON.stringify(x)).join('\n') + '\n')
+  writeFileSync(join(worktree, '.ariadne', 'thread.json'), JSON.stringify({ current: 'a' }))
+  git(worktree, 'init', '-q')
+  git(worktree, 'commit', '-q', '--allow-empty', '-m', 'feat: a\n\nThread: a done: A shipped.')
+  const before = read(worktree, 'graph.jsonl')
+  // SessionStart and UserPromptSubmit run a plain `sync` in the session folder
+  assert.equal(run(worktree, 'sync').stdout, '')
+  // the orchestrator's PostToolUse hook, after `git -C <worktree> commit`
+  const r = spawnSync(process.execPath, [CLI, 'sync', '--hook'], { cwd: dir, encoding: 'utf8', input: JSON.stringify({ cwd: dir, tool_name: 'Bash', tool_input: { command: `git -C ${worktree} commit -m x` } }) })
+  assert.equal(r.stdout, '')
+  assert.equal(read(worktree, 'graph.jsonl'), before)
+})
