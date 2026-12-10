@@ -14,24 +14,25 @@ nodi con stato, rami, posizione corrente, contesto su hover/click.
 STATE.md o LOG.md scritti a mano: `handoff` qui non serve. All'avvio arriva da sola la scheda di stato;
 a ogni prompt il riassunto, solo se è cambiato. Non frenare il lavoro per il grafo: traccia quello che fai già.
 
-Registra con i tool MCP del plugin (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`): una riga
-in chat per modifica. La CLI qui sotto solo se i tool mancano (plugin installato senza il server MCP).
-Keeper rimosso: nessun hook registra al posto tuo.
+Solo tool MCP del plugin (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`, `answer`, `show`,
+`check`): una riga in chat per modifica. Mai `ariadne` in Bash per ciò che fa un tool (un hook lo nega);
+CLI solo per ciò che non ha tool (`init`, `migrate`, `doctor`, `recover`, `sync`, `open`, `--after` di una
+deduzione). Tool assenti → dillo e chiedi `/reload-plugins`. Keeper rimosso: nessun hook registra al posto tuo.
 
 - **Riprendere dopo `/clear`:** leggi la scheda; per il resto cerca in `.ariadne/STATE.md` (una riga
-  per nodo, generata), poi `node bin/ariadne.mjs why <id>` solo sui nodi che servono.
+  per nodo, generata), poi `show` con `why` solo sui nodi che servono.
 - **Commit:** ogni messaggio porta `Thread: <id>` del nodo su cui lavori; l'ultimo di un passo
   `Thread: <id> done: <esito in una riga>`. Un hook registra la prova e passa al passo successivo.
-- **Piano approvato:** `ariadne plan <parent> "<passo>"… --what "<dettaglio>"… --ref "chat <data>: <cosa hai approvato>"`.
-  Titoli di poche parole (oltre 80 caratteri `ariadne` li rifiuta): la spiegazione va in `--what`, uno per passo, nello stesso ordine.
-- **Fuori piano** (deviazione, cosa temporanea, rinvio): `ariadne add detour "<titolo>" --what "…"
-  --start` (rientra da solo dove eri; chiudila con `close`), `defer <id> <milestone>`,
-  `replace <id> <successore>`, `pause <id>` (un passo avviato troppo presto torna da fare). Entrano subito; la persona le conferma quando vuole.
+- **Piano approvato:** `plan` con `under`, `steps` (`title` di poche parole, oltre 80 caratteri rifiutato;
+  spiegazione in `what`) e `approved` = `chat <data>: <cosa hai approvato>`.
+- **Fuori piano** (deviazione, cosa temporanea, rinvio): `add` `detour` con `start` (rientra da solo dove
+  eri; chiudila con `done`), `change` `defer`/`replace`/`pause` (un passo avviato troppo presto torna da
+  fare). Entrano subito; la persona le conferma quando vuole.
 - **Ragionamento da investigatore** (quando la persona lo chiede): una `list` per l'indagine, un
-  `point` per indizio, una deduzione `point --after <indizi> --why "…"`; un'ipotesi smentita
-  `replace <id> <indizio che la smentisce>`. `why <deduzione>` ricostruisce la catena.
+  `point` per indizio, una deduzione `ariadne add point … --after <indizi> --why "…"` (il tool non ha
+  `after`); un'ipotesi smentita → `change` `replace` con l'indizio che la smentisce. `show` con `why` ricostruisce la catena.
 - Le correzioni della persona («sposta X sotto Y», «annulla», «approvo tutto») →
-  `move`, `undo`, `confirm --all`. Mai modificare `.ariadne/` a mano.
+  `correct` con `move`, `undo`, `confirm` (`all`). Mai modificare `.ariadne/` a mano.
 
 ## Documentazione sempre aggiornata
 

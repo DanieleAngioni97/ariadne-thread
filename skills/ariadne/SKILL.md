@@ -10,10 +10,12 @@ what comes next. A hook shows its state card when a session starts and a short s
 when it changed. Your job is to record the work you already do, as you do it. Tracking must never slow
 the work down: one call at the moment something happens, no more.
 
-**Record through the ariadne MCP tools** (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`):
-each answers in one line the user can read at a glance. Don't record with `ariadne` in Bash: its output
-fills the chat. Use the command only for what has no tool (set up, migrate, `check --clear`, look), or
-when the tools are not there. Never edit `.ariadne/` by hand: a hand edit can break the graph silently.
+**Work with the thread only through the ariadne MCP tools** (`where`, `plan`, `start`, `done`, `add`,
+`change`, `correct`, `answer`, `show`, `check`): each answers in one line the user can read at a glance.
+Never run `ariadne` in Bash for what a tool does: its output fills the chat, and a hook refuses it. The
+command stays for what has no tool (`init`, `migrate`, `doctor`, `recover`, `sync`, `open`, a deduction's
+`--after`) and for the user in the terminal. If the tools are missing, say so and ask the user to run
+`/reload-plugins`. Never edit `.ariadne/` by hand: a hand edit can break the graph silently.
 
 Every `add` answers with the id it gave the new node: use that id, don't guess one.
 Write titles, `what` and outcomes in the language the project sets for its docs or notes in CLAUDE.md
@@ -37,7 +39,7 @@ the other sections the preview lists into CLAUDE.md or `docs/`, then run `ariadn
 ## Resume after /clear
 
 Read the state card first, then `where` for every open node. For anything else, grep
-`.ariadne/STATE.md` (one line per node, generated), then `ariadne why <id>` only for the nodes you need.
+`.ariadne/STATE.md` (one line per node, generated), then `show` with `why` only for the nodes you need.
 Don't read the whole graph.
 
 ## While you work
@@ -49,7 +51,7 @@ update that one (`change` with `note`, or `done`) instead of adding it again.
 
 The test of the thread: the user can `/clear` at any moment and the next session needs nothing from
 you. Commits are recorded by a hook; what is decided in chat is recorded only if you do it, there and
-then. When the user asks whether they can `/clear`, run `ariadne check --clear`: it lists what is not
+then. When the user asks whether they can `/clear`, call `check`: it lists what is not
 committed, what lives only in the chat and what lives outside the repo. At the end of a turn a hook may
 hand you back what the thread missed (an approval, a file outside the project, a commit without
 `Thread:`): record it, or say in one line why there is nothing to record.
@@ -97,7 +99,7 @@ hand you back what the thread missed (an approval, a file outside the project, a
 One `add` of kind `list` for the investigation, one `point` under it per clue, and a deduction
 `ariadne add point "<conclusion>" --what "…" --under <list> --after <clue>,<clue> --why "…"`
 (the tool has no `after`). A hypothesis the evidence disproves: `change` `replace` with the clue that
-disproves it. `ariadne why <deduction>` rebuilds the chain.
+disproves it. `show` with `why` on the deduction rebuilds the chain.
 
 ## The user's corrections
 
@@ -106,9 +108,9 @@ disproves it. `ariadne why <deduction>` rebuilds the chain.
 
 The user can also comment on a node from the viewer: the card and the prompt summary show "Comments
 to read". Read the node and its diff, change what the comment asks or explain why not, then
-`ariadne answer <id> "<what you did or why>"`; the comment stays open until you answer.
+`answer` with the `id` and `text`, what you did or why; the comment stays open until you answer.
 
 ## Look
 
-`ariadne open [id]` opens the graph in the browser; `ariadne show <id>`, `ariadne why <id>` and
-`ariadne log` answer in the terminal. Run `ariadne` alone for every command.
+`show` gives a node in full (with `why`, the chain that led to it). `ariadne open [id]` opens the graph
+in the browser for the user; `ariadne` alone lists every command.
