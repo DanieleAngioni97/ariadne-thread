@@ -885,3 +885,5 @@
 {"at":"2026-12-10T18:32Z","id":"m14.15.2","op":"start","text":"iniziato m14.15.2 Avvisi degli hook con i tool"}
 {"at":"2026-12-10T18:38Z","id":"m14.15.2","op":"close","text":"chiuso m14.15.2 Avvisi degli hook con i tool: check, card, summary and check --clear point to the tools","proof":[{"type":"commit","ref":"75652bb"}]}
 {"at":"2026-12-10T18:38Z","id":"m14.15.3","op":"start","text":"iniziato m14.15.3 Istruzioni: solo tool"}
+{"at":"2026-12-10T18:40Z","id":"m14.15.3","op":"close","text":"chiuso m14.15.3 Istruzioni: solo tool: SKILL.md, CLAUDE.md and README name the tools; CLI only where no tool exists","proof":[{"type":"commit","ref":"a0bbcfd"}]}
+{"at":"2026-12-10T18:40Z","id":"m14.15.4","op":"start","text":"iniziato m14.15.4 Hook che blocca ariadne in Bash"}
