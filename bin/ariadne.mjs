@@ -16,6 +16,7 @@ import { apply } from '../src/apply.mjs'
 import { band } from '../src/band.mjs'
 import { card, view } from '../src/card.mjs'
 import { behind } from '../src/check.mjs'
+import { dedupeOps, findDuplicates } from '../src/dedupe.mjs'
 import { folders } from '../src/folders.mjs'
 import { findConflicts, report } from '../src/doctor.mjs'
 import { isWork, makeGraph, parse, position } from '../src/graph.mjs'
@@ -57,6 +58,7 @@ const say = words({
     usage: `usage: ariadne <command>
   init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor · projects
   migrate [--as n=decision|risk|pointer|drop,…] [--apply] · migrate --undo · export [--always | --off]
+  dedupe [--apply [1,3,…]]: proposes (and with --apply, merges) the nodes that repeat the same title
   plan <parent> "<step>"… [--what "<detail>"]… --ref "<approval>"
   start <id> · pause <id> · wait <id> "<on what>" · close <id> "<outcome>" (--commit sha | --file path | --message text)
   add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
@@ -66,6 +68,14 @@ const say = words({
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
   apply <ops.json> · sync [--hook | --here | --take] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: the action comes from you (move, undo, confirm and reject always do)`,
+    dedupeGroup: (i, kind, count, title, keep) => `${i}. ${kind} ×${count} «${title}» → keeps ${keep}`,
+    dedupeTotal: (groups, nodes, before, after) => `${groups} groups · ${nodes} nodes to replace${before === after ? '' : ` · milestones ${before} → ${after}`}`,
+    dedupeNone: 'ariadne dedupe: no duplicates',
+    dedupeTop: (total, placed) => `without a milestone: ${total} top-level nodes, ${placed} with a suggestion`,
+    dedupeSuggest: (id, title, count, ids) => `  → ${id} «${title}»: ${count} (${ids})`,
+    dedupeHow: 'to merge: ariadne dedupe --apply [1,3,…] (no numbers: every group; nothing is deleted, the others are replaced)',
+    dedupeApplied: (replaced, moved) => `ariadne dedupe: replaced ${replaced} nodes, moved ${moved} under their survivor`,
+    dedupeBadPick: k => `ariadne dedupe: --apply takes group numbers 1-${k}, separated by commas`,
     migrated: 'ariadne migrate: done · every new node waits for your confirmation (ariadne open) · to go back: ariadne migrate --undo',
     exported: always => `ariadne export: STATE.md and LOG.md written from the thread${always ? ', and kept in step with every change (export --off to stop)' : ''}`,
     exportOff: 'ariadne export: STATE.md and LOG.md are no longer updated; delete them when nobody reads them',
@@ -114,6 +124,7 @@ const say = words({
     usage: `uso: ariadne <comando>
   init · card [--hook] · summary [--hook] · show <id> · why <id> · log [n] · validate [file] · doctor · projects
   migrate [--as n=decision|risk|pointer|drop,…] [--apply] · migrate --undo · export [--always | --off]
+  dedupe [--apply [1,3,…]]: propone (e con --apply unisce) i nodi che ripetono lo stesso titolo
   plan <parent> "<passo>"… [--what "<dettaglio>"]… --ref "<approvazione>"
   start <id> · pause <id> · wait <id> "<su cosa>" · close <id> "<esito>" (--commit sha | --file path | --message testo)
   add <kind> "<titolo>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start | --done]
@@ -123,6 +134,14 @@ const say = words({
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
   apply <ops.json> · sync [--hook | --here | --take] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,
+    dedupeGroup: (i, kind, count, title, keep) => `${i}. ${kind} ×${count} «${title}» → tiene ${keep}`,
+    dedupeTotal: (groups, nodes, before, after) => `${groups} gruppi · ${nodes} nodi da sostituire${before === after ? '' : ` · milestone ${before} → ${after}`}`,
+    dedupeNone: 'ariadne dedupe: nessun duplicato',
+    dedupeTop: (total, placed) => `senza milestone: ${total} nodi in cima, ${placed} con un suggerimento`,
+    dedupeSuggest: (id, title, count, ids) => `  → ${id} «${title}»: ${count} (${ids})`,
+    dedupeHow: 'per unire: ariadne dedupe --apply [1,3,…] (senza numeri: ogni gruppo; non si cancella niente, gli altri vengono sostituiti)',
+    dedupeApplied: (replaced, moved) => `ariadne dedupe: sostituiti ${replaced} nodi, spostati ${moved} sotto il superstite`,
+    dedupeBadPick: k => `ariadne dedupe: --apply vuole i numeri dei gruppi 1-${k}, separati da virgole`,
     noFile: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? ariadne fill ${id} --file <percorso>[#sezione]`,
     noFileTool: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? change ${id} file <percorso>[#sezione]`,
     migrated: 'ariadne migrate: fatto · ogni nodo nuovo aspetta la tua conferma (ariadne open) · per tornare indietro: ariadne migrate --undo',
@@ -355,6 +374,45 @@ function migrate(values) {
   for (const { from, to } of plan.archive) console.log(`↺ ${from} → ${to}`)
   for (const line of elsewhere(plan)) console.log(line)
   console.log(say('migrated'))
+}
+
+/** The groups of nodes that repeat one title, proposed and, with --apply, merged: all of them or the numbered ones. */
+function dedupe(values, picks) {
+  const text = existsSync(GRAPH) ? readFileSync(GRAPH, 'utf8') : ''
+  const nodes = parse(text)
+  const log = existsSync(LOG) ? readFileSync(LOG, 'utf8').split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)] } catch { return [] } }) : []
+  const { groups, placed, unplaced } = findDuplicates({ nodes, log })
+  const asked = picks === undefined ? null : picks.split(',').map(s => s.trim())
+  if (values.apply && groups.length) {
+    const numbers = asked ?? groups.map((_, i) => String(i + 1))
+    if (numbers.some(s => !/^\d+$/.test(s) || s < 1 || s > groups.length)) { console.error(say('dedupeBadPick', groups.length)); process.exit(2) }
+    const chosen = [...new Set(numbers.map(Number))].map(i => groups[i - 1])
+    const ops = dedupeOps({ nodes, groups: chosen })
+    const done = commit(ops, 'user')
+    if (!done.ok) {
+      for (const e of done.errors) console.error(`ariadne: ${e}`)
+      process.exit(1)
+    }
+    return console.log(say('dedupeApplied', ops.filter(o => o.op === 'replace').length, ops.filter(o => o.op === 'move').length))
+  }
+
+  const short = title => (title.length > 40 ? `${title.slice(0, 39)}…` : title)
+  groups.forEach((g, i) => console.log(say('dedupeGroup', i + 1, g.kind, g.replace.length + 1, short(g.title), g.keep)))
+  if (!groups.length) console.log(say('dedupeNone'))
+  else {
+    const milestones = nodes.filter(n => n.kind === 'milestone' && n.status !== 'replaced').length
+    const merged = groups.filter(g => g.kind === 'milestone').reduce((sum, g) => sum + g.replace.length, 0)
+    console.log(say('dedupeTotal', groups.length, groups.reduce((sum, g) => sum + g.replace.length, 0), milestones, milestones - merged))
+  }
+  if (placed.length + unplaced) {
+    console.log(say('dedupeTop', placed.length + unplaced, placed.length))
+    const under = Map.groupBy(placed, p => p.milestone)
+    for (const [id, list] of under) {
+      const ids = list.slice(0, 5).map(p => p.id).join(', ') + (list.length > 5 ? ', …' : '')
+      console.log(say('dedupeSuggest', id, short(nodes.find(n => n.id === id)?.title ?? ''), list.length, ids))
+    }
+  }
+  if (groups.length) console.log(say('dedupeHow'))
 }
 
 /** Back to before `migrate --apply`: files in place, graph, thread and diary as they were. */
@@ -910,6 +968,7 @@ else if (command === 'doctor') {
 }
 else if (command === 'migrate') migrate(values)
 else if (command === 'export') exportCommand(values)
+else if (command === 'dedupe') dedupe(values, args[0])
 else if (command === 'log') showLog(Number(args[0]) || undefined)
 else if (command === 'view' && values.all) {
   // The shared viewer: every registered project, on a fixed port so the index has one address.

@@ -103,7 +103,7 @@ const DESCRIPTIVE = ['what', 'why', 'detail', 'title']
 const OPEN = ['todo', 'active', 'waiting']
 const NOT_WORK = new Set(['risk', 'decision'])
 // Titles compared as a person reads them: case, accents, punctuation and spacing aside.
-const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+export const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 const same = (a, b) => norm(a) === norm(b)
 
 class Refusal extends Error {}

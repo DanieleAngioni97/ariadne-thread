@@ -964,6 +964,83 @@ test('after a rebuilt graph, the hook holds back a live copy much larger than th
   assert.equal(ids(dir).length, 28, 'asked by hand, they come back')
 })
 
+const OKAY = { at: AT, ref: 'chat' }
+const DUPES = [
+  n('m1', { kind: 'milestone', title: 'Ship it', status: 'active', confirmed: OKAY }),
+  n('m2', { kind: 'milestone', title: 'ship it!', status: 'todo', confirmed: OKAY }),
+  n('m2.1', { parent: 'm2', status: 'todo', title: 'Write docs' }),
+  n('n.1', { kind: 'decision', title: 'Which  HOST?', status: 'todo' }),
+  n('n.2', { kind: 'decision', title: 'which host', status: 'todo', what: 'Reworded.' }),
+  n('n.3', { kind: 'decision', title: 'Which host?', status: 'done' }),
+  n('n.4', { kind: 'step', title: 'Loose step', status: 'todo' }),
+  n('n.5', { kind: 'step', title: 'Another loose step', status: 'todo' }),
+]
+const DUPES_LOG = [
+  { at: AT, id: 'm1', op: 'start', text: 'started m1' },
+  { at: AT, id: 'n.4', op: 'add', text: 'added n.4' },
+]
+const dupes = () => {
+  const dir = project({ graph: DUPES, thread: { current: 'm1' } })
+  writeFileSync(join(dir, 'x.md'), '# X\n')
+  writeFileSync(join(dir, '.ariadne', 'log.jsonl'), DUPES_LOG.map(l => JSON.stringify(l)).join('\n') + '\n')
+  return dir
+}
+
+test('dedupe lists the numbered groups, the nodes without a milestone and how to apply, and writes nothing', () => {
+  const dir = dupes()
+  const graph = read(dir, 'graph.jsonl')
+  const r = run(dir, 'dedupe')
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /^1\. milestone ×2 «Ship it» → tiene m1\n2\. decision ×3 «Which host\?» → tiene n\.3\n/)
+  assert.match(r.stdout, /2 gruppi · 3 nodi da sostituire · milestone 2 → 1/)
+  assert.match(r.stdout, /senza milestone: 3 nodi.*\n.*m1.*1.*n\.4/)
+  assert.match(r.stdout, /ariadne dedupe --apply/)
+  assert.equal(read(dir, 'graph.jsonl'), graph)
+  assert.equal(read(dir, 'log.jsonl').trimEnd().split('\n').length, DUPES_LOG.length)
+})
+
+test('dedupe --apply replaces the duplicates by their survivor as yours, moves the children, deletes nothing', () => {
+  const dir = dupes()
+  const r = run(dir, 'dedupe', '--apply')
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /sostituiti 3 nodi.*spostati 1/)
+  const nodes = nodesOf(dir)
+  const by = id => nodes.find(x => x.id === id)
+  assert.equal(nodes.length, DUPES.length)
+  assert.deepEqual([by('m2').status, by('m2').replaced_by, by('m2.1').parent], ['replaced', 'm1', 'm1'])
+  assert.deepEqual([by('n.1').replaced_by, by('n.2').replaced_by, by('n.3').status], ['n.3', 'n.3', 'done'])
+  assert.equal(run(dir, 'validate').status, 0, run(dir, 'validate').stderr)
+  const log = read(dir, 'log.jsonl').trimEnd().split('\n').map(l => JSON.parse(l))
+  assert.ok(log.filter(l => l.op === 'replace').every(l => l.by === 'user'))
+  assert.match(run(dir, 'dedupe').stdout, /nessun duplicato/)
+})
+
+test('dedupe --apply 2 applies only the numbered groups', () => {
+  const dir = dupes()
+  assert.equal(run(dir, 'dedupe', '--apply', '2').status, 0)
+  const nodes = nodesOf(dir)
+  assert.deepEqual(nodes.filter(x => x.status === 'replaced').map(x => x.id), ['n.1', 'n.2'])
+})
+
+test('dedupe --apply with a number that is not in the proposal changes nothing and exits 2', () => {
+  const dir = dupes()
+  const graph = read(dir, 'graph.jsonl')
+  for (const pick of ['3', '1,x', '0']) {
+    const r = run(dir, 'dedupe', '--apply', pick)
+    assert.equal(r.status, 2, pick)
+    assert.match(r.stderr, /gruppi 1-2/)
+  }
+  assert.equal(read(dir, 'graph.jsonl'), graph)
+})
+
+test('dedupe speaks English when the language is English, and the usage text lists it', () => {
+  const dir = dupes()
+  const r = spawnSync(process.execPath, [CLI, 'dedupe'], { cwd: dir, encoding: 'utf8', env: { ...process.env, ARIADNE_LANG: 'en' } })
+  assert.match(r.stdout, /^1\. milestone ×2 «Ship it» → keeps m1\n/)
+  assert.match(r.stdout, /2 groups · 3 nodes to replace · milestones 2 → 1/)
+  assert.match(run(dir, 'nothing').stderr, /dedupe/)
+})
+
 test('a project copied inside another repository never writes that repository\'s live copy', () => {
   const dir = repo()
   run(dir, 'sync')
