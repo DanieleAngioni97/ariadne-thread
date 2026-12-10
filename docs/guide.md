@@ -188,6 +188,8 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
   *To confirm* while any wait; each draft opens its node, and has *Send*, or *Send all* sends them in graph
   order. A draft the server refuses stays, with the reason.
   In the comment box, Cmd+Enter (macOS) or Ctrl+Enter sends; Enter alone starts a new line.
+- **Clicks:** a step answers only inside its drawn box, and an open container only on its heading: the arrows,
+  their anchors and the body of a container let the click through, and a drag there moves the view.
 - **Keys:** arrows move between steps, Enter opens or closes a container, `/` searches, Esc closes the panel.
 - **Settings** (the gear): theme, language and the level the page opens at.
 - **Address:** `?view=graph|timeline|list`, `?level=milestones|path|all`, `?select=<id>`, `?lang=en|it`, `?detached` (no tabs).

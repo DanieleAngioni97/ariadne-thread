@@ -312,7 +312,8 @@ function RoutedEdge({ id, data: { sections }, sourceX, sourceY, targetX, targetY
   const path = sections.length
     ? sections.map(s => roundedPath([s.startPoint, ...(s.bendPoints ?? []), s.endPoint])).join(' ')
     : `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`
-  return html`<${BaseEdge} id=${id} path=${path} style=${style} markerEnd=${markerEnd} />`
+  // Edges are never clicked: with no invisible 20px strip around them they take no click from the nodes they pass.
+  return html`<${BaseEdge} id=${id} path=${path} style=${style} markerEnd=${markerEnd} interactionWidth=${0} />`
 }
 
 const Ctx = React.createContext(null)
