@@ -77,9 +77,9 @@ you. Confirming settles the doubt.
 | `start <id>` | Makes `id` the current node |
 | `pause <id>` | A step started too early goes back to todo |
 | `wait <id> "<on what>"` | The step waits on someone or something; the thread moves on, `start` takes it back |
-| `close <id> "<outcome>" --commit sha \| --file path \| --message text` | Closes a node with its proof; the thread moves to the next step of the same level, and to none when the milestone is finished |
+| `close <id> "<outcome>" --commit sha \| --file path \| --message text` | Closes a node with its proof; the thread moves to the next step of the same level, and to none when the milestone is finished. A step whose sub-steps are all done closes with the last of them; answered decisions and past risks alone never close it |
 | `fill <id> [--what …] [--why …] [--detail …] [--title …] [--commit …] [--file …] [--message …]` | Completes a node, or adds a proof or a direction to it. It does not move the thread: on an open step outside the milestone you are in, it warns and gives the `start` command |
-| `add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start \| --done]` | Adds one node. An id you choose may hold letters, digits, `_`, `.` and `-`, and starts with a letter, digit or `_` |
+| `add <kind> "<title>" --what "…" [--under id] [--after a,b] [--why …] [--detail …] [--reentry id] [--id x] [--start \| --done]` | Adds one node, under where you are (or the active milestone) when `--under` is missing. A node like one still open of the same kind (same title, case and punctuation aside) updates that one instead. An id you choose may hold letters, digits, `_`, `.` and `-`, and starts with a letter, digit or `_` |
 
 **Commits move the thread.** End a commit message with `Thread: <id>` to add the commit as proof of the
 node, or `Thread: <id> done: <outcome>` to close it as well; the next step then starts. A commit on a step
@@ -91,7 +91,7 @@ commits. Recording the proof changes `.ariadne/`, so save it at once in a commit
 
 | Command | Does |
 |---|---|
-| `add detour "<title>" --what "…" --start` | Unplanned work now; when it closes the thread returns to where you were |
+| `add detour "<title>" --what "…" --start` | Unplanned work now; when it closes the thread returns to where you were, without starting a step that was not started yet |
 | `defer <id> <milestone>` | Moves a step to a later milestone; the old node points to its continuation |
 | `replace <id> <successor>` | A step that turned out wrong gives way to another node |
 

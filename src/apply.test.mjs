@@ -478,3 +478,32 @@ test('confirming a doubtful node drops the doubt; a node with no proof keeps it'
   assert.equal(r.get('a').uncertain, undefined)
   assert.equal(r.get('x').uncertain, 'nessuna prova')
 })
+
+test('closing a detour taken from a step not started yet goes back there without starting it', () => {
+  const text = withNodes(n('m2.1', { parent: 'm2', status: 'todo' }))
+  const r1 = ok([{ op: 'add', node: { kind: 'detour', title: 'Side', what: 'Before the plan.', start: true } }], { text, thread: { ...THREAD, current: 'm2.1' } })
+  const r2 = ok([{ op: 'close', id: r1.thread.current, what: 'Done.', proof: PLAN }], { text: r1.text, thread: r1.thread })
+  assert.equal(r2.thread.current, 'm2.1')
+  assert.equal(r2.get('m2.1').status, 'todo')
+})
+
+test('closing the last open decision under a step does not close the step: decisions and risks are not its work', () => {
+  const text = withNodes({ ...DECISION, parent: 'b' }, { ...RISK, status: 'done' })
+  const r = ok([{ op: 'close', id: 'd', what: 'GitHub.', proof: [{ type: 'message', ref: 'chat 2026-11-11: GitHub' }] }], { text })
+  assert.equal(r.get('b').status, 'active')
+})
+
+test('adding a node like one still open of the same kind updates that one instead', () => {
+  const text = withNodes({ ...DECISION, parent: 'm2' })
+  const r = ok([{ op: 'add', node: { kind: 'decision', title: 'where to host? ', what: 'GitHub, GitLab or Codeberg.' } }], { text })
+  assert.equal(parse(r.text).length, NODES.length + 1)
+  assert.equal(r.get('d').what, 'GitHub, GitLab or Codeberg.')
+  assert.match(r.log[0].text, /^completato d: what/)
+  const closed = withNodes({ ...DECISION, status: 'done' })
+  assert.equal(parse(ok([{ op: 'add', node: { kind: 'decision', title: 'Where to host?', what: 'Again.' } }], { text: closed }).text).length, NODES.length + 2)
+})
+
+test('a node added with no parent and no position goes under the active milestone, not at the top level', () => {
+  const r = ok([{ op: 'add', node: { kind: 'risk', title: 'Keys expire', what: 'Bedrock answers 403.' } }], { thread: { project: 'p' } })
+  assert.equal(r.get('m1.1').parent, 'm1')
+})

@@ -101,6 +101,10 @@ const say = words({
 })
 const DESCRIPTIVE = ['what', 'why', 'detail', 'title']
 const OPEN = ['todo', 'active', 'waiting']
+const NOT_WORK = new Set(['risk', 'decision'])
+// Titles compared as a person reads them: case, accents, punctuation and spacing aside.
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+const same = (a, b) => norm(a) === norm(b)
 
 class Refusal extends Error {}
 const refuse = message => { throw new Refusal(message) }
@@ -242,7 +246,9 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       let top = n
       for (let up = nodes.find(x => x.id === top.parent); up && up.kind !== 'milestone' && OPEN.includes(up.status); up = nodes.find(x => x.id === up.parent)) {
         if (openInside(up.id).length) break
-        const done = nodes.filter(c => c.parent === up.id && c.kind !== 'risk' && c.status === 'done')
+        // Answered decisions and past risks are not the container's work: they alone never close it.
+        const done = nodes.filter(c => c.parent === up.id && !NOT_WORK.has(c.kind) && c.status === 'done')
+        if (done.length === 0) break
         const evidence = done.flatMap(c => (c.proof ?? []).filter(p => p.type !== 'message'))
         const fresh = addProof(up, evidence.length ? evidence : [{ type: 'message', ref: `sotto-passi ${done.map(c => c.id).join(', ')}` }])
         up.status = 'done'
@@ -252,9 +258,8 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       }
       if (state.thread.current !== id) return
       if (n.kind === 'detour' && n.reentry) {
-        const back = get(n.reentry)
-        if (back.status === 'todo') start(back)
-        else state.thread.current = back.id
+        // Back where you were, as it was: a step not started yet waits for its plan, or for you.
+        state.thread.current = get(n.reentry).id
         return
       }
       // The next step of the same level; a finished level goes back to its container, which you close. A
@@ -304,8 +309,11 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
     },
 
     add({ node }) {
-      const here = state.thread.current && get(state.thread.current)
+      const here = state.thread.current ? get(state.thread.current) : nodes.findLast(x => x.kind === 'milestone' && x.status === 'active')
       const { start: startNow, ...fields } = node
+      // The same question, risk or step still open: the new words update it, so the thread never holds it twice.
+      const twin = nodes.find(x => x.kind === fields.kind && OPEN.includes(x.status) && fields.title && same(x.title, fields.title))
+      if (twin && !startNow) return handlers.fill({ id: twin.id, what: fields.what, why: fields.why, detail: fields.detail, proof: fields.proof })
       const detour = fields.kind === 'detour'
       const parent = 'parent' in fields ? fields.parent : fields.kind === 'milestone' ? undefined : detour ? here?.parent : here?.id
       const end = fields.kind === 'step' && fields.after === undefined && parent ? chainEnd(parent) : undefined
