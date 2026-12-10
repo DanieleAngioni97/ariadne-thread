@@ -34,7 +34,7 @@ until you start one: the card says what closed and gives the command for the nex
 which milestone comes next is your choice.
 
 **Your confirmation.** Structural changes the agent makes on its own (a new milestone, a detour, a
-deferral, a replaced step) enter marked *to confirm*. So does anything the keeper was not sure of: an
+deferral, a replaced step) enter marked *to confirm*. So does anything the agent was not sure of: an
 operation with `"doubt": "<why>"` leaves its node to confirm, with the reason in `uncertain`, listed in the
 card under *To confirm*. You approve or reject them in the viewer or in chat; the agent never confirms for
 you. Confirming settles the doubt.
@@ -191,38 +191,10 @@ The plugin declares five hooks. They do nothing in a folder without `.ariadne/`,
 | Session start, `/clear`, compaction | `sync`, `card --hook` | The state card, with a line when a newer ariadne waits in the marketplace; the project is registered |
 | Each prompt | `sync`, `summary --hook` | The summary, when it changed; the session counts as open |
 | After each Bash call | `sync --hook` | Commits with `Thread:` recorded in every repository the command worked in (its folder, `cd`, `git -C`); a reminder to save `.ariadne/` |
-| End of turn | `check --hook`, `keep --hook` | The keeper records the turn in the background; with the keeper off, what the turn left out, once |
-| Session end | `leave --hook`, `keep --hook --flush` | The project is no longer live through this session; the keeper records what is left |
+| End of turn | `check --hook` | What the turn left out of the thread, handed back to the session once |
+| Session end | `leave --hook` | The project is no longer live through this session |
 
 They never block Claude Code: on any failure they stay quiet and exit cleanly.
-
-## The keeper agent
-
-`ariadne:keeper` keeps the thread so the main session does not have to. At the end of every turn the
-Stop hook runs `ariadne keep --hook`, which hands the turn to a detached process and returns at once:
-neither you nor the session waits. That process reads the raw facts of the turns since its last run
-(what the person wrote, what the assistant said and ran, the files it wrote, the commits since then and
-the thread as it is) and gives them to a small model (Haiku) through `claude -p`, with no tools and no
-hooks. The model replies with operations as JSON: plans approved, steps started and finished, decisions,
-directions, detours, deferrals and technical facts, each with its proof, written in specific terms
-(files, commands, numbers, shas). Each operation is applied on its own, as `by: agent`; one the graph
-refuses blocks none of the others. What the model is not sure of carries a `doubt` and waits for your
-confirmation. Its rules, with real examples, are the body of `agents/keeper.md`.
-
-- **When it runs:** after any turn with work, a request or an answered question; turns with only
-  questions wait for a batch of five; the end of the session (SessionEnd) runs what is left.
-- **Where it records:** in every repository the turns touched that has `.ariadne/` (files written, `cd`,
-  `git -C`, the session's folder), so work done from a session opened elsewhere reaches its thread.
-- **What it costs:** measured on a real session of 26 turns, 8 runs on Haiku cost $0.075 in all
-  ($0.004 to $0.016 a run) and took 4 to 80 seconds each, in the background. Every run is
-  logged in `~/.ariadne/keeper/runs.jsonl`: time, project, turns read, cost, operations applied and
-  dropped, errors.
-- **How well it records:** `eval/keeper.mjs` replays a real session turn by turn as the hook would and
-  has a judge compare the operations with a hand-checked list of expected events. On the first session
-  measured it found 19 of 27 events, against 6 recorded by hand, with no invented fact.
-- **Settings:** `ARIADNE_KEEPER=off` or `"keeper": false` in `.ariadne/config.json` turn it off; then the
-  end-of-turn check hands back to the session what the thread missed, as before. `ARIADNE_KEEPER_MODEL`
-  picks another model; `ARIADNE_CLAUDE` points to the `claude` executable when it is not on the `PATH`.
 
 ## Files and settings
 

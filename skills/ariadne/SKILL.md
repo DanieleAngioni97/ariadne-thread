@@ -40,14 +40,10 @@ then `ariadne why <id>` only for the nodes you need. Don't read the whole graph.
 
 ## While you work
 
-**The keeper records for you.** At the end of every turn a hook hands the turn to the `ariadne:keeper`
-agent in the background: it reads what was said and done and records plans approved, steps started and
-finished, decisions, directions, detours, deferrals and technical facts, marking with a doubt what it is
-not sure of. So do not run `ariadne` commands to keep the thread: they only add lines to the chat. Your
-part is the `Thread:` line in each commit, `.ariadne/` staged with your commits, and the user's
-corrections (`move`, `undo`, `confirm`, `reject`). The rest of this section is what the keeper records,
-and what you record yourself only when it is off (`ARIADNE_KEEPER=off`, or `"keeper": false` in
-`.ariadne/config.json`).
+Record only what the user decided, approved or asked for, and the work you start and finish. A question
+you asked and the user has not answered yet is not a decision; a milestone is opened only when the user
+asks for a new goal. Before adding a decision, a risk or a detour, check it is not already open: update
+the open one instead.
 
 The test of the thread: the user can `/clear` at any moment and the next session needs nothing from
 you. Commits are recorded by a hook; what is decided in chat is recorded only if you do it, there and

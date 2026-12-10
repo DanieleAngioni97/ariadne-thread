@@ -16,9 +16,7 @@ import { apply } from '../src/apply.mjs'
 import { band } from '../src/band.mjs'
 import { card, view } from '../src/card.mjs'
 import { behind } from '../src/check.mjs'
-import { folders, render, touched, turnsAfter } from '../src/facts.mjs'
-import { claudeArgs, keeperInput, readResult, worthRunning } from '../src/keep.mjs'
-import { checkOps, parseReply, rules } from '../src/keeper.mjs'
+import { folders } from '../src/folders.mjs'
 import { findConflicts, report } from '../src/doctor.mjs'
 import { isWork, makeGraph, parse, position } from '../src/graph.mjs'
 import { reconcile } from '../src/reconcile.mjs'
@@ -66,7 +64,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successor> · relink <old path> <new> · unlink <path>
   move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successor]
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear · keep [--hook] [--flush]
+  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: the action comes from you (move, undo, confirm and reject always do)`,
     migrated: 'ariadne migrate: done · every new node waits for your confirmation (ariadne open) · to go back: ariadne migrate --undo',
     exported: always => `ariadne export: STATE.md and LOG.md written from the thread${always ? ', and kept in step with every change (export --off to stop)' : ''}`,
@@ -119,7 +117,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo> · unlink <percorso>
   move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successore]
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear · keep [--hook] [--flush]
+  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,
     noFile: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? ariadne fill ${id} --file <percorso>[#sezione]`,
     migrated: 'ariadne migrate: fatto · ogni nodo nuovo aspetta la tua conferma (ariadne open) · per tornare indietro: ariadne migrate --undo',
@@ -169,7 +167,6 @@ const FLAGS = {
   id: { type: 'string' }, start: { type: 'boolean' }, done: { type: 'boolean' }, all: { type: 'boolean' }, browser: { type: 'boolean' }, hook: { type: 'boolean' }, port: { type: 'string' }, review: { type: 'string' },
   by: { type: 'string' }, commit: { type: 'string', multiple: true }, file: { type: 'string', multiple: true },
   message: { type: 'string', multiple: true }, as: { type: 'string', multiple: true }, apply: { type: 'boolean' }, undo: { type: 'boolean' }, always: { type: 'boolean' }, off: { type: 'boolean' }, clear: { type: 'boolean' }, here: { type: 'boolean' },
-  wait: { type: 'boolean' }, flush: { type: 'boolean' }, run: { type: 'string' },
 }
 const USER_OPS = ['move', 'undo', 'confirm', 'reject', 'comment']
 
@@ -557,6 +554,7 @@ function cardOut(hook) {
   if (session) told(session).remember(summaryText())
 }
 
+const PLUGIN_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const installedVersion = () => { try { return JSON.parse(readFileSync(join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), 'utf8')).version } catch { return null } }
 
 /** On every prompt; with `hook`, only when it changed since this session last heard it. */
@@ -673,7 +671,7 @@ function syncHook() {
 function endOfTurn() {
   const input = hookInput()
   if (!input) return
-  if (input.stop_hook_active || !input.transcript_path || !existsSync(GRAPH) || keeperOn()) return
+  if (input.stop_hook_active || !input.transcript_path || !existsSync(GRAPH)) return
   const entries = readFileSync(input.transcript_path, 'utf8').split('\n').filter(Boolean).flatMap(l => {
     try { return [JSON.parse(l)] } catch { return [] }
   })
@@ -690,98 +688,6 @@ function endOfTurn() {
   })
   if (reasons.length === 0) return
   console.log(JSON.stringify({ decision: 'block', reason: `ariadne: ${reasons.join('\n')}` }))
-}
-
-// The keeper: at the end of a turn a small model reads the raw facts and records them, in the background.
-const KEEPER_HOME = () => join(process.env.ARIADNE_HOME || join(homedir(), '.ariadne'), 'keeper')
-const PLUGIN_ROOT = fileURLToPath(new URL('..', import.meta.url))
-// The model's own run starts no keeper; ARIADNE_KEEPER=off or "keeper": false in config.json turn it off.
-const keeperOn = () => !['1', 'off'].includes(process.env.ARIADNE_KEEPER) && readConfig().keeper !== false
-
-const readJsonl = file => readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)] } catch { return [] } })
-
-/** From the Stop and SessionEnd hooks: hands the turn to a detached run, so neither the person nor the session waits. */
-function keepHook() {
-  const input = hookInput()
-  if (!input?.transcript_path || !input.session_id || process.env.ARIADNE_KEEPER === '1' || process.env.ARIADNE_KEEPER === 'off') return
-  const job = { ...input, flush: Boolean(values.flush) }
-  if (values.wait) return keepRun(job)
-  mkdirSync(KEEPER_HOME(), { recursive: true })
-  const file = join(KEEPER_HOME(), `job-${input.session_id}-${Date.now()}.json`)
-  writeFileSync(file, JSON.stringify(job))
-  spawn(process.execPath, [fileURLToPath(import.meta.url), 'keep', '--run', file], { detached: true, stdio: 'ignore', cwd: input.cwd ?? process.cwd() }).unref()
-}
-
-/** The keeper's memory for a session: the last entry it read, overall and per project. */
-const sessionFile = session => join(KEEPER_HOME(), `${session.replace(/[^\w-]/g, '_')}.json`)
-
-/** Only one keeper at a time on a session: a lock file, taken over when older than ten minutes. */
-function lock(session) {
-  const file = join(KEEPER_HOME(), `${session.replace(/[^\w-]/g, '_')}.lock`)
-  try {
-    if (Date.now() - statSync(file).mtimeMs > 600_000) rmSync(file, { force: true })
-  } catch {}
-  try { writeFileSync(file, String(process.pid), { flag: 'wx' }); return () => rmSync(file, { force: true }) } catch { return null }
-}
-
-function keepRun(job) {
-  mkdirSync(KEEPER_HOME(), { recursive: true })
-  const release = lock(job.session_id)
-  if (!release) return
-  try {
-    if (!keeperOn() || !existsSync(job.transcript_path)) return
-    const entries = readJsonl(job.transcript_path)
-    const memory = (() => { try { return JSON.parse(readFileSync(sessionFile(job.session_id), 'utf8')) } catch { return { ran: null, roots: {} } } })()
-    const batch = turnsAfter(entries, memory.ran)
-    if (!worthRunning(batch.turns, { flush: job.flush })) return
-    const roots = touched(batch.turns, { home: homedir(), rootOf: dir => projectRoot(dir) })
-    for (const root of roots) {
-      const seen = turnsAfter(entries, memory.roots[root] ?? null)
-      if (keepProject(root, seen.turns, job.session_id)) memory.roots[root] = seen.cursor
-    }
-    memory.ran = batch.cursor
-    writeFileSync(sessionFile(job.session_id), JSON.stringify(memory, null, 2) + '\n')
-  } finally {
-    release()
-  }
-}
-
-/** One run of the model on one project; true when it answered, whatever it recorded. */
-function keepProject(root, turns, session) {
-  const home = process.cwd()
-  process.chdir(root)
-  try {
-    const nodes = parse(readFileSync(GRAPH, 'utf8'))
-    const since = turns.find(t => t.at)?.at
-    const log = gitOut('log', ...(since ? [`--since=${since}`] : ['-n20']), '--format=%h %ad %s%n%(trailers:key=Thread)', '--date=short') ?? ''
-    const status = gitOut('status', '--short') ?? ''
-    const git = [log.trim(), status.trim() && `Not committed:\n${status.trim()}`].filter(Boolean).join('\n\n')
-    const facts = render({ turns, git, thread: card(nodes, readThread(nodes), commitFiles()) })
-    const input = keeperInput({ rules: rules(readFileSync(join(PLUGIN_ROOT, 'agents', 'keeper.md'), 'utf8')), root, facts })
-    const bin = process.env.ARIADNE_CLAUDE || 'claude'
-    const started = Date.now()
-    const r = spawnSync(bin, claudeArgs({ model: process.env.ARIADNE_KEEPER_MODEL || 'haiku' }), {
-      input, encoding: 'utf8', timeout: 180_000, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, ARIADNE_KEEPER: '1' },
-    })
-    const result = r.error ? { error: r.error.message } : readResult(r.stdout ?? '')
-    const record = { at: now(), session, root, turns: turns.length, ms: result.ms ?? Date.now() - started, cost: result.cost ?? null }
-    if (result.error) {
-      appendFileSync(join(KEEPER_HOME(), 'runs.jsonl'), JSON.stringify({ ...record, error: result.error }) + '\n')
-      return false
-    }
-    const { ops, errors } = checkOps(parseReply(result.text))
-    let applied = 0
-    // One operation at a time: one the graph refuses blocks none of the others.
-    for (const op of ops) {
-      const done = commit([op], 'agent')
-      if (done.ok) applied++
-      else errors.push(`${op.op} ${op.id ?? op.node?.title ?? ''}: ${done.errors[0]}`)
-    }
-    appendFileSync(join(KEEPER_HOME(), 'runs.jsonl'), JSON.stringify({ ...record, applied, dropped: errors }) + '\n')
-    return true
-  } finally {
-    process.chdir(home)
-  }
 }
 
 /** Prints `show` or `why` for node `id`; exits 1 when the node does not exist. */
@@ -906,15 +812,6 @@ const quiet = !existsSync('.ariadne') && (values.hook || command === 'band')
 
 if (command === 'sync' && values.hook) {
   try { syncHook() } catch {}
-}
-else if (command === 'keep') {
-  try {
-    if (values.run) {
-      const job = JSON.parse(readFileSync(values.run, 'utf8'))
-      rmSync(values.run, { force: true })
-      keepRun(job)
-    } else keepHook()
-  } catch {}
 }
 else if (quiet && command === 'band') console.log(JSON.stringify({ viewer: viewerPort(process.cwd()), rows: [] }))
 else if (quiet) {}

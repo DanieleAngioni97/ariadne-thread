@@ -81,9 +81,8 @@ Work as usual and talk in plain words; Claude runs the commands.
 
 Everything lives in `.ariadne/` in your project: commit it with your code.
 
-At the end of every turn the `ariadne:keeper` agent, a small model running in the background, reads
-what was said and done and records it on the thread: no `ariadne` commands in the chat, about a cent a
-turn.
+The agent records on the thread what you decide and what it does, as it happens; the commits it
+makes are recorded by a hook.
 
 ## Does it work?
 

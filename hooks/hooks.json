@@ -32,11 +32,6 @@
             "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && node \"${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs\" check --hook",
             "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs\" keep --hook",
-            "timeout": 10
           }
         ]
       }
@@ -47,11 +42,6 @@
           {
             "type": "command",
             "command": "cd \"$CLAUDE_PROJECT_DIR\" && node \"${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs\" leave --hook",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs\" keep --hook --flush",
             "timeout": 10
           }
         ]
