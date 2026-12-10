@@ -872,3 +872,5 @@
 {"at":"2026-12-10T15:15Z","id":"m14.11","op":"start","text":"iniziato m14.11 Riparazione dei grafi"}
 {"at":"2026-12-10T15:15Z","id":"m14.11","op":"close","text":"chiuso m14.11 Riparazione dei grafi: ariadne dedupe: propone i gruppi di doppioni e li unisce con replace dopo l'ok; provato su un grafo sintetico di 1151 nodi","proof":[{"type":"commit","ref":"be14ee7"}]}
 {"at":"2026-12-10T15:15Z","id":"m14.13","op":"start","text":"iniziato m14.13 Inoltro e stato dei commenti"}
+{"at":"2026-12-10T15:16Z","id":"m14.13","op":"wait","text":"in attesa m14.13 Inoltro e stato dei commenti: la scelta della destinazione (decisione m14.14)"}
+{"at":"2026-12-10T15:16Z","id":"m6","op":"start","text":"iniziato m6 Sostituire STATE.md e LOG.md in sicurezza"}
