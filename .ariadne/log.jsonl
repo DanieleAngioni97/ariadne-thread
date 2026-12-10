@@ -844,3 +844,8 @@
 {"at":"2026-12-10T13:46Z","id":"m14.5","op":"fill","text":"prova per m14.5: commit 3304ec0","proof":[{"type":"commit","ref":"3304ec0"}]}
 {"at":"2026-12-10T13:46Z","id":"m14.5","op":"close","text":"chiuso m14.5 Tool MCP, via il keeper: MCP server with seven tools, one-line answers; keeper removed","proof":[{"type":"commit","ref":"7087d9c"}]}
 {"at":"2026-12-10T13:46Z","id":"m14.6","op":"close","text":"chiuso m14.6 Protezioni in apply: doppioni aggiornano il nodo aperto, niente nodi orfani, decisioni e rischi non chiudono il genitore, il rientro non avvia il passo","proof":[{"type":"commit","ref":"ff524ed"}]}
+{"at":"2026-12-10T13:47Z","id":"m14.2","op":"fill","text":"completato m14.2: why, message chat 2026-12-10: \"non voglio vedere il diff con tutte le righe anche quelle che non sono state modificate\"","proof":[{"type":"message","ref":"chat 2026-12-10: \"non voglio vedere il diff con tutte le righe anche quelle che non sono state modificate\""}]}
+{"at":"2026-12-10T13:47Z","id":"m14.5","op":"fill","text":"completato m14.5: detail, file mcp/server.mjs","proof":[{"type":"file","ref":"mcp/server.mjs"}]}
+{"at":"2026-12-10T13:47Z","id":"m14.12","op":"add","text":"aggiunto rischio m14.12 Regola globale superata sul keeper sotto m14"}
+{"at":"2026-12-10T14:02Z","id":"m14.7","op":"start","text":"iniziato m14.7 Hook silenziosi"}
+{"at":"2026-12-10T14:30Z","id":"m14.12","op":"close","text":"chiuso m14.12 Regola globale superata sul keeper: Superato: regole di ~/.claude aggiornate sui tool MCP (commit 27ba48c in ~/.claude)","proof":[{"type":"message","ref":"chat 2026-12-10: Fatto, aggiorna appena puoi anche le regole su .claude"}]}

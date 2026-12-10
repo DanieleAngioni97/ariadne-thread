@@ -22,7 +22,7 @@ const NODES = [
 ]
 const FILES = new Map([['aaa1111', ['src/a/index.js']], ['ccc3333', ['src/c/index.js', '.ariadne/graph.jsonl']], ['ddd4444', ['src/d/run.js']]])
 
-test('the card puts the open step first, then its milestone in full, the changed decisions and the other milestones', () => {
+test('the card puts the open step first, then the open work of its milestone and the other open milestones: no history', () => {
   assert.equal(card(NODES, { current: 'd' }, FILES), [
     '# Stato del lavoro (scheda generata da ariadne)',
     'Sei in: M2 Design › Title d (active)',
@@ -31,18 +31,12 @@ test('the card puts the open step first, then its milestone in full, the changed
     'Rientri in sospeso: nessuno',
     '',
     '## M2 Design (active): Shape the tool.',
-    '- c [done] Title c: c result. · perché: the measured choice · file: docs/c.md § Why, src/c/index.js',
+    'Già fatti: c',
     '- d [active] Title d: d result. · file: src/d/run.js',
     '- e [todo] Title e',
-    '- f [deferred → M3 Release] Title f: f result.',
     '',
-    '## Decisioni sostituite e rinvii',
-    '- b Title b → sostituito da c Title c',
-    '- f Title f → rinviato a M3 Release',
-    '',
-    '## Altre milestone',
-    '- M1 Research (done): Know the field.',
-    '- M3 Release (todo): Ship it.',
+    '## Altre milestone aperte',
+    '- M3 Release (todo)',
     '',
     'Tutti i passi, una riga ciascuno: .ariadne/STATE.md',
   ].join('\n'))
@@ -68,14 +62,14 @@ test('the card lists every open decision and the open risks of the milestone, af
   ])
   assert.ok(at < lines.indexOf('## M2 Design (active): Shape the tool.'))
   assert.ok(!lines.some(l => l.startsWith('- k [')), 'an open risk is not repeated among the steps')
-  assert.ok(lines.includes('- k3 [rischio done] Old risk: It did not happen.'))
+  assert.ok(!lines.some(l => l.includes('Old risk')), 'a past risk is history, not state')
   assert.ok(!lines.some(l => l.includes('Later risk')))
 })
 
 test('an open risk does not keep a finished milestone open', () => {
   const nodes = NODES.map(x => (x.id === 'm1' ? { ...x, status: 'active' } : x))
   const lines = card([...nodes, n('k', { kind: 'risk', parent: 'a', status: 'todo', what: 'Watch it.' })], { current: 'd' }, FILES).split('\n')
-  assert.ok(lines.includes('- M1 Research (done): Know the field.'))
+  assert.ok(!lines.some(l => l.startsWith('- M1 Research')), 'a finished milestone is not among the open ones')
 })
 
 test('the view labels decisions and risks on their line, for grep', () => {
@@ -109,7 +103,7 @@ test('the card stays under its limit: the other milestones and the done steps lo
   assert.ok(text.length <= CARD_LIMIT, `${text.length} > ${CARD_LIMIT}`)
   assert.ok(text.includes('Resta da fare: Left: the tests.'))
   assert.ok(text.includes('- d [active] Title d: d result. · file: src/d/run.js'))
-  assert.ok(text.includes('- g19 [done] Title g19'))
+  assert.match(text, /\nGià fatti: … g15, g16, g17, g18, g19\n/)
 })
 
 test('the card says so when the open step is missing from the graph', () => {
@@ -120,8 +114,8 @@ test('a milestone shows the state of its steps: no one closes a milestone by han
   const nodes = NODES.map(x => (x.kind === 'milestone' ? { ...x, status: 'todo' } : x))
   const text = card(nodes, { current: 'd' }, FILES)
   assert.match(text, /\n## M2 Design \(active\): /)
-  assert.match(text, /\n- M1 Research \(done\): /)
-  assert.match(text, /\n- M3 Release \(todo\): /)
+  assert.doesNotMatch(text, /M1 Research/)
+  assert.match(text, /\n- M3 Release \(todo\)\n/)
 })
 
 test('with no step started, as after init and a first plan, the card says so and points to the first ready step', () => {
@@ -182,4 +176,10 @@ test('the card lists what waits for the person to confirm, with the doubt', () =
   const text = card(nodes, { current: 'd' }, FILES)
   assert.match(text, /Da confermare/)
   assert.match(text, /- e Title e: forse è di m3/)
+})
+
+test('a replaced or deferred milestone is not among the open ones', () => {
+  const nodes = [...NODES, n('m4', { kind: 'milestone', title: 'M4 Old plan', status: 'replaced', replaced_by: 'm3' }), n('m5', { kind: 'milestone', title: 'M5 Later', status: 'deferred', deferred_to: 'm3' })]
+  const text = card(nodes, { current: 'd' }, FILES)
+  assert.doesNotMatch(text, /M4 Old plan|M5 Later/)
 })
