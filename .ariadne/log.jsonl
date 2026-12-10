@@ -883,3 +883,5 @@
 {"at":"2026-12-10T18:27Z","id":"m14.15.1","op":"start","text":"iniziato m14.15.1 Tool mancanti"}
 {"at":"2026-12-10T18:32Z","id":"m14.15.1","op":"close","text":"chiuso m14.15.1 Tool mancanti: answer, show and check tools in mcp/tools.mjs, tested","proof":[{"type":"commit","ref":"f1eef55"}]}
 {"at":"2026-12-10T18:32Z","id":"m14.15.2","op":"start","text":"iniziato m14.15.2 Avvisi degli hook con i tool"}
+{"at":"2026-12-10T18:38Z","id":"m14.15.2","op":"close","text":"chiuso m14.15.2 Avvisi degli hook con i tool: check, card, summary and check --clear point to the tools","proof":[{"type":"commit","ref":"75652bb"}]}
+{"at":"2026-12-10T18:38Z","id":"m14.15.3","op":"start","text":"iniziato m14.15.3 Istruzioni: solo tool"}
