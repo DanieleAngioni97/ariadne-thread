@@ -859,3 +859,5 @@
 {"at":"2026-12-10T14:40Z","id":"m14.9","op":"close","text":"chiuso m14.9 Sync sicuro: duplicate ids folded on sync; a rebuilt graph is never refilled by itself","proof":[{"type":"commit","ref":"b94d700"}]}
 {"at":"2026-12-10T14:40Z","id":"m14.10","op":"start","text":"iniziato m14.10 Viewer: commenti e deviazioni"}
 {"at":"2026-12-10T14:48Z","id":"m14.10","op":"fill","text":"prova per m14.10: commit 656a471","proof":[{"type":"commit","ref":"656a471"}]}
+{"at":"2026-12-10T15:14Z","id":"m14.11","op":"fill","text":"prova per m14.11: commit 9cd4770","proof":[{"type":"commit","ref":"9cd4770"}]}
+{"at":"2026-12-10T15:14Z","id":"m14.11","op":"fill","text":"prova per m14.11: commit be14ee7","proof":[{"type":"commit","ref":"be14ee7"}]}
