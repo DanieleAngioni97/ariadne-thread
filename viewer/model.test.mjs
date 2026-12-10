@@ -377,3 +377,12 @@ test('the tab says which project it shows before anything else', () => {
   assert.equal(pageTitle('atlas'), 'atlas · ariadne')
   assert.equal(pageTitle(''), 'ariadne')
 })
+
+test('a milestone shows the state its steps give it, not the one stored on it', () => {
+  const nodes = [
+    { id: 'm4', kind: 'milestone', title: 'M4', status: 'todo' },
+    { id: 'm4.1', kind: 'step', title: 'A', status: 'done', parent: 'm4' },
+    { id: 'm4.2', kind: 'step', title: 'B', status: 'done', parent: 'm4', after: ['m4.1'] },
+  ]
+  assert.equal(fromGraph(nodes, {}).nodes.find(n => n.id === 'm4').status, 'done')
+})

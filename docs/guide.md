@@ -43,7 +43,9 @@ you. Confirming settles the doubt.
 
 - **The state card**, when a session starts, after `/clear` and after compaction: where you are, what is
   left of the open step, what comes next, detours waiting to return, open decisions and risks, the open
-  work of the milestone (done steps by id only) and the other open milestones. History, such as replaced
+  work of the milestone (done steps by id only) and the other open milestones. *To sort out* lists what
+  the thread holds open by mistake: a step started and left while the work went elsewhere, and anything
+  still open inside a milestone that closed. History, such as replaced
   or deferred steps, stays in `.ariadne/STATE.md`. If another
   session that is still open holds the position, a line of its own says so, with the command to take your own.
 - **The summary**, on each prompt, only when it changed since the last one. What you did by hand since your

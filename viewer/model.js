@@ -1,6 +1,8 @@
 // Pure graph logic of the viewer, no DOM: which nodes show, which edges join them, where the thread runs,
 // and the derived facts the panel reads (progress, deferrals, files, anomalies). Input is the `fromGraph` shape.
 
+import { makeGraph } from '../src/graph.mjs'
+
 const byId = data => new Map(data.nodes.map(n => [n.id, n]))
 
 const childrenOf = (data, id) => data.nodes.filter(n => (n.parent ?? null) === id)
@@ -354,6 +356,8 @@ export function filesWithin(data, id) {
  * Without a thread file the current node is the first active one.
  */
 export function fromGraph(nodes, thread) {
+  // No one closes a milestone by hand: it shows the state its steps give it.
+  const g = makeGraph(nodes)
   const continuation = new Map(nodes.filter(n => n.continues).map(n => [n.continues, n.id]))
   return {
     project: thread?.project ?? '',
@@ -361,6 +365,7 @@ export function fromGraph(nodes, thread) {
     current: thread?.current ?? nodes.find(n => n.status === 'active')?.id ?? null,
     nodes: nodes.map(n => ({
       ...n,
+      ...(n.kind === 'milestone' ? { status: g.state(n.id) } : {}),
       summary: n.what,
       files: (n.proof ?? []).filter(p => p.type === 'file').map(p => ({ path: p.ref, change: 'edited', why: n.what })),
       ...(n.status === 'deferred' ? { deferred: { to: continuation.get(n.id), why: n.why } } : {}),

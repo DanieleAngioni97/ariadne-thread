@@ -183,3 +183,21 @@ test('a replaced or deferred milestone is not among the open ones', () => {
   const text = card(nodes, { current: 'd' }, FILES)
   assert.doesNotMatch(text, /M4 Old plan|M5 Later/)
 })
+
+test('the card lists what to sort out: steps left started elsewhere, open items in a closed milestone', () => {
+  const nodes = [
+    ...NODES,
+    n('k', { parent: 'm1', kind: 'point', status: 'todo', title: 'Loose end' }),
+    n('m4', { kind: 'milestone', title: 'M4 Side', status: 'active', after: ['m2'] }),
+    n('s', { parent: 'm4', status: 'active', title: 'Forgotten' }),
+    n('t', { parent: 'm2', kind: 'detour', status: 'active', title: 'Side trip', reentry: 'd' }),
+  ]
+  const lines = card(nodes, { current: 't' }, FILES).split('\n')
+  const at = lines.indexOf('## Da sistemare')
+  assert.ok(at > 0, lines.join('\n'))
+  assert.deepEqual(lines.slice(at + 1, at + 3), [
+    '- s Forgotten: avviato ma il lavoro è altrove; riprendilo, chiudilo o sostituiscilo',
+    '- k Loose end: aperto in M1 Research, che è chiusa; chiudilo o rinvialo',
+  ])
+  assert.ok(!lines.some(l => l.startsWith('- d ') && l.includes('avviato ma')), 'the step a detour returns to is not left behind')
+})
