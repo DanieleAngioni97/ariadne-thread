@@ -126,7 +126,8 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
   const g = () => makeGraph(nodes)
   const get = id => nodes.find(n => n.id === id) ?? refuse(say('unknown', id))
   const touch = n => { touched.add(n.id); if (state.thread.last_correction?.id === n.id && !state.moving) state.thread.last_correction.stale = true }
-  const log = (id, op, text, proof) => state.log.push({ at, id, op, text, ...(proof?.length ? { proof } : {}) })
+  // The person's own acts say so, for the agent that reads the log back (the summary's line on the band).
+  const log = (id, op, text, proof, extra) => state.log.push({ at, id, op, text, ...(proof?.length ? { proof } : {}), ...(by === 'user' ? { by } : {}), ...extra })
   const sign = n => { if (by === 'user') { delete n.review; if (isStructural(n)) n.confirmed = { at, ref: 'chat' } } else if (isStructural(n) && !n.confirmed) n.review = 'confirm' }
   // The sub-steps and decisions still open inside a node; risks only warn.
   const openInside = id => nodes.filter(c => c.parent === id && c.kind !== 'risk' && OPEN.includes(c.status))
@@ -384,7 +385,7 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
         n.confirmed = { at, ref: 'chat' }
         touch(n)
       }
-      log(all ? '' : id, 'confirm', all ? say('confirmedAll', queue.length) : say('confirmed', id, queue[0].title))
+      log(all ? '' : id, 'confirm', all ? say('confirmedAll', queue.length) : say('confirmed', id, queue[0].title), undefined, all ? { ids: queue.map(n => n.id) } : {})
     },
 
     // Your note on a node, from the viewer or the chat; the agent reads it and answers.

@@ -932,3 +932,13 @@ test('sync leaves the thread of an agent worktree alone, from the session start 
   assert.equal(r.stdout, '')
   assert.equal(read(worktree, 'graph.jsonl'), before)
 })
+
+test('the prompt summary tells the agent once what the person did from the band since the last prompt', () => {
+  const dir = project({ graph: PLAN, thread: { current: 'a' } })
+  const session = `band-${process.pid}-${Date.now()}`
+  const say = () => spawnSync(process.execPath, [CLI, 'summary', '--hook'], { cwd: dir, encoding: 'utf8', input: JSON.stringify({ session_id: session }) }).stdout
+  assert.doesNotMatch(say(), /Dalla banda/)
+  run(dir, 'move', 'b', 'm')
+  assert.match(say(), /Dalla banda, dopo il tuo ultimo messaggio: .*b/)
+  assert.doesNotMatch(say(), /Dalla banda/)
+})

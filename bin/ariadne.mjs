@@ -285,6 +285,20 @@ function told(session) {
   }
 }
 
+// What the person did by hand (from the band, the viewer or the shell) since this session's last prompt: the
+// log lines past the cursor the session keeps. The first prompt only sets the cursor, so old acts never come back.
+const BAND_OPS = new Set(['move', 'undo', 'confirm', 'reject'])
+function bandActs(session) {
+  const cursor = `${toldFile(session)}.log`
+  const entries = existsSync(LOG) ? readFileSync(LOG, 'utf8').split('\n').filter(Boolean) : []
+  const seen = existsSync(cursor) ? Number(readFileSync(cursor, 'utf8')) : null
+  mkdirSync(dirname(cursor), { recursive: true })
+  writeFileSync(cursor, String(entries.length))
+  if (seen === null || seen >= entries.length) return []
+  return entries.slice(seen).flatMap(l => { try { return [JSON.parse(l)] } catch { return [] } })
+    .filter(e => e.by === 'user' && BAND_OPS.has(e.op)).map(e => e.text)
+}
+
 // A hook's input arrives once on stdin: read it once, for every part of the command that needs it.
 let hookCache
 const hookInput = () => {
@@ -570,8 +584,8 @@ const installedVersion = () => { try { return JSON.parse(readFileSync(join(PLUGI
 function summary(hook) {
   if (hook) track()
   if (!existsSync(GRAPH)) return console.log(say('noGraph'))
-  const text = summaryText()
   const session = hook && sessionOf()
+  const text = summaryText(session ? bandActs(session) : [])
   if (session) {
     const memory = told(session)
     if (memory.same(text)) return
@@ -581,10 +595,10 @@ function summary(hook) {
 }
 
 /** The summary line, plus a warning for an invalid graph and for commits without `Thread:`. */
-function summaryText() {
+function summaryText(acts = []) {
   const text = readFileSync(GRAPH, 'utf8')
   const nodes = parse(text)
-  const out = [summarize(nodes, readThread(nodes))]
+  const out = [summarize(nodes, readThread(nodes), acts)]
   const errors = validate(text)
   if (errors.length > 0) {
     const [e] = errors

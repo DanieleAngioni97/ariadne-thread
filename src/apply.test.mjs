@@ -507,3 +507,10 @@ test('a node added with no parent and no position goes under the active mileston
   const r = ok([{ op: 'add', node: { kind: 'risk', title: 'Keys expire', what: 'Bedrock answers 403.' } }], { thread: { project: 'p' } })
   assert.equal(r.get('m1.1').parent, 'm1')
 })
+
+test('the person\'s acts are logged as theirs, and a confirmation names the nodes it settles', () => {
+  const text = withNodes(n('x', { parent: 'm2', status: 'todo', review: 'confirm' }), n('y', { parent: 'm2', status: 'todo', review: 'confirm' }))
+  const r = ok([{ op: 'confirm', all: true }], { text, by: 'user' })
+  assert.deepEqual([r.log[0].by, r.log[0].ids], ['user', ['x', 'y']])
+  assert.equal(ok([{ op: 'start', id: 'c' }]).log[0].by, undefined)
+})

@@ -46,7 +46,9 @@ you. Confirming settles the doubt.
   work of the milestone (done steps by id only) and the other open milestones. History, such as replaced
   or deferred steps, stays in `.ariadne/STATE.md`. If another
   session that is still open holds the position, a line of its own says so, with the command to take your own.
-- **The summary**, on each prompt, only when it changed since the last one.
+- **The summary**, on each prompt, only when it changed since the last one. What you did by hand since your
+  last message (confirm, reject, move, undo, from the band or the viewer) comes on a line of its own, so the
+  agent never goes on with a plan you changed.
 - **The band** above the prompt (needs Claude Code's hooks modules, see the README): the current step,
   what waits for your confirmation, the last outcome, and buttons such as *Open the graph*.
 - **The end-of-turn check**: when a turn leaves something out of the thread (an approval in chat, a file

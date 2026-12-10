@@ -135,3 +135,8 @@ test('a position on a closed node is none: the summary says what closed and the 
   assert.match(text, /^Sei in: nessun passo aperto \(chiuso: A Clients\) · per continuare: ariadne start b\.1\n/)
   assert.match(text, /\nProssimo: b\.1 Title b\.1\n/)
 })
+
+test('what the person did from the band since their last message comes right after where you are', () => {
+  const lines = summarize(NODES, { current: 'd' }, ['confermato e Title e', 'rifiutato c Title c']).split('\n')
+  assert.equal(lines[1], 'Dalla banda, dopo il tuo ultimo messaggio: confermato e Title e; rifiutato c Title c')
+})
