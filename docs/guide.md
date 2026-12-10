@@ -130,7 +130,9 @@ or `docs/`.
 
 `graph.jsonl`, `log.jsonl` and `thread.json` are committed with the code and merge by union, so a
 checkout, a merge or a pull never loses a node: after one, `sync` joins what both sides knew and asks to
-commit `.ariadne/`. A checkout does not rewind the thread.
+commit `.ariadne/`. A checkout does not rewind the thread. The branches and worktrees of one repository share a live copy of the thread
+in `.git/ariadne/`; a project copied into a folder of another repository has none, so it never writes over
+that repository's thread.
 
 | Command | Does |
 |---|---|

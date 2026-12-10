@@ -1040,3 +1040,16 @@ test('dedupe speaks English when the language is English, and the usage text lis
   assert.match(r.stdout, /2 groups · 3 nodes to replace · milestones 2 → 1/)
   assert.match(run(dir, 'nothing').stderr, /dedupe/)
 })
+
+test('a project copied inside another repository never writes that repository\'s live copy', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  const live = () => readFileSync(join(dir, '.git', 'ariadne', 'graph.jsonl'), 'utf8')
+  const before = live()
+  const nested = join(dir, 'tmp', 'copy')
+  mkdirSync(join(nested, '.ariadne'), { recursive: true })
+  writeFileSync(join(nested, '.ariadne', 'graph.jsonl'), JSON.stringify(n('z', { kind: 'milestone', title: 'Synthetic', status: 'todo' })) + '\n')
+  run(nested, 'sync')
+  run(nested, 'add', 'step', 'More', '--what', 'Synthetic.', '--under', 'z')
+  assert.equal(live(), before)
+})
