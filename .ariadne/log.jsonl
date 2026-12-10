@@ -875,3 +875,4 @@
 {"at":"2026-12-10T15:16Z","id":"m14.13","op":"wait","text":"in attesa m14.13 Inoltro e stato dei commenti: la scelta della destinazione (decisione m14.14)"}
 {"at":"2026-12-10T15:16Z","id":"m6","op":"start","text":"iniziato m6 Sostituire STATE.md e LOG.md in sicurezza"}
 {"at":"2026-12-10T15:16Z","id":"m6","op":"pause","text":"rimesso tra i da fare m6 Sostituire STATE.md e LOG.md in sicurezza"}
+{"at":"2026-12-10T15:17Z","id":"m14.13","op":"fill","text":"prova per m14.13: commit 0637726","proof":[{"type":"commit","ref":"0637726"}]}
