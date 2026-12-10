@@ -817,3 +817,15 @@
 {"at":"2026-12-03T14:02Z","id":"m13","op":"plan","text":"piano per Keeper automatico: Grafo nel commit di lavoro → Spiegare la lista attesa"}
 {"at":"2026-12-03T14:06Z","id":"m14","op":"fill","text":"prova per m14: commit c8330e3","proof":[{"type":"commit","ref":"c8330e3"}]}
 {"at":"2026-12-03T14:13Z","id":"m13","op":"fill","text":"completato m13: detail, commit c8330e3","proof":[{"type":"commit","ref":"c8330e3"}]}
+{"at":"2026-12-03T14:15Z","id":"n.2","op":"add","text":"deviazione n.2 Feedback §6: difetti di ariadne dalla verifica dell'harness, rientra in m14"}
+{"at":"2026-12-03T14:26Z","id":"n.2","op":"fill","text":"completato n.2: why, message chat 2026-12-03: \"Ok a tutto, procedi pure\"","proof":[{"type":"message","ref":"chat 2026-12-03: \"Ok a tutto, procedi pure\""}]}
+{"at":"2026-12-03T14:26Z","id":"n.2","op":"fill","text":"completato n.2: detail"}
+{"at":"2026-12-03T14:49Z","id":"n.3","op":"add","text":"deviazione n.3 Feedback §6 aggiornato sul keeper, rientra in m14"}
+{"at":"2026-12-03T15:29Z","id":"","op":"confirm","text":"confermate 2 modifiche"}
+{"at":"2026-12-10T13:24Z","id":"m14.1","op":"add","text":"aggiunto decisione m14.1 Solo commit locali, mai push sotto m14"}
+{"at":"2026-12-10T13:24Z","id":"m14.2","op":"add","text":"aggiunto decisione m14.2 Togliere il keeper, usare un tool sotto m14"}
+{"at":"2026-12-10T13:24Z","id":"m14.3","op":"add","text":"aggiunto rischio m14.3 Branch indietro e feedback fuori dal repo sotto m14"}
+{"at":"2026-12-10T13:30Z","id":"m14.1","op":"close","text":"chiuso m14.1 Solo commit locali, mai push: Solo commit locali, mai push","proof":[{"type":"message","ref":"chat 2026-12-10: \"dobbiamo solo lavorare con commit locali, mai pushando\""}]}
+{"at":"2026-12-10T13:30Z","id":"m14.2","op":"close","text":"chiuso m14.2 Togliere il keeper, usare un tool: Keeper tolto, al suo posto un server MCP con output di una riga","proof":[{"type":"message","ref":"chat 2026-12-10: \"va bene MCP ... non voglio vedere il diff\""}]}
+{"at":"2026-12-10T13:30Z","id":"m14","op":"plan","text":"piano per Feedback dal lettore-adattivo: Allineamento con main → Tool MCP, via il keeper → Protezioni in apply → Hook silenziosi → Coerenza delle milestone → Sync sicuro → Viewer: commenti e deviazioni → Riparazione dei grafi"}
+{"at":"2026-12-10T13:30Z","id":"m14.4","op":"start","text":"iniziato m14.4 Allineamento con main"}
