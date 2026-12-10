@@ -22,8 +22,8 @@ const run = (command, project, input = '{}') => spawnSync('/bin/sh', ['-c', comm
 })
 
 test('the plugin hooks the start of a session, every prompt, every Bash call, the end of every turn and of the session', () => {
-  assert.deepEqual(Object.keys(hooks).sort(), ['PostToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'UserPromptSubmit'])
-  for (const event of Object.keys(hooks)) assert.ok(commands(event).every(c => c.includes('${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs')))
+  assert.deepEqual(Object.keys(hooks).sort(), ['PostToolUse', 'PreToolUse', 'SessionEnd', 'SessionStart', 'Stop', 'UserPromptSubmit'])
+  for (const event of Object.keys(hooks)) assert.ok(commands(event).every(c => c.includes(event === 'PreToolUse' ? '${CLAUDE_PLUGIN_ROOT}/hooks/guard.mjs' : '${CLAUDE_PLUGIN_ROOT}/bin/ariadne.mjs')))
 })
 
 test('no hook starts a model in the background: the session keeps the thread itself', () => {

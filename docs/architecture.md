@@ -8,7 +8,7 @@ summary, check and view is computed from files.
 ```
  Claude Code session                         you
    │ hooks: SessionStart, UserPromptSubmit,     │ viewer (browser): confirm, reject, comment
-   │        PostToolUse(Bash), Stop, SessionEnd │
+   │        Pre/PostToolUse(Bash), Stop, End    │
    │ commits with "Thread: <id>"                │
    ▼                                            ▼
  bin/ariadne.mjs (CLI) ──── typed operations ──► src/apply.mjs ──► .ariadne/  (graph, log, thread)
@@ -100,6 +100,7 @@ Declared in `hooks/hooks.json`, they only speak in a folder where `ariadne init`
 |---|---|---|
 | SessionStart | `sync`, `card --hook` | The state card; the project is registered |
 | UserPromptSubmit | `sync`, `summary --hook` | The summary, when it changed |
+| PreToolUse (Bash) | `hooks/guard.mjs` | An `ariadne` command an MCP tool does is refused, naming the tool |
 | PostToolUse (Bash) | `sync --hook` | Commits with `Thread:` move the thread of every repository the command worked in |
 | Stop | `check --hook` | The check hands back what the turn left out |
 | SessionEnd | `leave --hook` | The session no longer makes its project live |
