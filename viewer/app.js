@@ -15,6 +15,7 @@ import { fileRef, showRef } from '/src/refs.mjs'
 import { summarize } from '/src/summary.mjs'
 import { validate } from '/src/validate.mjs'
 import { StatusIcon } from './icons.js'
+import { createDrafts, draftRows, isSendKey } from './drafts.js'
 import { afterClose, pin, tabsOf, tornOff, unpin } from './tabs.js'
 import { absoluteOf, fitTarget, keepAt, nearest, offscreen, viewportFor } from './nav.js'
 import { dayOffset, groupOf, kindOf, lastActivity, listCounts, listRows, openComments, parseLog, reviewQueue, searchNodes, timeline } from './views.js'
@@ -79,6 +80,11 @@ const [files, ROOT] = await Promise.all([readFiles(), read('root')])
 load(files)
 // Which project this is, always in view: its folder's name in the bar and first in the tab's title.
 const PROJECT = projectName(ROOT)
+// Comments being written, kept in this browser until sent.
+const DRAFTS = createDrafts(localStorage, ROOT ?? '')
+const useDraft = id => React.useSyncExternalStore(DRAFTS.subscribe, () => DRAFTS.get(id))
+const useDrafts = () => React.useSyncExternalStore(DRAFTS.subscribe, DRAFTS.all)
+const useDraftCount = () => React.useSyncExternalStore(DRAFTS.subscribe, DRAFTS.count)
 const SHARED = sharedProject(location.pathname)
 // A project torn off the tab bar into a window of its own shows no tabs.
 const DETACHED = new URLSearchParams(location.search).has('detached')
@@ -118,9 +124,16 @@ function ReviewActions({ id }) {
     </div>`
 }
 
-/** Your comments on a node, the agent's answers, and a box for a new one. */
+/** Sends the draft of one node, and drops it once sent: null when sent, else the refusal. */
+async function sendDraft(id) {
+  const refused = await act({ op: 'comment', id, text: DRAFTS.get(id) })
+  if (!refused) DRAFTS.clear(id)
+  return refused
+}
+
+/** Your comments on a node, the agent's answers, and a box for a new one; what you type stays as a draft until sent. */
 function Comments({ node }) {
-  const [text, setText] = useState('')
+  const text = useDraft(node.id)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
   const list = node.comments ?? []
@@ -128,9 +141,7 @@ function Comments({ node }) {
     e.preventDefault()
     if (!text.trim()) return
     setBusy(true)
-    const refused = await act({ op: 'comment', id: node.id, text })
-    setError(refused)
-    if (!refused) setText('')
+    setError(await sendDraft(node.id))
     setBusy(false)
   }
   return html`
@@ -146,10 +157,11 @@ function Comments({ node }) {
             </li>`)}
         </ol>`}
       <form class="comment-form" onSubmit=${send}>
-        <textarea rows="3" value=${text} onInput=${e => setText(e.target.value)} placeholder=${t.comments.placeholder} aria-label=${t.comments.title}></textarea>
+        <textarea rows="3" value=${text} onInput=${e => DRAFTS.set(node.id, e.target.value)}
+          onKeyDown=${e => { if (isSendKey(e)) { e.preventDefault(); if (!busy) send(e) } }} placeholder=${t.comments.placeholder} aria-label=${t.comments.title}></textarea>
         <div class="row-actions">
           <button class="btn" type="submit" disabled=${busy || !text.trim()}>${t.comments.send}</button>
-          <span class="hint">${t.comments.hint}</span>
+          <span class="hint">${text.trim() ? t.comments.draftKept : t.comments.hint}</span>
         </div>
         ${error && html`<p class="act-error" role="alert">${error}</p>`}
       </form>
@@ -271,7 +283,8 @@ async function layout(expanded, focus, revealed) {
         type: 'routed',
         data: { sections: routes.get(e.id) ?? [] },
         zIndex: 2,
-        style: { stroke: color, strokeWidth: e.isThread ? 2.5 : 1.5, strokeDasharray: e.isDetour ? '5 4' : e.isJoin || e.isImplied ? '2 3' : undefined },
+        // Where a detour leaves from: round dots in the detour's colour, apart from the dashes of its own `after` edges.
+        style: { stroke: color, strokeWidth: e.isThread || e.isReentry ? 2.5 : 1.5, strokeDasharray: e.isReentry ? '0.1 6' : e.isDetour ? '5 4' : e.isJoin || e.isImplied ? '2 3' : undefined, strokeLinecap: e.isReentry ? 'round' : undefined },
         markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color },
       }
     }),
@@ -299,7 +312,8 @@ function RoutedEdge({ id, data: { sections }, sourceX, sourceY, targetX, targetY
   const path = sections.length
     ? sections.map(s => roundedPath([s.startPoint, ...(s.bendPoints ?? []), s.endPoint])).join(' ')
     : `M ${sourceX} ${sourceY} L ${targetX} ${targetY}`
-  return html`<${BaseEdge} id=${id} path=${path} style=${style} markerEnd=${markerEnd} />`
+  // Edges are never clicked: with no invisible 20px strip around them they take no click from the nodes they pass.
+  return html`<${BaseEdge} id=${id} path=${path} style=${style} markerEnd=${markerEnd} interactionWidth=${0} />`
 }
 
 const Ctx = React.createContext(null)
@@ -747,6 +761,46 @@ function ReviewQueue({ selected, onSelect }) {
     </section>`
 }
 
+/** The comments you wrote and have not sent: open the node they belong to, send one or all of them. */
+function DraftList({ selected, onSelect }) {
+  const rows = draftRows(data, useDrafts())
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  // One after the other, so the agent reads them in graph order; the first refusal stops the rest.
+  const sendAll = async () => {
+    setBusy(true)
+    setError(null)
+    for (const { node } of rows) {
+      const refused = await sendDraft(node.id)
+      if (refused) { setError(`${node.id}: ${refused}`); break }
+    }
+    setBusy(false)
+  }
+  const sendOne = async id => { setBusy(true); setError(await sendDraft(id)); setBusy(false) }
+  return html`
+    <section class="sheet" aria-label=${t.views.drafts(rows.length)}>
+      <div class="review-head">
+        <p>${rows.length ? t.drafts.intro(rows.length) : t.drafts.none}</p>
+        ${rows.length > 1 && html`<button class="btn btn-primary" disabled=${busy} onClick=${sendAll}>${t.drafts.sendAll(rows.length)}</button>`}
+        ${error && html`<span class="act-error" role="alert">${error}</span>`}
+      </div>
+      <ul class="review-list">
+        ${rows.map(({ node, text }) => html`
+          <li key=${node.id} class=${`review-item k-${kindOf(node)} ${node.id === selected ? 'is-selected' : ''}`}>
+            <button class="row-title" title=${t.drafts.open} onClick=${() => onSelect(node.id)}>
+              <span class="badge"><${StatusIcon} kind=${kindOf(node)} /></span>
+              <span><span class="nid">${node.id}</span> ${node.title}</span>
+            </button>
+            <p class="draft-text">${text}</p>
+            <div class="review-actions">
+              <button class="btn btn-primary" disabled=${busy} onClick=${() => sendOne(node.id)}>${t.comments.send}</button>
+              <button class="btn" onClick=${() => onSelect(node.id)}>${t.drafts.open}</button>
+            </div>
+          </li>`)}
+      </ul>
+    </section>`
+}
+
 const FILTERS = ['all', 'active', 'todo', 'waiting', 'done', 'deferred', 'detour', 'decision', 'risk', 'dropped']
 
 /**
@@ -908,7 +962,8 @@ function App() {
   // The panel slides away for a full-width graph; choosing anything brings it back.
   const [panelOpen, setPanelOpen] = useState(true)
   // Graph, timeline or list; the search text is shared by all three.
-  const [view, setView] = useState(() => (['timeline', 'list', 'review'].includes(params.get('view')) ? params.get('view') : 'graph'))
+  const [view, setView] = useState(() => (['timeline', 'list', 'review', 'drafts'].includes(params.get('view')) ? params.get('view') : 'graph'))
+  const draftCount = useDraftCount()
   const [query, setQuery] = useState('')
   const searchRef = useRef(null)
   const tipTimer = useRef(null)
@@ -1185,6 +1240,7 @@ function App() {
             ${['graph', 'timeline', 'list'].map(key => html`
               <button key=${key} aria-current=${view === key ? 'page' : undefined} onClick=${() => goView(key)}>${t.views[key]}</button>`)}
             <button key="review" class=${reviewQueue(data).length ? 'has-review' : ''} aria-current=${view === 'review' ? 'page' : undefined} onClick=${() => setView('review')}>${t.views.review(reviewQueue(data).length)}</button>
+            ${(draftCount > 0 || view === 'drafts') && html`<button key="drafts" class="has-review" aria-current=${view === 'drafts' ? 'page' : undefined} onClick=${() => setView('drafts')}>${t.views.drafts(draftCount)}</button>`}
           </nav>
           <nav class="where" aria-label=${t.here}>
             <span class="where-label">${t.here}</span>
@@ -1201,6 +1257,7 @@ function App() {
           ${view === 'timeline' && html`<${Timeline} query=${query} selected=${selected} onSelect=${select} onMenu=${openMenu} />`}
           ${view === 'list' && html`<${NodeList} query=${query} selected=${selected} onSelect=${select} onMenu=${openMenu} />`}
           ${view === 'review' && html`<${ReviewQueue} selected=${selected} onSelect=${select} />`}
+          ${view === 'drafts' && html`<${DraftList} selected=${selected} onSelect=${select} />`}
           <div class="canvas-tools" hidden=${view !== 'graph'}>
             <div class="seg" role="group" aria-label=${t.detail}>
               ${['milestones', 'path', 'all'].map(key => html`

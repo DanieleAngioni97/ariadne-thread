@@ -183,8 +183,17 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
   beyond its neighbour stays in view, small, so every arrow starts at the step it really comes from.
 - **Arrows:** solid for a written `after`, dotted for the plan's order when none is written, red for the
   thread that led to the current node, dashed for detours.
+  A detour also has a dotted amber arrow from the step it left from (its *Returns to*), at every level of
+  nesting; when that step is inside a closed container, the arrow starts at the container.
 - **The panel** of a node: what, why, status, proofs (files open in your editor), history, links, and a
   box for your comments.
+- **Drafts:** what you type in the comment box is kept in this browser, per project and node, until you
+  send it: close the panel, change view or reload and it is still there. *Drafts (n)* appears next to
+  *To confirm* while any wait; each draft opens its node, and has *Send*, or *Send all* sends them in graph
+  order. A draft the server refuses stays, with the reason.
+  In the comment box, Cmd+Enter (macOS) or Ctrl+Enter sends; Enter alone starts a new line.
+- **Clicks:** a step answers only inside its drawn box, and an open container only on its heading: the arrows,
+  their anchors and the body of a container let the click through, and a drag there moves the view.
 - **Keys:** arrows move between steps, Enter opens or closes a container, `/` searches, Esc closes the panel.
 - **Settings** (the gear): theme, language and the level the page opens at.
 - **Address:** `?view=graph|timeline|list`, `?level=milestones|path|all`, `?select=<id>`, `?lang=en|it`, `?detached` (no tabs).

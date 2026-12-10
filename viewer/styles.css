@@ -266,7 +266,12 @@ button { font: inherit; color: inherit; }
 .filter-select { font: inherit; font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .filter-total { margin-left: auto; }
 
-.react-flow__handle { opacity: 0; pointer-events: none; }
+/* A node answers only where it is drawn. The handles (edge anchors) stick out of the box and the library
+   turns their pointer events back on, so they are shut off here; an open container answers on its heading
+   alone, its body and the edges are not hit areas. */
+.react-flow__handle { opacity: 0; pointer-events: none !important; }
+.react-flow__node-group { pointer-events: none !important; }
+.react-flow__node-group .group-head { pointer-events: auto; }
 /* A marker for hidden children: quiet, but its «show» is a real button. */
 .more {
   width: 100%; height: 100%; display: flex; align-items: center; padding: 0 12px;
@@ -306,6 +311,7 @@ button { font: inherit; color: inherit; }
 .cue { flex: none; width: 16px; height: 12px; border-radius: 3px; }
 .cue-current .cue { border: 2px solid var(--thread); box-shadow: 0 0 0 2px var(--thread-soft); }
 .cue-thread .cue { height: 0; border-top: 2.5px solid var(--thread); border-radius: 0; }
+.cue-origin .cue { height: 0; border-top: 3px dotted var(--detour); border-radius: 0; }
 .cue-review .cue { border: 2px dashed #d9822b; }
 .cue-uncertain .cue { border: 1px solid var(--line); opacity: 0.6; }
 .cue-uncertain .cue::after { content: '?'; display: block; font-size: 9px; font-weight: 700; line-height: 8px; text-align: center; }
@@ -545,6 +551,7 @@ button { font: inherit; color: inherit; }
   width: 100%; resize: vertical; font: inherit; font-size: 14px; padding: 8px 10px;
   border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink);
 }
+.draft-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .comment-form .hint { color: var(--muted); font-size: 12px; align-self: center; }
 
 /* Join bar: the branches of a container meet here; it closes when all are done. */

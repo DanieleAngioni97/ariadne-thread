@@ -198,8 +198,8 @@ export function visibleNodes(data, expanded, focus = null, options = {}) {
 }
 
 /**
- * `after` edges between visible nodes. An endpoint inside a closed container moves to that container;
- * a hidden one moves to the marker that stands for it.
+ * `after` edges between visible nodes, and from each detour's `reentry` to the detour (`isReentry`). An endpoint
+ * inside a closed container moves to that container; a hidden one moves to the marker that stands for it.
  */
 export function visibleEdges(data, expanded, focus = null, options = {}) {
   const nodes = byId(data)
@@ -232,6 +232,17 @@ export function visibleEdges(data, expanded, focus = null, options = {}) {
         isDetour: isDetour || (seen?.isDetour ?? false),
       })
     }
+  }
+  // A detour leaves from the step in its `reentry` (and returns there): an edge from that step, or from the
+  // closed container that holds it, shows where the detour comes from, whatever its `after` says. A detour
+  // inside the container it left from needs none: the container already holds it.
+  for (const node of data.nodes) {
+    if (node.kind !== 'detour' || !nodes.has(node.reentry)) continue
+    const source = lift(node.reentry)
+    const target = lift(node.id)
+    if (!source || !target || source === target || containers(nodes, node.id).includes(source)) continue
+    const id = `${source}->${target}`
+    edges.set(id, { ...(edges.get(id) ?? { id, source, target, isThread: false }), isDetour: true, isReentry: true })
   }
   // A step with no `after` among its siblings still comes after the one before it in the plan: an implied,
   // dashed edge keeps the chain whole, and the marker of hidden steps joined to its neighbours.

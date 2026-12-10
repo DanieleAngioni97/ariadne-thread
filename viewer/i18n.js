@@ -66,9 +66,9 @@ export const STRINGS = {
     keys: 'Arrows move between steps · / searches · Esc closes the panel',
     kinds: { active: 'in progress', done: 'done', todo: 'to do', waiting: 'waiting on others', deferred: 'deferred', detour: 'detour', decision: 'decision to make', risk: 'open risk', dropped: 'replaced or rejected' },
     cues: [
-      ['current', 'current step'], ['thread', 'where it comes from'], ['review', 'to confirm'], ['uncertain', 'uncertain proof'],
+      ['current', 'current step'], ['thread', 'where it comes from'], ['origin', 'where a detour leaves from'], ['review', 'to confirm'], ['uncertain', 'uncertain proof'],
     ],
-    views: { label: 'Views', graph: 'Graph', timeline: 'Timeline', list: 'List', review: k => (k ? `To confirm (${k})` : 'To confirm') },
+    views: { label: 'Views', graph: 'Graph', timeline: 'Timeline', list: 'List', review: k => (k ? `To confirm (${k})` : 'To confirm'), drafts: k => `Drafts (${k})` },
     review: {
       intro: k => `The agent added or changed ${k === 1 ? 'one thing' : `${k} things`} on its own. Approve what is right, reject what is not: a rejected node stays on record, outside the plan.`,
       none: 'Nothing to confirm: everything the agent did alone has your answer.',
@@ -81,7 +81,13 @@ export const STRINGS = {
     joinHint: title => `${title} closes when every branch is done, in any order`,
     comments: {
       title: 'Comments', open: k => `${k} waiting for the agent`, agent: 'Agent:', waiting: 'The agent reads it at your next prompt.',
-      placeholder: 'What should change here, or what is unclear?', send: 'Send', hint: 'The agent changes it or explains, then answers here.',
+      placeholder: 'What should change here, or what is unclear?', send: 'Send', hint: 'Cmd+Enter or Ctrl+Enter sends. The agent changes it or explains, then answers here.',
+      draftKept: 'Kept as a draft until you send it. Cmd+Enter or Ctrl+Enter sends.',
+    },
+    drafts: {
+      intro: k => `${k === 1 ? 'One comment is' : `${k} comments are`} written and not sent yet. The agent reads only what you send.`,
+      none: 'No drafts: every comment you wrote has been sent.',
+      sendAll: k => `Send all ${k}`, open: 'Open',
     },
     search: { label: 'Search steps', placeholder: 'Search' },
     filters: 'Filters',
@@ -188,9 +194,9 @@ export const STRINGS = {
     keys: 'Frecce: da un passo all’altro · / cerca · Esc chiude il pannello',
     kinds: { active: 'in corso', done: 'fatto', todo: 'da fare', waiting: 'in attesa di altri', deferred: 'rimandato', detour: 'deviazione', decision: 'decisione da prendere', risk: 'rischio aperto', dropped: 'sostituito o rifiutato' },
     cues: [
-      ['current', 'passo corrente'], ['thread', 'da dove viene'], ['review', 'da confermare'], ['uncertain', 'prova incerta'],
+      ['current', 'passo corrente'], ['thread', 'da dove viene'], ['origin', 'da dove parte una deviazione'], ['review', 'da confermare'], ['uncertain', 'prova incerta'],
     ],
-    views: { label: 'Viste', graph: 'Grafo', timeline: 'Cronologia', list: 'Elenco', review: k => (k ? `Da confermare (${k})` : 'Da confermare') },
+    views: { label: 'Viste', graph: 'Grafo', timeline: 'Cronologia', list: 'Elenco', review: k => (k ? `Da confermare (${k})` : 'Da confermare'), drafts: k => `Bozze (${k})` },
     review: {
       intro: k => `L'agente ha aggiunto o cambiato ${k === 1 ? 'una cosa' : `${k} cose`} da solo. Approva quello che va bene, rifiuta il resto: un nodo rifiutato resta tracciato, fuori dal piano.`,
       none: 'Niente da confermare: tutto quello che l’agente ha fatto da solo ha la tua risposta.',
@@ -203,7 +209,13 @@ export const STRINGS = {
     joinHint: title => `${title} si chiude quando ogni ramo è fatto, in qualsiasi ordine`,
     comments: {
       title: 'Commenti', open: k => `${k} in attesa dell’agente`, agent: 'Agente:', waiting: 'L’agente lo legge al tuo prossimo prompt.',
-      placeholder: 'Cosa va cambiato qui, o cosa non è chiaro?', send: 'Invia', hint: 'L’agente lo cambia o lo spiega, poi risponde qui.',
+      placeholder: 'Cosa va cambiato qui, o cosa non è chiaro?', send: 'Invia', hint: 'Cmd+Invio o Ctrl+Invio invia. L’agente lo cambia o lo spiega, poi risponde qui.',
+      draftKept: 'Resta una bozza finché non la invii. Cmd+Invio o Ctrl+Invio invia.',
+    },
+    drafts: {
+      intro: k => `${k === 1 ? 'Un commento è scritto' : `${k} commenti sono scritti`} e non ancora inviati. L’agente legge solo quello che invii.`,
+      none: 'Nessuna bozza: ogni commento scritto è stato inviato.',
+      sendAll: k => `Invia tutte e ${k}`, open: 'Apri',
     },
     search: { label: 'Cerca un passo', placeholder: 'Cerca' },
     filters: 'Filtri',

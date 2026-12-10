@@ -359,6 +359,54 @@ test('the marker of hidden steps stays joined to its neighbours even when the st
   assert.ok(edges.includes('s6->more-below:m'), edges.join(' '))
 })
 
+// m ─ s1 → s2 ; detour d1 leaves s1 (no after) ; d2 leaves d1 ; d3 leaves s9 inside the closed container k
+const detoured = {
+  current: 's1',
+  nodes: [
+    { id: 'm', title: 'M', kind: 'milestone', status: 'active' },
+    looseStep('s1'), looseStep('s2', { after: ['s1'] }),
+    { id: 'd1', title: 'D1', kind: 'detour', status: 'done', parent: 'm', reentry: 's1' },
+    { id: 'd2', title: 'D2', kind: 'detour', status: 'todo', parent: 'm', reentry: 'd1' },
+    { id: 'k', title: 'K', kind: 'milestone', status: 'todo' },
+    { id: 's9', title: 'S9', kind: 'step', status: 'todo', parent: 'k' },
+    { id: 'd3', title: 'D3', kind: 'detour', status: 'todo', reentry: 's9' },
+  ],
+}
+
+test('a detour is joined to the step it left from by an edge of its own, at every level of nesting', () => {
+  const edges = visibleEdges(detoured, new Set(['m']))
+  const reentry = edges.filter(e => e.isReentry)
+  assert.deepEqual(reentry.map(e => `${e.source}->${e.target}`).sort(), ['d1->d2', 'k->d3', 's1->d1'])
+  assert.ok(reentry.every(e => e.isDetour), 'drawn as part of the detour')
+})
+
+test('a detour whose step is inside a closed container hangs from that container', () => {
+  const edges = visibleEdges(detoured, new Set(['m']))
+  assert.ok(edges.some(e => e.id === 'k->d3' && e.isReentry))
+  const open = visibleEdges(detoured, new Set(['m', 'k']))
+  assert.ok(open.some(e => e.id === 's9->d3' && e.isReentry), 'open: from the step itself')
+})
+
+test('a reentry edge and an after edge between the same nodes are one edge', () => {
+  const both = { ...detoured, nodes: detoured.nodes.map(n => (n.id === 'd1' ? { ...n, after: ['s1'] } : n)) }
+  const edges = visibleEdges(both, new Set(['m'])).filter(e => e.id === 's1->d1')
+  assert.equal(edges.length, 1)
+  assert.equal(edges[0].isReentry, true)
+})
+
+test('no reentry edge for a detour that sits inside the container it left from, or one that names nothing', () => {
+  const inside = {
+    current: 'm',
+    nodes: [
+      { id: 'm', title: 'M', kind: 'milestone', status: 'active' },
+      { id: 'din', title: 'In', kind: 'detour', status: 'todo', parent: 'm', reentry: 'm' },
+      { id: 'dno', title: 'No', kind: 'detour', status: 'todo', reentry: 'gone' },
+    ],
+  }
+  assert.deepEqual(visibleEdges(inside, new Set(['m'])).filter(e => e.isReentry), [])
+  assert.deepEqual(visibleEdges(inside, new Set()).filter(e => e.isReentry), [])
+})
+
 test('the project shows by the name of its folder, on any system', () => {
   assert.equal(projectName('/home/me/work/atlas'), 'atlas')
   assert.equal(projectName('/home/me/work/atlas/'), 'atlas')
