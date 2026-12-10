@@ -855,3 +855,4 @@
 {"at":"2026-12-10T14:34Z","id":"m14.8","op":"start","text":"iniziato m14.8 Coerenza delle milestone"}
 {"at":"2026-12-10T14:36Z","id":"m14.8","op":"close","text":"chiuso m14.8 Coerenza delle milestone: card section To sort out; viewer shows the derived milestone state","proof":[{"type":"commit","ref":"472e398"}]}
 {"at":"2026-12-10T14:36Z","id":"m14.9","op":"start","text":"iniziato m14.9 Sync sicuro"}
+{"at":"2026-12-10T14:38Z","id":"m14.9","op":"fill","text":"prova per m14.9: commit 6183600","proof":[{"type":"commit","ref":"6183600"}]}

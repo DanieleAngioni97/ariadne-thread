@@ -64,7 +64,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successor> · relink <old path> <new> · unlink <path>
   move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successor]
   comment <id> "<text>" (yours) · answer <id> "<text>" (the agent's reply)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
+  apply <ops.json> · sync [--hook | --here | --take] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: the action comes from you (move, undo, confirm and reject always do)`,
     migrated: 'ariadne migrate: done · every new node waits for your confirmation (ariadne open) · to go back: ariadne migrate --undo',
     exported: always => `ariadne export: STATE.md and LOG.md written from the thread${always ? ', and kept in step with every change (export --off to stop)' : ''}`,
@@ -102,6 +102,7 @@ const say = words({
     adopted: 'ariadne: this copy of .ariadne/ is now the thread; the live copy shared by the branches took it as it is',
     noThreadAt: rev => `ariadne recover: no .ariadne/ at ${rev}`,
     nothingToRecover: 'ariadne recover: nothing this copy did not have already',
+    held: k => `the live copy of the thread has ${k} nodes this copy does not: nothing taken back. To keep this copy as it is (a rebuilt graph): ariadne sync --here; to take them back: ariadne sync --take`,
     carried: (nodes, lines, renamed) => `the thread took back ${nodes} nodes and ${lines} log lines that this checkout did not have${renamed.length ? `; same id, different node: ${renamed.map(r => `${r.from} → ${r.to} ${r.title}`).join('; ')}` : ''}`,
     viewing: port => `ariadne: viewer at http://127.0.0.1:${port}/ (Ctrl+C to stop)`,
     taken: port => `port ${port} is taken, try --port`,
@@ -120,7 +121,7 @@ const say = words({
   defer <id> <milestone> · replace <id> <successore> · relink <vecchio percorso> <nuovo> · unlink <percorso>
   move <id> <parent> [--after a,b|""] · undo · confirm <id>|--all · reject <id> [successore]
   comment <id> "<testo>" (tuo) · answer <id> "<testo>" (la risposta dell'agente)
-  apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
+  apply <ops.json> · sync [--hook | --here | --take] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,
     noFile: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? ariadne fill ${id} --file <percorso>[#sezione]`,
     noFileTool: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? change ${id} file <percorso>[#sezione]`,
@@ -158,6 +159,7 @@ const say = words({
     adopted: 'ariadne: questa copia di .ariadne/ ora è il filo; la copia viva condivisa dai branch l\'ha presa così com\'è',
     noThreadAt: rev => `ariadne recover: nessun .ariadne/ in ${rev}`,
     nothingToRecover: 'ariadne recover: niente che questa copia non avesse già',
+    held: k => `la copia viva del filo ha ${k} nodi che questa copia non ha: non ho ripreso niente. Per tenere questa copia com'è (un grafo ricostruito): ariadne sync --here; per riprenderli: ariadne sync --take`,
     carried: (nodes, lines, renamed) => `il filo ha ripreso ${nodes} nodi e ${lines} righe di log che questa copia non aveva${renamed.length ? `; stesso id, nodo diverso: ${renamed.map(r => `${r.from} → ${r.to} ${r.title}`).join('; ')}` : ''}`,
     viewing: port => `ariadne: viewer su http://127.0.0.1:${port}/ (Ctrl+C per chiudere)`,
     taken: port => `porta ${port} occupata, prova --port`,
@@ -172,7 +174,7 @@ const FLAGS = {
   title: { type: 'string' }, under: { type: 'string' }, after: { type: 'string' }, reentry: { type: 'string' },
   id: { type: 'string' }, start: { type: 'boolean' }, done: { type: 'boolean' }, all: { type: 'boolean' }, browser: { type: 'boolean' }, hook: { type: 'boolean' }, port: { type: 'string' }, review: { type: 'string' },
   by: { type: 'string' }, commit: { type: 'string', multiple: true }, file: { type: 'string', multiple: true },
-  message: { type: 'string', multiple: true }, as: { type: 'string', multiple: true }, apply: { type: 'boolean' }, undo: { type: 'boolean' }, always: { type: 'boolean' }, off: { type: 'boolean' }, clear: { type: 'boolean' }, here: { type: 'boolean' },
+  message: { type: 'string', multiple: true }, as: { type: 'string', multiple: true }, apply: { type: 'boolean' }, undo: { type: 'boolean' }, always: { type: 'boolean' }, off: { type: 'boolean' }, clear: { type: 'boolean' }, here: { type: 'boolean' }, take: { type: 'boolean' },
 }
 const USER_OPS = ['move', 'undo', 'confirm', 'reject', 'comment']
 
@@ -417,12 +419,14 @@ function saveLive(state) {
   writeFileSync(join(dir, 'thread.json'), JSON.stringify(state.thread, null, 2) + '\n')
 }
 
+const HOLD_BACK = 20
+
 /**
  * Makes .ariadne/ the union of what this checkout has, the live copy and the two sides of every merge HEAD
  * brought in since the last sync (a merge on GitHub joins the files line by line and can drop a node).
  * `extra`: more versions to join, as `ariadne recover <rev>…` asks. Returns what came back, or null.
  */
-function carry(extra = []) {
+function carry(extra = [], { guard = false } = {}) {
   const live = liveDir()
   if (!live || !existsSync(GRAPH)) return null
   mergeByUnion(process.cwd())
@@ -447,6 +451,10 @@ function carry(extra = []) {
   const r = reconcile(states.filter(Boolean))
   const before = working
   r.changed = r.graph !== working.graph || r.log !== working.log || r.thread.current !== working.thread.current
+  const had = new Set(parse(before.graph).map(n => `${n.id} ${n.title}`))
+  const back = parse(r.graph).filter(n => !had.has(`${n.id} ${n.title}`)).length
+  // Far more than this copy holds, as after a graph rebuilt on purpose: the person chooses, nothing comes back by itself.
+  if (guard && back > Math.max(HOLD_BACK, had.size)) return { held: back }
   if (r.changed) {
     writeFileSync(GRAPH, r.graph)
     writeFileSync(LOG, r.log)
@@ -457,8 +465,7 @@ function carry(extra = []) {
   if (head) writeFileSync(headFile(), head + '\n')
   if (!r.changed) return null
   const count = text => text.split('\n').filter(l => l.trim()).length
-  const had = new Set(parse(before.graph).map(n => `${n.id} ${n.title}`))
-  return { nodes: parse(r.graph).filter(n => !had.has(`${n.id} ${n.title}`)).length, lines: Math.max(0, count(r.log) - count(before.log)), renamed: r.renamed }
+  return { nodes: back, lines: Math.max(0, count(r.log) - count(before.log)), renamed: r.renamed }
 }
 
 /** Applies `ops` and writes graph, thread and log; returns the log entries or the refusal errors. */
@@ -650,8 +657,9 @@ function sync(hook) {
   const recent = commits()
   if (!recent) return
   const lines = []
-  const carried = carry()
-  if (carried) lines.push(`↺ ${say('carried', carried.nodes, carried.lines, carried.renamed)}`)
+  const carried = carry([], { guard: !values.take })
+  if (carried?.held) lines.push(say('held', carried.held))
+  else if (carried) lines.push(`↺ ${say('carried', carried.nodes, carried.lines, carried.renamed)}`)
   const recorded = new Set(parse(readFileSync(GRAPH, 'utf8')).flatMap(n => (n.proof ?? []).filter(p => p.type === 'commit').map(p => p.ref)))
   for (const op of opsFromCommits(recent, recorded)) {
     const r = commit(followWork(op), 'agent')

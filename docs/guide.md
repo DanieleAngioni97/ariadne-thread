@@ -135,7 +135,8 @@ commit `.ariadne/`. A checkout does not rewind the thread.
 | Command | Does |
 |---|---|
 | `sync` | Reads new commits and joins the thread across checkouts and merges (the hooks run it) |
-| `sync --here` | After a history rewrite that cleaned `.ariadne/`, makes this copy the thread |
+| `sync --here` | After a history rewrite that cleaned `.ariadne/`, or a graph rebuilt on purpose, makes this copy the thread |
+| `sync --take` | Takes back what the live copy holds even when it is far more than this copy (more than 20 nodes and more than this copy has): `sync` holds such a copy back and asks you to choose |
 | `recover <branch or commit>…` | Joins the thread as committed there into this copy: what an old rewind lost comes back |
 | `relink <old path> <new>` | A file moved: every proof that pointed to it follows |
 | `unlink <path>` | A file or folder gone for good: the proofs that pointed to it are dropped, and the diary says so |

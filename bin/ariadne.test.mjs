@@ -942,3 +942,24 @@ test('the prompt summary tells the agent once what the person did from the band 
   assert.match(say(), /Dalla banda, dopo il tuo ultimo messaggio: .*b/)
   assert.doesNotMatch(say(), /Dalla banda/)
 })
+
+test('after a rebuilt graph, the hook holds back a live copy much larger than this one and says how to choose', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  const ops = join(dir, 'ops.json')
+  writeFileSync(ops, JSON.stringify(Array.from({ length: 25 }, (_, i) => ({ op: 'add', node: { kind: 'step', title: `Old ${i}`, what: 'From before the rebuild.', parent: 'm' } }))))
+  assert.equal(run(dir, 'apply', ops).status, 0)
+  rmSync(ops)
+  saveGraph(dir, 'chore: big graph')
+  run(dir, 'sync')
+  // Rebuilt by hand and committed, without telling ariadne: the live copy still holds the old nodes.
+  git(dir, 'checkout', '-q', 'HEAD~1', '--', '.ariadne')
+  saveGraph(dir, 'chore: rebuilt graph')
+  const hook = spawnSync(process.execPath, [CLI, 'sync', '--hook'], { cwd: dir, encoding: 'utf8', input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git commit -m x' } }) })
+  assert.match(JSON.parse(hook.stdout).hookSpecificOutput.additionalContext, /25 nodi.*sync --here.*ariadne sync --take/s)
+  // The prompt hooks run a plain sync: it holds back too.
+  run(dir, 'sync')
+  assert.deepEqual(ids(dir), ['m', 'a', 'b'], 'nothing came back by itself')
+  run(dir, 'sync', '--take')
+  assert.equal(ids(dir).length, 28, 'asked by hand, they come back')
+})
