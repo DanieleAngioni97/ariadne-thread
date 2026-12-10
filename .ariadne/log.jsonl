@@ -836,3 +836,7 @@
 {"at":"2026-12-10T13:40Z","id":"m14.5","op":"fill","text":"prova per m14.5: commit f4dc075","proof":[{"type":"commit","ref":"f4dc075"}]}
 {"at":"2026-12-10T13:42Z","id":"m14.6","op":"start","text":"iniziato m14.6 Protezioni in apply"}
 {"at":"2026-12-10T13:42Z","id":"m14.6","op":"fill","text":"prova per m14.6: commit ff524ed","proof":[{"type":"commit","ref":"ff524ed"}]}
+{"at":"2026-12-10T13:43Z","id":"m14.5","op":"start","text":"iniziato m14.5 Tool MCP, via il keeper"}
+{"at":"2026-12-10T13:43Z","id":"m14.5","op":"fill","text":"prova per m14.5: commit a572fe9","proof":[{"type":"commit","ref":"a572fe9"}]}
+{"at":"2026-12-10T13:43Z","id":"m14.5","op":"fill","text":"prova per m14.5: commit 6efeddd","proof":[{"type":"commit","ref":"6efeddd"}]}
+{"at":"2026-12-10T13:43Z","id":"m14.5","op":"fill","text":"prova per m14.5: commit 4021be0","proof":[{"type":"commit","ref":"4021be0"}]}
