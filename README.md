@@ -77,6 +77,7 @@ Work as usual and talk in plain words; Claude runs the commands.
 | "open the graph" | `ariadne open` |
 | "why are we doing this?" | `ariadne why <id>` |
 | "move my STATE.md and LOG.md into the thread" | `ariadne migrate`, then `ariadne migrate --apply` |
+| "the graph is full of repeated nodes" | `ariadne dedupe`, then `ariadne dedupe --apply` (or `--apply 1,3` for some groups) |
 | "can I /clear now?" | `ariadne check --clear` |
 
 Everything lives in `.ariadne/` in your project: commit it with your code.

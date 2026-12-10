@@ -149,6 +149,8 @@ commit `.ariadne/`. A checkout does not rewind the thread.
 | `migrate [--as n=decision\|risk\|pointer\|drop,…]` | Previews how a hand-written STATE.md and LOG.md become nodes; writes nothing. `--as` fixes the guessed kind of item `n` |
 | `migrate --apply [--as …]` | Applies it: new nodes enter to confirm, the old files move to `.ariadne/archive/` |
 | `migrate --undo` | Goes back to before the migration |
+| `dedupe` | Proposes, numbered, the groups of nodes of one kind whose titles read the same (case, accents, punctuation and spacing aside): the survivor (the one furthest along, then the oldest) and the nodes it replaces; milestones too. Also counts the top-level nodes with no milestone, suggesting one when the log says exactly one was open when they were added. Writes nothing |
+| `dedupe --apply [1,3,…]` | Replaces the duplicates by their survivor, as yours, and moves their children under it: all groups, or only the numbered ones. All or nothing; no node is deleted |
 | `export` | Writes STATE.md and LOG.md from the thread once, to hand over or to leave ariadne |
 | `export --always` · `export --off` | Keeps them in step with every change, for teammates who don't use ariadne, or stops |
 | `doctor` | Lists hooks, skills, rules and notes that still read or write STATE.md or LOG.md, with what to change; it edits nothing |
