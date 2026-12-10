@@ -11,6 +11,23 @@ import { PACKAGE, resolvePath, serve, serveAll } from './serve.mjs'
 // The token a page gets from the server, in a meta of the viewer: /act takes it, nothing else (m7.4).
 const tokenOf = async url => (await fetch(url).then(r => r.text())).match(/<meta name="ariadne-token" content="([^"]+)"/)?.[1]
 
+test('every import of the viewer scripts reaches a served file from a project page under /p/<id>/', () => {
+  const page = readFileSync(join(PACKAGE, 'viewer/index.html'), 'utf8')
+  const { imports } = JSON.parse(page.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1])
+  const mapped = url => {
+    const key = Object.keys(imports).find(k => k.startsWith('/') && url.startsWith(k))
+    return key ? imports[key] + url.slice(key.length) : url
+  }
+  for (const file of ['app.js', 'model.js', 'nav.js', 'views.js', 'tabs.js', 'drafts.js', 'settings.js', 'i18n.js', 'icons.js']) {
+    const text = readFileSync(join(PACKAGE, 'viewer', file), 'utf8')
+    for (const [, spec] of text.matchAll(/from '((?:\.\.?\/|\/)[^']+)'/g)) {
+      const url = mapped(new URL(spec, `http://localhost/p/demo/${file}`).pathname)
+      const local = url.startsWith('/p/demo/') ? url.slice('/p/demo'.length) : url
+      assert.ok(resolvePath(local), `${file}: ${spec} → ${url}`)
+    }
+  }
+})
+
 test('the page and its scripts come from viewer/, the logic from src/, the data from .ariadne/', () => {
   assert.equal(resolvePath('/'), 'viewer/index.html')
   assert.equal(resolvePath('/app.js?v=1'), 'viewer/app.js')
