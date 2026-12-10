@@ -12,3 +12,10 @@ test('the plugin ships no keeper agent: the session records the thread itself', 
     assert.doesNotMatch(read(doc), /keeper/i, doc)
   }
 })
+
+test('the plugin registers its MCP server, and the skill records through its tools', () => {
+  const { mcpServers } = JSON.parse(read('.mcp.json'))
+  assert.deepEqual(mcpServers.ariadne.args, ['${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs'])
+  const skill = read('skills/ariadne/SKILL.md')
+  for (const tool of ['where', 'plan', 'start', 'done', 'add', 'change', 'correct']) assert.match(skill, new RegExp(`\`${tool}\``), tool)
+})

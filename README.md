@@ -81,8 +81,8 @@ Work as usual and talk in plain words; Claude runs the commands.
 
 Everything lives in `.ariadne/` in your project: commit it with your code.
 
-The agent records on the thread what you decide and what it does, as it happens; the commits it
-makes are recorded by a hook.
+The agent records on the thread what you decide and what it does, as it happens, through the plugin's
+MCP tools: one short line in the chat per change, never a diff. The commits it makes are recorded by a hook.
 
 ## Does it work?
 
@@ -120,7 +120,7 @@ anything else falls back to English. To pin a language for a project, put `{ "la
 
 ```sh
 git clone https://github.com/DanieleAngioni97/ariadne-thread && cd ariadne-thread
-node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs   # CLI, hooks and viewer
+node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs mcp/*.test.mjs   # CLI, hooks, viewer, MCP tools
 scripts/plugin-test.sh   # plugin validation and band tests
 ```
 

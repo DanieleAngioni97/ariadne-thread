@@ -182,6 +182,22 @@ The page reads `.ariadne/` every few seconds, so it follows the work as it happe
 ELK from a CDN: it needs the network. The servers listen on 127.0.0.1 only, and your acts from the page
 need a token the server put in it.
 
+## The MCP tools
+
+The plugin starts an MCP server, so the agent records without `ariadne` commands in the chat: each call
+shows as one line, such as `ariadne - done (MCP)`, and answers with one sentence, such as
+`closed m1.1 Write code: Code written.; started m1.2 Test code`.
+
+| Tool | What it records |
+|---|---|
+| `where` | Nothing: it lists the position and every open node, so the agent updates instead of duplicating |
+| `plan` | A plan you approved, with your words as proof |
+| `start` | A step it starts |
+| `done` | A step, decision or detour closed, with its outcome and the file or your words as proof |
+| `add` | A step, decision, risk, detour, list, point or milestone the plan does not have yet |
+| `change` | A pause, a wait, a deferral, a replacement, a direction you gave, a file attached |
+| `correct` | Your own corrections (move, undo, confirm, reject), recorded as yours |
+
 ## The hooks
 
 The plugin declares five hooks. They do nothing in a folder without `.ariadne/`, nor inside a subagent (the hook input carries `agent_id`) or in a session whose folder is under `.claude/worktrees/`: only the orchestrating session keeps the thread.

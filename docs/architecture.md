@@ -39,9 +39,14 @@ Every change is a typed operation (`add`, `plan`, `start`, `close`, `defer`, `re
 written. Untouched lines stay byte for byte and new nodes go at the end, so diffs stay small. Nothing edits
 `.ariadne/` by hand.
 
-Operations come from three places:
+Operations come from four places:
 
-- **The CLI**, called by the agent as it works (`ariadne plan`, `ariadne close`…) or by you.
+- **The MCP tools** (`mcp/server.mjs`, `mcp/tools.mjs`), how the agent records as it works: seven tools
+  (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`) that speak of the work, not of the file.
+  Each writes its operations through `ariadne apply` and answers with the one line `apply` logs, so the
+  chat shows a short sentence instead of a command's output. The server speaks JSON-RPC over stdio with
+  no dependency; `.mcp.json` registers it with the plugin.
+- **The CLI**, called by you, or by the agent for what has no tool (set up, migrate, look).
 - **Commits**: a `Thread: <id>` line adds the commit as proof, `Thread: <id> done: <result>` closes the
   step (`src/trailers.mjs`). The PostToolUse hook runs `ariadne sync` after every Bash call.
 - **The viewer**: confirm, reject and comment go through `POST act`, which runs the CLI as you.
