@@ -41,9 +41,10 @@ written. Untouched lines stay byte for byte and new nodes go at the end, so diff
 
 Operations come from four places:
 
-- **The MCP tools** (`mcp/server.mjs`, `mcp/tools.mjs`), how the agent records as it works: seven tools
-  (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`) that speak of the work, not of the file.
-  Each writes its operations through `ariadne apply` and answers with the one line `apply` logs, so the
+- **The MCP tools** (`mcp/server.mjs`, `mcp/tools.mjs`), how the agent records as it works: ten tools
+  (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`, `answer`, `show`, `check`) that speak of
+  the work, not of the file. Each write goes through `ariadne apply` and answers with the one line `apply`
+  logs; `show` and `check` return the output of `ariadne show`/`why` and `check --clear`, so the
   chat shows a short sentence instead of a command's output. The server speaks JSON-RPC over stdio with
   no dependency; `.mcp.json` registers it with the plugin.
 - **The CLI**, called by you, or by the agent for what has no tool (set up, migrate, look).

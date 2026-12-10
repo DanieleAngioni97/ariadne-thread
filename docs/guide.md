@@ -217,6 +217,9 @@ shows as one line, such as `ariadne - done (MCP)`, and answers with one sentence
 | `add` | A step, decision, risk, detour, list, point or milestone the plan does not have yet |
 | `change` | A pause, a wait, a deferral, a replacement, a direction you gave, a file attached |
 | `correct` | Your own corrections (move, undo, confirm, reject), recorded as yours |
+| `answer` | Its answer to your open comments on a node |
+| `show` | Nothing: it shows a node in full, or with `why` the chain that led to it |
+| `check` | Nothing: before `/clear` it lists what the thread would lose |
 
 ## The hooks
 
