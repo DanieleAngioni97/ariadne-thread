@@ -183,6 +183,10 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
   nesting; when that step is inside a closed container, the arrow starts at the container.
 - **The panel** of a node: what, why, status, proofs (files open in your editor), history, links, and a
   box for your comments.
+- **Drafts:** what you type in the comment box is kept in this browser, per project and node, until you
+  send it: close the panel, change view or reload and it is still there. *Drafts (n)* appears next to
+  *To confirm* while any wait; each draft opens its node, and has *Send*, or *Send all* sends them in graph
+  order. A draft the server refuses stays, with the reason.
 - **Keys:** arrows move between steps, Enter opens or closes a container, `/` searches, Esc closes the panel.
 - **Settings** (the gear): theme, language and the level the page opens at.
 - **Address:** `?view=graph|timeline|list`, `?level=milestones|path|all`, `?select=<id>`, `?lang=en|it`, `?detached` (no tabs).
