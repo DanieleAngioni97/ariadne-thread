@@ -833,3 +833,4 @@
 {"at":"2026-12-10T13:33Z","id":"m14.4","op":"close","text":"chiuso m14.4 Allineamento con main: main 0.7.1 integrato in locale (merge f2f468f); feedback non tracciati in docs/feedback/; 474 test verdi","proof":[{"type":"commit","ref":"f2f468f"}]}
 {"at":"2026-12-10T13:33Z","id":"m14.5","op":"start","text":"iniziato m14.5 Tool MCP, via il keeper"}
 {"at":"2026-12-10T13:33Z","id":"m14.3","op":"close","text":"chiuso m14.3 Branch indietro e feedback fuori dal repo: Superato: main integrato con merge locale, feedback ignorati da git e rimessi in docs/feedback/","proof":[{"type":"message","ref":"chat 2026-12-10"}]}
+{"at":"2026-12-10T13:40Z","id":"m14.5","op":"fill","text":"prova per m14.5: commit f4dc075","proof":[{"type":"commit","ref":"f4dc075"}]}
