@@ -116,3 +116,28 @@ test('unreadable lines in one version do not stop the others', () => {
   assert.equal(alone.changed, true, 'conflict markers left in the file are a change')
   assert.doesNotMatch(alone.graph, /=======/)
 })
+
+test('one file holding the same node twice, as a merge by union leaves it, keeps it once with every proof', () => {
+  const older = { ...s1, status: 'active', proof: [{ type: 'commit', ref: 'aaa' }] }
+  const newer = { ...s1, status: 'done', proof: [{ type: 'commit', ref: 'aaa' }, { type: 'commit', ref: 'bbb' }] }
+  for (const order of [[older, newer], [newer, older]]) {
+    const r = reconcile([state([m1, ...order], baseLog, 'm1.1')])
+    const kept = lines(r.graph).filter(n => n.id === 'm1.1')
+    assert.equal(kept.length, 1)
+    assert.equal(kept[0].status, 'done')
+    assert.deepEqual(kept[0].proof.map(p => p.ref), ['aaa', 'bbb'])
+  }
+})
+
+test('one file holding two different nodes under one id keeps both: the later one gets a free id', () => {
+  const other = { ...s1, title: 'Another', at: '2026-11-02T10:00Z', status: 'todo' }
+  const r = reconcile([state([m1, s1, other], baseLog, 'm1')])
+  assert.deepEqual(lines(r.graph).map(n => `${n.id} ${n.title}`), ['m1 One', 'm1.1 First', 'm1.2 Another'])
+  assert.deepEqual(r.renamed, [{ from: 'm1.1', to: 'm1.2', title: 'Another' }])
+})
+
+test('the same pair under one id in two versions gets one new id, not two', () => {
+  const other = { ...s1, title: 'Another', at: '2026-11-02T10:00Z', status: 'todo' }
+  const r = reconcile([state([m1, s1, other], baseLog, 'm1'), state([m1, s1, other], baseLog, 'm1')])
+  assert.deepEqual(lines(r.graph).map(n => n.id), ['m1', 'm1.1', 'm1.2'])
+})
