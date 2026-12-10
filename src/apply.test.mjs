@@ -514,3 +514,9 @@ test('the person\'s acts are logged as theirs, and a confirmation names the node
   assert.deepEqual([r.log[0].by, r.log[0].ids], ['user', ['x', 'y']])
   assert.equal(ok([{ op: 'start', id: 'c' }]).log[0].by, undefined)
 })
+
+test('putting the last step of a level on wait goes back to its container, never into another milestone', () => {
+  const r = ok([{ op: 'wait', id: 'c', on: 'a review' }], { thread: { ...THREAD, current: 'c' } })
+  assert.equal(r.thread.current, 'm1')
+  assert.equal(r.get('m2').status, 'todo')
+})

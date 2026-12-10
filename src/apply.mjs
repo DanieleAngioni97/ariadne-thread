@@ -221,8 +221,9 @@ export function apply({ text, thread, ops, at, by = 'agent' }) {
       touch(n)
       log(id, 'wait', say('waited', id, n.title, on))
       if (state.thread.current !== id) return
+      // The next step of the same level; which milestone comes next is the person's choice.
       const following = g().next(id)
-      if (following) start(get(following))
+      if (following && get(following).parent === n.parent) start(get(following))
       else state.thread.current = n.parent
     },
 
