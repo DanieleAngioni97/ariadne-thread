@@ -853,3 +853,5 @@
 {"at":"2026-12-10T14:32Z","id":"m14.7","op":"fill","text":"prova per m14.7: commit 50b9cc3","proof":[{"type":"commit","ref":"50b9cc3"}]}
 {"at":"2026-12-10T14:34Z","id":"m14.7","op":"close","text":"chiuso m14.7 Hook silenziosi: short card, tool hints instead of commands, band acts in the summary","proof":[{"type":"commit","ref":"d62d5b0"}]}
 {"at":"2026-12-10T14:34Z","id":"m14.8","op":"start","text":"iniziato m14.8 Coerenza delle milestone"}
+{"at":"2026-12-10T14:36Z","id":"m14.8","op":"close","text":"chiuso m14.8 Coerenza delle milestone: card section To sort out; viewer shows the derived milestone state","proof":[{"type":"commit","ref":"472e398"}]}
+{"at":"2026-12-10T14:36Z","id":"m14.9","op":"start","text":"iniziato m14.9 Sync sicuro"}
