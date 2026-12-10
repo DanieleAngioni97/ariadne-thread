@@ -963,3 +963,16 @@ test('after a rebuilt graph, the hook holds back a live copy much larger than th
   run(dir, 'sync', '--take')
   assert.equal(ids(dir).length, 28, 'asked by hand, they come back')
 })
+
+test('a project copied inside another repository never writes that repository\'s live copy', () => {
+  const dir = repo()
+  run(dir, 'sync')
+  const live = () => readFileSync(join(dir, '.git', 'ariadne', 'graph.jsonl'), 'utf8')
+  const before = live()
+  const nested = join(dir, 'tmp', 'copy')
+  mkdirSync(join(nested, '.ariadne'), { recursive: true })
+  writeFileSync(join(nested, '.ariadne', 'graph.jsonl'), JSON.stringify(n('z', { kind: 'milestone', title: 'Synthetic', status: 'todo' })) + '\n')
+  run(nested, 'sync')
+  run(nested, 'add', 'step', 'More', '--what', 'Synthetic.', '--under', 'z')
+  assert.equal(live(), before)
+})

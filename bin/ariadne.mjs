@@ -392,8 +392,11 @@ const gitOut = (...args) => {
   const r = spawnSync('git', args, { encoding: 'utf8' })
   return r.status === 0 ? r.stdout : null
 }
-const liveDir = () => { const d = gitOut('rev-parse', '--git-common-dir'); return d && join(resolve(d.trim()), 'ariadne') }
-const headFile = () => { const d = gitOut('rev-parse', '--git-dir'); return d && join(resolve(d.trim()), 'ariadne-head') }
+// The live copy belongs to the repository whose root holds this .ariadne/: a project copied into a folder of
+// another repository (a test, a scratch copy) has none, so it can never write over that repository's thread.
+const atRoot = () => { const top = gitOut('rev-parse', '--show-toplevel')?.trim(); return Boolean(top) && realpathSync(top) === realpathSync(process.cwd()) }
+const liveDir = () => { const d = atRoot() && gitOut('rev-parse', '--git-common-dir'); return d ? join(resolve(d.trim()), 'ariadne') : null }
+const headFile = () => { const d = atRoot() && gitOut('rev-parse', '--git-dir'); return d ? join(resolve(d.trim()), 'ariadne-head') : null }
 const readOr = file => (existsSync(file) ? readFileSync(file, 'utf8') : '')
 const threadOf = text => { try { return JSON.parse(text) } catch { return {} } }
 
