@@ -334,13 +334,13 @@ test('the end-of-turn hook hands the agent back what the thread missed, once per
   turn([{ type: 'user', message: { content: 'Procedi pure' } }])
   const out = JSON.parse(hook().stdout)
   assert.equal(out.decision, 'block')
-  assert.match(out.reason, /^ariadne: .*ariadne plan/s)
+  assert.match(out.reason, /^ariadne: .*plan \(/s)
   assert.equal(hook({ stop_hook_active: true }).stdout, '')
 
   // Outside the project and outside every temporary folder, which the check leaves out on purpose.
   const outside = '/srv/ariadne-out/report.html'
   turn([{ type: 'user', message: { content: 'scrivi il rapporto' } }, write(outside), write(join(dir, 'in.md'))])
-  assert.match(JSON.parse(hook().stdout).reason, new RegExp(`${outside}.*--file`))
+  assert.match(JSON.parse(hook().stdout).reason, new RegExp(`${outside}.*change <id> file`))
   run(dir, 'fill', 'a', '--file', outside)
   assert.equal(hook().stdout, '')
 
@@ -865,12 +865,12 @@ test('a position left on a finished milestone is none: card, fill, band and chec
   const env = { ...process.env, ARIADNE_HOME: join(dir, 'home'), CLAUDE_CODE_SESSION_ID: 'new' }
   const as = (...args) => spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: 'utf8', env })
   const card = spawnSync(process.execPath, [CLI, 'card', '--hook'], { cwd: dir, encoding: 'utf8', env, input: JSON.stringify({ session_id: 'new' }) }).stdout
-  assert.match(card, /\nSei in: nessun passo aperto \(chiuso: A Clienti\) · per continuare: ariadne start b\.1\n/)
+  assert.match(card, /\nSei in: nessun passo aperto \(chiuso: A Clienti\) · per continuare: start b\.1\n/)
   assert.doesNotMatch(card, /\(active\)|un'altra sessione|sessione ancora aperta/)
   const fill = as('fill', 'b.1', '--message', 'chat 2026-12-02: la migrazione parte dai moduli di rete')
   assert.equal(fill.status, 0, fill.stderr)
   assert.match(fill.stderr, /b\.1 è fuori dalla posizione \(nessuna\): se ci lavori, ariadne start b\.1/)
-  assert.match(as('check', '--clear').stdout, /chiuso: ariadne start b\.1/)
+  assert.match(as('check', '--clear').stdout, /chiuso: start b\.1/)
   assert.match(JSON.parse(as('band').stdout).rows[0].current, /nessun passo aperto/)
   assert.equal(as('start', 'b.1').status, 0)
   assert.match(as('card').stdout, /Sei in: B Terragrunt › Title b\.1 \(active\)/)

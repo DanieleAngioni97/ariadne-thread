@@ -7,8 +7,8 @@ import { showRef } from './refs.mjs'
 const say = words({
   en: {
     where: (path, status) => `You are in: ${path} (${status})`, lost: id => `You are in: ${id} (node not found in the graph)`,
-    idle: 'You are in: no step started (ariadne start <id>)',
-    closed: (title, next) => `You are in: no open step (closed: ${title})${next ? ` · to go on: ariadne start ${next}` : ''}`,
+    idle: 'You are in: no step started (start <id>)',
+    closed: (title, next) => `You are in: no open step (closed: ${title})${next ? ` · to go on: start ${next}` : ''}`,
     uncertain: 'uncertain', waiting: 'Returns waiting:', back: 'returns to', noWaiting: 'Returns waiting: none',
     next: 'Next', none: 'none in the plan', files: 'Useful files', more: 'To dig deeper: ariadne show <id> · ariadne why <id>',
     cut: (k, id) => `- (${k} cut to stay within the limit: ariadne why ${id})`, start: '- (start of the branch)',
@@ -18,8 +18,8 @@ const say = words({
   },
   it: {
     where: (path, status) => `Sei in: ${path} (${status})`, lost: id => `Sei in: ${id} (nodo non trovato nel grafo)`,
-    idle: 'Sei in: nessun passo avviato (ariadne start <id>)',
-    closed: (title, next) => `Sei in: nessun passo aperto (chiuso: ${title})${next ? ` · per continuare: ariadne start ${next}` : ''}`,
+    idle: 'Sei in: nessun passo avviato (start <id>)',
+    closed: (title, next) => `Sei in: nessun passo aperto (chiuso: ${title})${next ? ` · per continuare: start ${next}` : ''}`,
     uncertain: 'incerto', waiting: 'Rientri in sospeso:', back: 'rientra in', noWaiting: 'Rientri in sospeso: nessuno',
     next: 'Prossimo', none: 'nessuno nel piano', files: 'File utili', more: 'Per approfondire: ariadne show <id> · ariadne why <id>',
     cut: (k, id) => `- (${k} tagliate per stare nel limite: ariadne why ${id})`, start: '- (inizio del ramo)',

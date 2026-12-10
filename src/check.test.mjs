@@ -31,7 +31,7 @@ test('a file written outside the project and cited by no node asks for fill --fi
   const entries = [prompt('scrivi il rapporto'), tool('Write', { file_path: '/home/me/Documents/rapporto.html', content: 'x' }), result()]
   const [reason] = check(entries)
   assert.match(reason, /\/home\/me\/Documents\/rapporto\.html/)
-  assert.match(reason, /ariadne fill <id> --file/)
+  assert.match(reason, /change <id> file/)
 })
 
 test('a file outside the project already cited by a node, inside it, or in a scratch folder is not flagged', () => {
@@ -51,7 +51,7 @@ test('a commit in the turn without Thread: is flagged, one without a commit in t
 test('a short approval with no ariadne command after it asks to record the plan or the direction', () => {
   for (const text of ['Procedi pure', 'ok', 'sì, vai', 'Approvo', 'go ahead', 'LGTM']) {
     const [reason] = check([prompt(text), bash('npm test'), result(), said('fatto')])
-    assert.match(reason ?? '', /ariadne plan/, text)
+    assert.match(reason ?? '', /plan \(/, text)
   }
 })
 
@@ -64,7 +64,7 @@ test('an approval followed by an ariadne command, or a long request, is not flag
 
 test('answers to a question in the turn count as a decision to record', () => {
   const asked = tool('AskUserQuestion', { questions: [] })
-  assert.match(check([prompt('continua'), asked, result(), said('procedo')])[0], /ariadne plan/)
+  assert.match(check([prompt('continua'), asked, result(), said('procedo')])[0], /plan \(/)
   assert.deepEqual(check([prompt('continua'), asked, result(), bash('ariadne fill m4.8 --message "chat"'), result()]), [])
-  assert.match(check([prompt('continua'), bash('ariadne fill m4.8 --message "x"'), asked, result()])[0], /ariadne plan/)
+  assert.match(check([prompt('continua'), bash('ariadne fill m4.8 --message "x"'), asked, result()])[0], /plan \(/)
 })

@@ -9,14 +9,14 @@ import { words } from './i18n.mjs'
 
 const say = words({
   en: {
-    file: path => `${path} was written outside the project and no node cites it: ariadne fill <id> --file ${path}`,
-    commit: k => `${k} commit(s) without Thread: — the next commit carries Thread: <id>, or ariadne fill <id> --commit <sha>`,
-    decision: 'a decision was taken in chat and nothing recorded it: ariadne plan <id> "<step>"… --ref "chat <date>: …" for an approved plan, ariadne fill <id> --message "chat <date>: …" for a direction; nothing to record? say so in one line',
+    file: path => `${path} was written outside the project and no node cites it: change <id> file ${path}`,
+    commit: k => `${k} commit(s) without Thread: — the next commit carries Thread: <id>, or change <id> file with the commit`,
+    decision: 'a decision was taken in chat and nothing recorded it: plan (with approved: chat <date>: …) for an approved plan, change <id> note for a direction; nothing to record? say so in one line',
   },
   it: {
-    file: path => `${path} è stato scritto fuori dal progetto e nessun nodo lo cita: ariadne fill <id> --file ${path}`,
-    commit: k => `${k} commit senza Thread: — il prossimo commit porta Thread: <id>, oppure ariadne fill <id> --commit <sha>`,
-    decision: 'in chat è stata presa una decisione e nulla l\'ha registrata: ariadne plan <id> "<passo>"… --ref "chat <data>: …" per un piano approvato, ariadne fill <id> --message "chat <data>: …" per una direzione; niente da registrare? dillo in una riga',
+    file: path => `${path} è stato scritto fuori dal progetto e nessun nodo lo cita: change <id> file ${path}`,
+    commit: k => `${k} commit senza Thread: — il prossimo commit porta Thread: <id>, oppure change <id> file con il commit`,
+    decision: 'in chat è stata presa una decisione e nulla l\'ha registrata: plan (con approved: chat <data>: …) per un piano approvato, change <id> note per una direzione; niente da registrare? dillo in una riga',
   },
 })
 

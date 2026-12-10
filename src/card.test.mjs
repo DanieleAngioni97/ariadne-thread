@@ -126,7 +126,7 @@ test('with no step started, as after init and a first plan, the card says so and
   ]
   const text = card(plan, {}, new Map())
   assert.doesNotMatch(text, /undefined/)
-  assert.match(text, /\nSei in: nessun passo avviato \(ariadne start <id>\)\n/)
+  assert.match(text, /\nSei in: nessun passo avviato \(start <id>\)\n/)
   assert.match(text, /\nProssimo: a Title a\n/)
   assert.match(text, /\n## M1 Research \(todo\): Know the field\.\n- a \[todo\] Title a: a result\.\n/)
 })
@@ -160,7 +160,7 @@ const SWITCH = [
 test('a position on a closed node is none: the card says what closed and the command to go on', () => {
   const text = card(SWITCH, { closed: 'a' }, new Map())
   const lines = text.split('\n')
-  assert.equal(lines[1], 'Sei in: nessun passo aperto (chiuso: A Clients) · per continuare: ariadne start b.1')
+  assert.equal(lines[1], 'Sei in: nessun passo aperto (chiuso: A Clients) · per continuare: start b.1')
   assert.match(text, /\nProssimo: b\.1 Title b\.1\n/)
   assert.match(text, /## B Terragrunt \(todo\)/, 'the milestone of what comes next, in full')
   assert.doesNotMatch(text, /\(active\)/)
