@@ -849,3 +849,4 @@
 {"at":"2026-12-10T13:47Z","id":"m14.12","op":"add","text":"aggiunto rischio m14.12 Regola globale superata sul keeper sotto m14"}
 {"at":"2026-12-10T14:02Z","id":"m14.7","op":"start","text":"iniziato m14.7 Hook silenziosi"}
 {"at":"2026-12-10T14:30Z","id":"m14.12","op":"close","text":"chiuso m14.12 Regola globale superata sul keeper: Superato: regole di ~/.claude aggiornate sui tool MCP (commit 27ba48c in ~/.claude)","proof":[{"type":"message","ref":"chat 2026-12-10: Fatto, aggiorna appena puoi anche le regole su .claude"}]}
+{"at":"2026-12-10T14:30Z","id":"m14.7","op":"fill","text":"prova per m14.7: commit 4d58980","proof":[{"type":"commit","ref":"4d58980"}]}

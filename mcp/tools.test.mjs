@@ -114,6 +114,9 @@ test('done with only a message answers in one line and warns on a second that th
   assert.match(line, /^closed m1\.1 Write code/)
   assert.match(warning, /^m1\.1 closes with no file or commit/)
   assert.doesNotMatch(warning, /ariadne:|⚠/)
+  // The hint names the tool to use, never a command for the shell.
+  assert.match(warning, /change m1\.1 file/)
+  assert.doesNotMatch(warning, /ariadne fill|--file|plugin list/)
   assert.deepEqual(rest, [])
 })
 

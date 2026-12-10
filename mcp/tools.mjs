@@ -214,7 +214,7 @@ function send(root, ops, by) {
   try {
     const file = join(scratch, 'ops.json')
     writeFileSync(file, JSON.stringify(ops))
-    const r = spawnSync(process.execPath, [CLI, 'apply', file, ...(by === 'user' ? ['--by', 'user'] : [])], { cwd: root, encoding: 'utf8' })
+    const r = spawnSync(process.execPath, [CLI, 'apply', file, ...(by === 'user' ? ['--by', 'user'] : [])], { cwd: root, encoding: 'utf8', env: { ...process.env, ARIADNE_VIA: 'mcp' } })
     if (r.error) return { text: r.error.message, isError: true }
     if (r.status !== 0) return { text: lines(r.stderr).join('; ') || `ariadne exited with ${r.status}`, isError: true }
     // The log lines come as `↺ <text>` on stdout; whatever else the CLI says on stderr is a warning.

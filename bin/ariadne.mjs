@@ -76,7 +76,9 @@ const say = words({
     noOld: 'ariadne migrate: no STATE.md or LOG.md in the project root, nothing to migrate',
     badAs: value => `ariadne migrate: --as ${value}: write n=decision, risk, pointer or drop, n being the number in the preview`,
     chatOnly: (id, what) => `ariadne: ⚠ ${id} points to the chat (${what}): after /clear it is gone; write what was said (--message "chat <date>: …") or put it in a file`,
+    chatOnlyTool: (id, what) => `ariadne: ⚠ ${id} points to the chat (${what}): after /clear it is gone; write what was said (change ${id} note) or put it in a file`,
     noFile: id => `ariadne: ⚠ ${id} closes with no file or commit: where does the result live? ariadne fill ${id} --file <path>[#section]`,
+    noFileTool: id => `ariadne: ⚠ ${id} closes with no file or commit: where does the result live? change ${id} file <path>[#section]`,
     ready: 'ariadne: project ready in .ariadne/ · ask the agent to keep the thread: the graph starts with the first plan',
     oldState: files => `ariadne: found ${files.join(' and ')}: two sources of state are one too many. ariadne migrate shows how they move into the thread (Next → steps, open decisions and risks → nodes, commands and paths → CLAUDE.md or docs/); --apply moves the files into .ariadne/archive/, --undo goes back. Then ariadne doctor lists the hooks and skills that still use STATE.md or LOG.md.`,
     autoUpdate: 'ariadne: to get new versions by themselves, turn on auto-update for the ariadne-thread marketplace (/plugin → Marketplaces), or set "autoUpdate": true on it under extraKnownMarketplaces in ~/.claude/settings.json; README, Install.',
@@ -95,6 +97,7 @@ const say = words({
     noSync: error => `ariadne: sync failed (${error})`,
     otherSession: (session, id) => `The position belongs to session ${session}, still open, which stays on ${id}: working on something else? ariadne start <id>`,
     elsewhere: (id, here) => `ariadne: ${id} is outside the position (${here ?? 'none'}): working on it? ariadne start ${id}`,
+    elsewhereTool: (id, here) => `ariadne: ${id} is outside the position (${here ?? 'none'}): working on it? start ${id}`,
     noHooks: 'ariadne: ⚠ no ariadne hook reached this session: the plugin may not be loaded (claude plugin list; restart Claude Code). The thread is not kept by itself until it is.',
     adopted: 'ariadne: this copy of .ariadne/ is now the thread; the live copy shared by the branches took it as it is',
     noThreadAt: rev => `ariadne recover: no .ariadne/ at ${rev}`,
@@ -120,6 +123,7 @@ const say = words({
   apply <ops.json> · sync [--hook | --here] · recover <rev>… · view [--port n] [--all] · open [id] [--port n] [--browser] · band [--review i] · check --clear
   --by user: l'azione viene da te (move, undo, confirm e reject lo sono sempre)`,
     noFile: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? ariadne fill ${id} --file <percorso>[#sezione]`,
+    noFileTool: id => `ariadne: ⚠ ${id} si chiude senza file né commit: dove sta il risultato? change ${id} file <percorso>[#sezione]`,
     migrated: 'ariadne migrate: fatto · ogni nodo nuovo aspetta la tua conferma (ariadne open) · per tornare indietro: ariadne migrate --undo',
     exported: always => `ariadne export: STATE.md e LOG.md scritti dal filo${always ? ', e aggiornati a ogni modifica (export --off per smettere)' : ''}`,
     exportOff: 'ariadne export: STATE.md e LOG.md non vengono più aggiornati; cancellali quando nessuno li legge',
@@ -128,6 +132,7 @@ const say = words({
     noMigration: 'ariadne migrate --undo: nessuna migrazione da annullare',
     staleMigration: 'ariadne migrate --undo: il grafo è cambiato dopo la migrazione: annulla prima quei cambiamenti, poi riprova',
     chatOnly: (id, what) => `ariadne: ⚠ ${id} rimanda alla chat (${what}): dopo /clear non c'è più; scrivi cosa è stato detto (--message "chat <data>: …") o mettilo in un file`,
+    chatOnlyTool: (id, what) => `ariadne: ⚠ ${id} rimanda alla chat (${what}): dopo /clear non c'è più; scrivi cosa è stato detto (change ${id} note) o mettilo in un file`,
     noOld: 'ariadne migrate: nessun STATE.md né LOG.md nella root del progetto, niente da migrare',
     badAs: value => `ariadne migrate: --as ${value}: scrivi n=decision, risk, pointer o drop, con n il numero nell'anteprima`,
     ready: "ariadne: progetto pronto in .ariadne/ · chiedi all'agente di tracciare il lavoro: il grafo nasce con il primo piano",
@@ -148,6 +153,7 @@ const say = words({
     noSync: error => `ariadne: sync non riuscito (${error})`,
     otherSession: (session, id) => `La posizione è della sessione ancora aperta ${session}, che resta su ${id}: se lavori su altro, ariadne start <id>`,
     elsewhere: (id, here) => `ariadne: ${id} è fuori dalla posizione (${here ?? 'nessuna'}): se ci lavori, ariadne start ${id}`,
+    elsewhereTool: (id, here) => `ariadne: ${id} è fuori dalla posizione (${here ?? 'nessuna'}): se ci lavori, start ${id}`,
     noHooks: 'ariadne: ⚠ nessun hook di ariadne ha raggiunto questa sessione: il plugin potrebbe non essere caricato (claude plugin list; riavvia Claude Code). Finché non lo è, il filo non si aggiorna da solo.',
     adopted: 'ariadne: questa copia di .ariadne/ ora è il filo; la copia viva condivisa dai branch l\'ha presa così com\'è',
     noThreadAt: rev => `ariadne recover: nessun .ariadne/ in ${rev}`,
@@ -460,9 +466,12 @@ function commit(ops, by, at = now()) {
 
 /** Applies the operations of a command and prints their log lines; exits 1 on refusal, warns about closes whose result lives only in the chat. */
 function run(ops, by) {
-  // No hook ever reached this session: the plugin did not load (Enfinity, 18/11), so nothing tracks the work.
+  // Called by the MCP tools: hints name the tool to use, not a command, and the server is proof the plugin loaded.
+  const viaTool = process.env.ARIADNE_VIA === 'mcp'
+  const hint = key => (viaTool ? `${key}Tool` : key)
+  // No hook ever reached this session: the plugin did not load, so nothing tracks the work.
   const session = process.env.CLAUDE_CODE_SESSION_ID
-  if (session && !existsSync(toldFile(session))) console.error(say('noHooks'))
+  if (session && !viaTool && !existsSync(toldFile(session))) console.error(say('noHooks'))
   const r = commit(ops, by)
   if (!r.ok) {
     for (const e of r.errors) console.error(`ariadne: ${e}`)
@@ -474,7 +483,7 @@ function run(ops, by) {
   const warned = new Set()
   for (const n of closed) {
     if (!(n.proof ?? []).some(p => p.type === 'file' || p.type === 'commit')) {
-      console.error(say('noFile', n.id))
+      console.error(say(hint('noFile'), n.id))
       warned.add(n.id)
     }
   }
@@ -485,12 +494,12 @@ function run(ops, by) {
   for (const op of ops.filter(o => o.op === 'fill')) {
     const n = g.get(op.id)
     const open = isWork(n) && n.kind !== 'milestone' && ['todo', 'active'].includes(n.status)
-    if (open && op.id !== here && (!here || milestoneOf(op.id) !== milestoneOf(here))) console.error(say('elsewhere', op.id, here))
+    if (open && op.id !== here && (!here || milestoneOf(op.id) !== milestoneOf(here))) console.error(say(hint('elsewhere'), op.id, here))
   }
   // Only what this command writes: older proofs were warned about when they were written.
   for (const op of ops.filter(o => (o.op === 'fill' || o.op === 'close') && !warned.has(o.id))) {
     const left = onlyInChat({ what: op.what, detail: op.detail, why: op.why, proof: op.proof })
-    if (left.length) console.error(say('chatOnly', op.id, left.join(', ')))
+    if (left.length) console.error(say(hint('chatOnly'), op.id, left.join(', ')))
   }
 }
 
