@@ -53,7 +53,7 @@ export function why(nodes, id) {
   const shown = deps.slice(0, MAX_WHY)
   const out = [line(n), say('from'), ...shown.map(d => `- ${line(d)}${d.status === 'done' ? '' : ` [${d.status}]`}`)]
   if (shown.length === 0) out.push(say('start'))
-  if (deps.length > shown.length) out.push(`(+${deps.length - shown.length}: ariadne why ${shown.at(-1).id})`)
-  if (premises.length && n.parent) out.push(`(${say('context')}: ariadne why ${n.parent})`)
+  if (deps.length > shown.length) out.push(`(+${deps.length - shown.length}: show ${shown.at(-1).id} with why)`)
+  if (premises.length && n.parent) out.push(`(${say('context')}: show ${n.parent} with why)`)
   return out.join('\n')
 }

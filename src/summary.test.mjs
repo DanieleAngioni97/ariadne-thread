@@ -28,7 +28,7 @@ test('the summary follows the spec format line by line', () => {
     '- a Title a: a result.',
     'Rientri in sospeso: nessuno',
     'Prossimo: e Title e',
-    'Per approfondire: ariadne show <id> · ariadne why <id>',
+    'Per approfondire: show <id>, con why per la catena',
   ].join('\n'))
 })
 
@@ -83,7 +83,7 @@ test('dependencies cut away entirely are announced, not passed off as the start 
   const nodes = NODES.map(x => (x.id === 'd' ? { ...x, title: 'y'.repeat(1300) } : x))
   const text = summarize(nodes, { current: 'd' })
   assert.doesNotMatch(text, /inizio del ramo/)
-  assert.match(text, /- \(3 tagliate per stare nel limite: ariadne why d\)/)
+  assert.match(text, /- \(3 tagliate per stare nel limite: show d con why\)/)
 })
 
 test('over the token limit the farthest dependencies go first, the other lines stay', () => {
