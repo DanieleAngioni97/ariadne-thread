@@ -829,3 +829,7 @@
 {"at":"2026-12-10T13:30Z","id":"m14.2","op":"close","text":"chiuso m14.2 Togliere il keeper, usare un tool: Keeper tolto, al suo posto un server MCP con output di una riga","proof":[{"type":"message","ref":"chat 2026-12-10: \"va bene MCP ... non voglio vedere il diff\""}]}
 {"at":"2026-12-10T13:30Z","id":"m14","op":"plan","text":"piano per Feedback dal lettore-adattivo: Allineamento con main → Tool MCP, via il keeper → Protezioni in apply → Hook silenziosi → Coerenza delle milestone → Sync sicuro → Viewer: commenti e deviazioni → Riparazione dei grafi"}
 {"at":"2026-12-10T13:30Z","id":"m14.4","op":"start","text":"iniziato m14.4 Allineamento con main"}
+{"at":"2026-12-10T13:32Z","id":"","op":"confirm","text":"confermate 1 modifiche"}
+{"at":"2026-12-10T13:33Z","id":"m14.4","op":"close","text":"chiuso m14.4 Allineamento con main: main 0.7.1 integrato in locale (merge f2f468f); feedback non tracciati in docs/feedback/; 474 test verdi","proof":[{"type":"commit","ref":"f2f468f"}]}
+{"at":"2026-12-10T13:33Z","id":"m14.5","op":"start","text":"iniziato m14.5 Tool MCP, via il keeper"}
+{"at":"2026-12-10T13:33Z","id":"m14.3","op":"close","text":"chiuso m14.3 Branch indietro e feedback fuori dal repo: Superato: main integrato con merge locale, feedback ignorati da git e rimessi in docs/feedback/","proof":[{"type":"message","ref":"chat 2026-12-10"}]}
