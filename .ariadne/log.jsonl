@@ -880,3 +880,4 @@
 {"at":"2026-12-10T18:27Z","id":"m14.15","op":"add","text":"aggiunto passo m14.15 Ariadne solo tramite i tool MCP sotto m14, da m14.13"}
 {"at":"2026-12-10T18:27Z","id":"m14.15","op":"plan","text":"piano per Ariadne solo tramite i tool MCP: Tool mancanti → Avvisi degli hook con i tool → Istruzioni: solo tool → Hook che blocca ariadne in Bash"}
 {"at":"2026-12-10T18:27Z","id":"m14.15","op":"fill","text":"prova per m14.15: message chat 2026-12-10: da fare nella prossima sessione, partendo da un branch nuovo; nel frattempo la persona ripulisce ~/.claude da sola: non toccarlo senza chiedere","proof":[{"type":"message","ref":"chat 2026-12-10: da fare nella prossima sessione, partendo da un branch nuovo; nel frattempo la persona ripulisce ~/.claude da sola: non toccarlo senza chiedere"}]}
+{"at":"2026-12-10T18:27Z","id":"m14.15.1","op":"start","text":"iniziato m14.15.1 Tool mancanti"}
