@@ -62,9 +62,9 @@ test('initialize with another protocol version echoes that one', async () => {
   assert.equal(answer.result.protocolVersion, '2024-11-05')
 })
 
-test('tools/list returns the seven tools with their input schemas', async () => {
+test('tools/list returns the ten tools with their input schemas', async () => {
   const [answer] = await talk([request(3, 'tools/list')])
-  assert.deepEqual(answer.result.tools.map(t => t.name), ['where', 'plan', 'start', 'done', 'add', 'change', 'correct'])
+  assert.deepEqual(answer.result.tools.map(t => t.name), ['where', 'plan', 'start', 'done', 'add', 'change', 'correct', 'answer', 'show', 'check'])
   for (const t of answer.result.tools) assert.equal(t.inputSchema.type, 'object')
 })
 

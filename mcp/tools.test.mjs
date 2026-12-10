@@ -43,8 +43,8 @@ function seeded() {
   return dir
 }
 
-test('the tool list names the seven tools, each with a description and a flat input schema', () => {
-  assert.deepEqual(TOOLS.map(t => t.name), ['where', 'plan', 'start', 'done', 'add', 'change', 'correct'])
+test('the tool list names the ten tools, each with a description and a flat input schema', () => {
+  assert.deepEqual(TOOLS.map(t => t.name), ['where', 'plan', 'start', 'done', 'add', 'change', 'correct', 'answer', 'show', 'check'])
   for (const t of TOOLS) {
     assert.ok(t.description.length > 20, t.name)
     assert.equal(t.inputSchema.type, 'object', t.name)
@@ -217,4 +217,26 @@ test('an unknown tool or a missing argument is an error, not a crash', () => {
   const r = call(dir, 'start', {})
   assert.equal(r.isError, true)
   assert.match(r.text, /id/)
+})
+
+test('answer replies to the open comments on a node', () => {
+  const dir = seeded()
+  const file = join(dir, 'ops.json')
+  writeFileSync(file, JSON.stringify([{ op: 'comment', id: 'm1.1', text: 'Why this way?' }]))
+  assert.equal(spawnSync(process.execPath, [CLI, 'apply', file, '--by', 'user'], { cwd: dir, encoding: 'utf8' }).status, 0)
+  ok(dir, 'answer', { id: 'm1.1', text: 'Because it is simpler.' })
+  assert.equal(node(dir, 'm1.1').comments[0].answer.text, 'Because it is simpler.')
+  assert.equal(call(dir, 'answer', { id: 'm1.1' }).isError, true)
+})
+
+test('show prints a node and, with why, the chain that led to it', () => {
+  const dir = seeded()
+  assert.match(ok(dir, 'show', { id: 'm1.1' }), /Write code/)
+  assert.match(ok(dir, 'show', { id: 'm1.1', why: true }), /m1/)
+  assert.equal(call(dir, 'show', {}).isError, true)
+})
+
+test('check reports what would be lost at /clear', () => {
+  const dir = seeded()
+  assert.ok(ok(dir, 'check', {}).length > 0)
 })

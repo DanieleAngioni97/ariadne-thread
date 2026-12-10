@@ -28,7 +28,7 @@ test('the summary follows the spec format line by line', () => {
     '- a Title a: a result.',
     'Rientri in sospeso: nessuno',
     'Prossimo: e Title e',
-    'Per approfondire: ariadne show <id> · ariadne why <id>',
+    'Per approfondire: show <id>, con why per la catena',
   ].join('\n'))
 })
 
@@ -83,7 +83,7 @@ test('dependencies cut away entirely are announced, not passed off as the start 
   const nodes = NODES.map(x => (x.id === 'd' ? { ...x, title: 'y'.repeat(1300) } : x))
   const text = summarize(nodes, { current: 'd' })
   assert.doesNotMatch(text, /inizio del ramo/)
-  assert.match(text, /- \(3 tagliate per stare nel limite: ariadne why d\)/)
+  assert.match(text, /- \(3 tagliate per stare nel limite: show d con why\)/)
 })
 
 test('over the token limit the farthest dependencies go first, the other lines stay', () => {
@@ -109,7 +109,7 @@ test('with no step started, the summary says so and points to the first ready st
   ]
   const text = summarize(plan, {})
   assert.doesNotMatch(text, /undefined/)
-  assert.match(text, /^Sei in: nessun passo avviato \(ariadne start <id>\)\n/)
+  assert.match(text, /^Sei in: nessun passo avviato \(start <id>\)\n/)
   assert.match(text, /\nProssimo: a Title a\n/)
 })
 
@@ -132,7 +132,7 @@ test('a position on a closed node is none: the summary says what closed and the 
     n('b.1', { parent: 'b', status: 'todo' }),
   ]
   const text = summarize(nodes, { closed: 'a' })
-  assert.match(text, /^Sei in: nessun passo aperto \(chiuso: A Clients\) · per continuare: ariadne start b\.1\n/)
+  assert.match(text, /^Sei in: nessun passo aperto \(chiuso: A Clients\) · per continuare: start b\.1\n/)
   assert.match(text, /\nProssimo: b\.1 Title b\.1\n/)
 })
 

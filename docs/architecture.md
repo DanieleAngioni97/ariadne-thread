@@ -8,7 +8,7 @@ summary, check and view is computed from files.
 ```
  Claude Code session                         you
    │ hooks: SessionStart, UserPromptSubmit,     │ viewer (browser): confirm, reject, comment
-   │        PostToolUse(Bash), Stop, SessionEnd │
+   │        Pre/PostToolUse(Bash), Stop, End    │
    │ commits with "Thread: <id>"                │
    ▼                                            ▼
  bin/ariadne.mjs (CLI) ──── typed operations ──► src/apply.mjs ──► .ariadne/  (graph, log, thread)
@@ -41,9 +41,10 @@ written. Untouched lines stay byte for byte and new nodes go at the end, so diff
 
 Operations come from four places:
 
-- **The MCP tools** (`mcp/server.mjs`, `mcp/tools.mjs`), how the agent records as it works: seven tools
-  (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`) that speak of the work, not of the file.
-  Each writes its operations through `ariadne apply` and answers with the one line `apply` logs, so the
+- **The MCP tools** (`mcp/server.mjs`, `mcp/tools.mjs`), how the agent records as it works: ten tools
+  (`where`, `plan`, `start`, `done`, `add`, `change`, `correct`, `answer`, `show`, `check`) that speak of
+  the work, not of the file. Each write goes through `ariadne apply` and answers with the one line `apply`
+  logs; `show` and `check` return the output of `ariadne show`/`why` and `check --clear`, so the
   chat shows a short sentence instead of a command's output. The server speaks JSON-RPC over stdio with
   no dependency; `.mcp.json` registers it with the plugin.
 - **The CLI**, called by you, or by the agent for what has no tool (set up, migrate, look).
@@ -99,6 +100,7 @@ Declared in `hooks/hooks.json`, they only speak in a folder where `ariadne init`
 |---|---|---|
 | SessionStart | `sync`, `card --hook` | The state card; the project is registered |
 | UserPromptSubmit | `sync`, `summary --hook` | The summary, when it changed |
+| PreToolUse (Bash) | `hooks/guard.mjs` | An `ariadne` command an MCP tool does is refused, naming the tool |
 | PostToolUse (Bash) | `sync --hook` | Commits with `Thread:` move the thread of every repository the command worked in |
 | Stop | `check --hook` | The check hands back what the turn left out |
 | SessionEnd | `leave --hook` | The session no longer makes its project live |

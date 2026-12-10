@@ -10,7 +10,7 @@ const say = words({
   en: {
     notFound: '(not found)', where: (path, status) => `You are in: ${path} (${status})`,
     lost: id => `You are in: ${id} (node not found in the graph)`,
-    closed: (title, next) => `You are in: no open step (closed: ${title})${next ? ` · to go on: ariadne start ${next}` : ''}`, idle: 'You are in: no step started (ariadne start <id>)', left: what => `Left to do: ${what ?? '(not written)'}`,
+    closed: (title, next) => `You are in: no open step (closed: ${title})${next ? ` · to go on: start ${next}` : ''}`, idle: 'You are in: no step started (start <id>)', left: what => `Left to do: ${what ?? '(not written)'}`,
     next: 'Next', none: 'none in the plan', waiting: 'Returns waiting', back: 'returns to', noWaiting: 'Returns waiting: none',
     because: 'why', loose: '## Outside the milestones', replacedBy: 'replaced by', deferredTo: 'deferred to',
     others: '## Other open milestones', doneAlready: 'Done already', sortOut: '## To sort out', leftStarted: 'started but the work is elsewhere; take it up, close it or replace it', openInClosed: m => `open in ${m}, which is closed; close it or defer it`,
@@ -23,7 +23,7 @@ const say = words({
   it: {
     notFound: '(non trovato)', where: (path, status) => `Sei in: ${path} (${status})`,
     lost: id => `Sei in: ${id} (nodo non trovato nel grafo)`,
-    closed: (title, next) => `Sei in: nessun passo aperto (chiuso: ${title})${next ? ` · per continuare: ariadne start ${next}` : ''}`, idle: 'Sei in: nessun passo avviato (ariadne start <id>)', left: what => `Resta da fare: ${what ?? '(non scritto)'}`,
+    closed: (title, next) => `Sei in: nessun passo aperto (chiuso: ${title})${next ? ` · per continuare: start ${next}` : ''}`, idle: 'Sei in: nessun passo avviato (start <id>)', left: what => `Resta da fare: ${what ?? '(non scritto)'}`,
     next: 'Prossimo', none: 'nessuno nel piano', waiting: 'Rientri in sospeso', back: 'rientra in', noWaiting: 'Rientri in sospeso: nessuno',
     because: 'perché', loose: '## Fuori dalle milestone', replacedBy: 'sostituito da', deferredTo: 'rinviato a',
     others: '## Altre milestone aperte', doneAlready: 'Già fatti', sortOut: '## Da sistemare', leftStarted: 'avviato ma il lavoro è altrove; riprendilo, chiudilo o sostituiscilo', openInClosed: m => `aperto in ${m}, che è chiusa; chiudilo o rinvialo`,

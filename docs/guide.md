@@ -217,20 +217,24 @@ shows as one line, such as `ariadne - done (MCP)`, and answers with one sentence
 | `add` | A step, decision, risk, detour, list, point or milestone the plan does not have yet |
 | `change` | A pause, a wait, a deferral, a replacement, a direction you gave, a file attached |
 | `correct` | Your own corrections (move, undo, confirm, reject), recorded as yours |
+| `answer` | Its answer to your open comments on a node |
+| `show` | Nothing: it shows a node in full, or with `why` the chain that led to it |
+| `check` | Nothing: before `/clear` it lists what the thread would lose |
 
 ## The hooks
 
-The plugin declares five hooks. They do nothing in a folder without `.ariadne/`, nor inside a subagent (the hook input carries `agent_id`) or in a session whose folder is under `.claude/worktrees/`: only the orchestrating session keeps the thread.
+The plugin declares six hooks. They do nothing in a folder without `.ariadne/`, nor inside a subagent (the hook input carries `agent_id`) or in a session whose folder is under `.claude/worktrees/`: only the orchestrating session keeps the thread.
 
 | When | Runs | You get |
 |---|---|---|
 | Session start, `/clear`, compaction | `sync`, `card --hook` | The state card, with a line when a newer ariadne waits in the marketplace; the project is registered |
 | Each prompt | `sync`, `summary --hook` | The summary, when it changed; the session counts as open |
+| Before each Bash call | `hooks/guard.mjs` | An `ariadne` command that an MCP tool does (plan, start, close, add, fill, show, why, check --clear…) is refused with the tool to use; `init`, `migrate`, `open`, `recover`, `sync`, a deduction's `--after`, tests and git pass |
 | After each Bash call | `sync --hook` | Commits with `Thread:` recorded in every repository the command worked in (its folder, `cd`, `git -C`); a reminder to save `.ariadne/` |
 | End of turn | `check --hook` | What the turn left out of the thread, handed back to the session once |
 | Session end | `leave --hook` | The project is no longer live through this session |
 
-They never block Claude Code: on any failure they stay quiet and exit cleanly.
+They never block Claude Code but for that refusal: on any failure they stay quiet and exit cleanly.
 
 ## Files and settings
 

@@ -62,7 +62,7 @@ test('why marks unfinished dependencies and stops at ten', () => {
   const lines = why(chain, 's11').split('\n')
   assert.equal(lines.filter(l => l.startsWith('- ')).length, 10)
   assert.ok(lines.includes('- s10 Title s10: s10 result. [deferred]'))
-  assert.equal(lines.at(-1), '(+1: ariadne why s1)')
+  assert.equal(lines.at(-1), '(+1: show s1 with why)')
 })
 
 test('why returns null for an unknown node', () => {
@@ -71,5 +71,5 @@ test('why returns null for an unknown node', () => {
 
 test('why on a deduction shows its premises only, and points to the wider context', () => {
   const nodes = [...NODES, n('k1', { parent: 'c', kind: 'point' }), n('k2', { parent: 'c', kind: 'point', after: ['k1'] })]
-  assert.equal(why(nodes, 'k2'), 'k2 Title k2: k2 result.\nViene da:\n- k1 Title k1: k1 result.\n(contesto: ariadne why c)')
+  assert.equal(why(nodes, 'k2'), 'k2 Title k2: k2 result.\nViene da:\n- k1 Title k1: k1 result.\n(contesto: show c with why)')
 })

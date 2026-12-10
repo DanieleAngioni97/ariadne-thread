@@ -1,6 +1,6 @@
 // The tools the MCP server offers: the thread seen as work (steps, decisions, plans), not as a graph file.
 // Every write is an operation sent through `ariadne apply`, the same path as the command line, so the
-// rules, the log and the answer texts are the CLI's; `where` is the one tool that only reads.
+// rules, the log and the answer texts are the CLI's; `where`, `show` and `check` only read.
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -51,7 +51,8 @@ const chat = text => ({ type: 'message', ref: `chat ${today()}: ${text}` })
 const ID = { type: 'string', description: 'Node id, e.g. m3.2.' }
 const KINDS = ['step', 'decision', 'risk', 'detour', 'list', 'point', 'milestone']
 
-// Each tool: its description for the model and, but for `where`, `ops(args)`, the operations it sends to apply.
+// Each tool: its description for the model and either `ops(args)`, the operations it sends to apply,
+// or `read(args)`, the read-only CLI command whose output it returns; `where` reads the graph itself.
 const DEFINITIONS = [
   {
     name: 'where',
@@ -182,6 +183,24 @@ const DEFINITIONS = [
       }
     },
   },
+  {
+    name: 'answer',
+    description: 'Answer the open comments the user left on a node (in the viewer): every unanswered comment on it gets `text` as its answer.',
+    inputSchema: { type: 'object', properties: { id: ID, text: { type: 'string', description: 'The answer.' } }, required: ['id', 'text'] },
+    ops: args => [{ op: 'answer', id: need('answer', args, 'id'), text: need('answer', args, 'text', 'the answer') }],
+  },
+  {
+    name: 'show',
+    description: 'Show a node in full: its detail, proofs, comments and history; with `why`, the chain of nodes that led to it.',
+    inputSchema: { type: 'object', properties: { id: ID, why: { type: 'boolean', description: 'The chain that led to the node instead.' } }, required: ['id'] },
+    read: args => [args.why ? 'why' : 'show', need('show', args, 'id')],
+  },
+  {
+    name: 'check',
+    description: 'Before /clear: what the thread would lose, such as results held only by the chat and work not yet recorded.',
+    inputSchema: { type: 'object', properties: {} },
+    read: () => ['check', '--clear'],
+  },
 ]
 
 /** The tools as `tools/list` returns them. */
@@ -225,6 +244,14 @@ function send(root, ops, by) {
   } finally {
     rmSync(scratch, { recursive: true, force: true })
   }
+}
+
+/** Runs the read-only CLI command `argv` in `root` and returns its output. */
+function run(root, argv) {
+  const r = spawnSync(process.execPath, [CLI, ...argv], { cwd: root, encoding: 'utf8' })
+  if (r.error) return { text: r.error.message, isError: true }
+  if (r.status !== 0) return { text: lines(r.stderr).join('; ') || `ariadne exited with ${r.status}`, isError: true }
+  return { text: r.stdout.trim() || inLanguage(root, () => say('unchanged')) }
 }
 
 /** The current node as this session holds it (`thread.json`, then `sessions.json`), as `position()` gives it. */
@@ -281,7 +308,8 @@ export function callTool(name, args = {}, { dir = process.env.CLAUDE_PROJECT_DIR
     if (!tool) return { text: say('unknownTool', name), isError: true }
     if (!root) return { text: say('notSetUp', dir), isError: true }
     try {
-      return tool.ops ? send(root, tool.ops(args), tool.by) : { text: where(root) }
+      if (tool.ops) return send(root, tool.ops(args), tool.by)
+      return tool.read ? run(root, tool.read(args)) : { text: where(root) }
     } catch (error) {
       if (error instanceof Usage) return { text: error.message, isError: true }
       throw error

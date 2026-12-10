@@ -64,21 +64,22 @@ Without it, the state card, the summaries, the commit hook and the viewer work a
 
 ## What you can say
 
-Work as usual and talk in plain words; Claude runs the commands.
+Work as usual and talk in plain words; Claude records through the plugin's MCP tools, and runs a command
+only for what has no tool.
 
-| You say | Claude runs |
+| You say | Claude uses |
 | --- | --- |
-| "ok, go with that plan" | `ariadne plan <parent> "<step>"… --what "<detail>"… --ref "chat <date>: …"` |
-| "fix CI first" | `ariadne add detour "…" --start` (it returns where you were) |
-| "I'll decide where to host it later" | `ariadne add decision "Where to host?" --what "…"` (shown in the card until you answer) |
-| "careful, the keys expire" | `ariadne add risk "Keys expire" --what "…" --under <step>` |
-| "not that one yet, it comes later" | `ariadne pause <id>` |
-| "move X under Y", "undo", "approve all" | `ariadne move X Y`, `ariadne undo`, `ariadne confirm --all` |
+| "ok, go with that plan" | `plan` with the steps and your approval |
+| "fix CI first" | `add` a detour with `start` (it returns where you were) |
+| "I'll decide where to host it later" | `add` a decision (shown in the card until you answer) |
+| "careful, the keys expire" | `add` a risk under the step |
+| "not that one yet, it comes later" | `change` with `pause` |
+| "move X under Y", "undo", "approve all" | `correct` with `move`, `undo`, `confirm` |
 | "open the graph" | `ariadne open` |
-| "why are we doing this?" | `ariadne why <id>` |
+| "why are we doing this?" | `show` with `why` |
 | "move my STATE.md and LOG.md into the thread" | `ariadne migrate`, then `ariadne migrate --apply` |
 | "the graph is full of repeated nodes" | `ariadne dedupe`, then `ariadne dedupe --apply` (or `--apply 1,3` for some groups) |
-| "can I /clear now?" | `ariadne check --clear` |
+| "can I /clear now?" | `check` |
 
 Everything lives in `.ariadne/` in your project: commit it with your code.
 
