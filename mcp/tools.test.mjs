@@ -48,8 +48,9 @@ test('the tool list names the seven tools, each with a description and a flat in
   for (const t of TOOLS) {
     assert.ok(t.description.length > 20, t.name)
     assert.equal(t.inputSchema.type, 'object', t.name)
-  }  // Every kind of node the graph knows can be added, the investigator's list included.
-  assert.deepEqual(TOOLS.find(t => t.name === 'add').inputSchema.properties.kind.enum.sort(), ['decision', 'detour', 'list', 'milestone', 'point', 'risk', 'step'])
+  }
+  // Every kind of node the graph knows can be added, the investigator's list included.
+  assert.deepEqual([...TOOLS.find(t => t.name === 'add').inputSchema.properties.kind.enum].sort(), ['decision', 'detour', 'list', 'milestone', 'point', 'risk', 'step'])
 })
 
 test('add writes a node and answers with the one line apply logs', () => {
