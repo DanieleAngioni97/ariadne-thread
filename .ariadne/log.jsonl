@@ -891,3 +891,4 @@
 {"at":"2026-12-10T18:42Z","id":"m14.15","op":"close","text":"chiuso m14.15 Ariadne solo tramite i tool MCP: tutti i 4 sotto-passi fatti","proof":[{"type":"commit","ref":"f1eef55"},{"type":"commit","ref":"75652bb"},{"type":"commit","ref":"a0bbcfd"},{"type":"commit","ref":"ef7e6ff"}]}
 {"at":"2026-12-10T18:48Z","id":"m14.15","op":"fill","text":"prova per m14.15: commit bc89b1e","proof":[{"type":"commit","ref":"bc89b1e"}]}
 {"at":"2026-12-10T18:50Z","id":"m14","op":"fill","text":"prova per m14: commit 2dd2f43","proof":[{"type":"commit","ref":"2dd2f43"}]}
+{"at":"2026-12-10T18:53Z","id":"m14.16","op":"add","text":"aggiunto rischio m14.16 Tool e posizione MCP non aggiornati sotto m14"}
