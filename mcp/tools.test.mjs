@@ -48,7 +48,8 @@ test('the tool list names the seven tools, each with a description and a flat in
   for (const t of TOOLS) {
     assert.ok(t.description.length > 20, t.name)
     assert.equal(t.inputSchema.type, 'object', t.name)
-  }
+  }  // Every kind of node the graph knows can be added, the investigator's list included.
+  assert.deepEqual(TOOLS.find(t => t.name === 'add').inputSchema.properties.kind.enum.sort(), ['decision', 'detour', 'list', 'milestone', 'point', 'risk', 'step'])
 })
 
 test('add writes a node and answers with the one line apply logs', () => {
@@ -57,6 +58,7 @@ test('add writes a node and answers with the one line apply logs', () => {
   assert.equal(node(dir, 'm1').what, 'Build it.')
   assert.equal(ok(dir, 'add', { kind: 'risk', title: 'Slow CI', what: 'CI may be slow.', under: 'm1' }), 'added risk m1.1 Slow CI under m1')
   assert.equal(node(dir, 'm1.1').parent, 'm1')
+  assert.equal(ok(dir, 'add', { kind: 'list', title: 'Why slow?', what: 'The investigation.', under: 'm1' }), 'added list m1.2 Why slow? under m1')
 })
 
 test('plan records the steps with the approval, and the first one starts when planned under the position', () => {

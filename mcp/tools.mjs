@@ -49,7 +49,7 @@ const today = () => (process.env.ARIADNE_NOW || new Date().toISOString()).slice(
 const chat = text => ({ type: 'message', ref: `chat ${today()}: ${text}` })
 
 const ID = { type: 'string', description: 'Node id, e.g. m3.2.' }
-const KINDS = ['step', 'decision', 'risk', 'detour', 'point', 'milestone']
+const KINDS = ['step', 'decision', 'risk', 'detour', 'list', 'point', 'milestone']
 
 // Each tool: its description for the model and, but for `where`, `ops(args)`, the operations it sends to apply.
 const DEFINITIONS = [
@@ -109,7 +109,7 @@ const DEFINITIONS = [
   },
   {
     name: 'add',
-    description: 'Add a node the plan does not have yet: a step, a decision waiting for the user, a risk, a detour (side work that returns to the current step), a point or a milestone. Check `where` first.',
+    description: 'Add a node the plan does not have yet: a step, a decision waiting for the user, a risk, a detour (side work that returns to the current step), a list of clues, a point or a milestone. Check `where` first.',
     inputSchema: {
       type: 'object',
       properties: {
