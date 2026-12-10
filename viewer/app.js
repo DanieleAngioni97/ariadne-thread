@@ -15,7 +15,7 @@ import { fileRef, showRef } from '/src/refs.mjs'
 import { summarize } from '/src/summary.mjs'
 import { validate } from '/src/validate.mjs'
 import { StatusIcon } from './icons.js'
-import { createDrafts, draftRows } from './drafts.js'
+import { createDrafts, draftRows, isSendKey } from './drafts.js'
 import { afterClose, pin, tabsOf, tornOff, unpin } from './tabs.js'
 import { absoluteOf, fitTarget, keepAt, nearest, offscreen, viewportFor } from './nav.js'
 import { dayOffset, groupOf, kindOf, lastActivity, listCounts, listRows, openComments, parseLog, reviewQueue, searchNodes, timeline } from './views.js'
@@ -157,7 +157,8 @@ function Comments({ node }) {
             </li>`)}
         </ol>`}
       <form class="comment-form" onSubmit=${send}>
-        <textarea rows="3" value=${text} onInput=${e => DRAFTS.set(node.id, e.target.value)} placeholder=${t.comments.placeholder} aria-label=${t.comments.title}></textarea>
+        <textarea rows="3" value=${text} onInput=${e => DRAFTS.set(node.id, e.target.value)}
+          onKeyDown=${e => { if (isSendKey(e)) { e.preventDefault(); if (!busy) send(e) } }} placeholder=${t.comments.placeholder} aria-label=${t.comments.title}></textarea>
         <div class="row-actions">
           <button class="btn" type="submit" disabled=${busy || !text.trim()}>${t.comments.send}</button>
           <span class="hint">${text.trim() ? t.comments.draftKept : t.comments.hint}</span>

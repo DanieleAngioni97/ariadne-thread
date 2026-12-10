@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { createDrafts, draftRows } from './drafts.js'
+import { createDrafts, draftRows, isSendKey } from './drafts.js'
 
 const memory = (init = {}) => {
   const m = new Map(Object.entries(init))
@@ -77,4 +77,16 @@ test('the list of drafts follows the graph order and leaves out nodes that are g
   const data = { nodes: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }] }
   const rows = draftRows(data, { c: 'third', gone: 'lost', a: 'first' })
   assert.deepEqual(rows.map(r => [r.node.id, r.text]), [['a', 'first'], ['c', 'third']])
+})
+
+test('Cmd+Enter and Ctrl+Enter send the comment; Enter alone writes a new line', () => {
+  assert.equal(isSendKey({ key: 'Enter', metaKey: true }), true)
+  assert.equal(isSendKey({ key: 'Enter', ctrlKey: true }), true)
+  assert.equal(isSendKey({ key: 'Enter' }), false)
+  assert.equal(isSendKey({ key: 'Enter', shiftKey: true }), false)
+  assert.equal(isSendKey({ key: 'a', metaKey: true }), false)
+})
+
+test('a key pressed while an input method is composing a word never sends', () => {
+  assert.equal(isSendKey({ key: 'Enter', metaKey: true, isComposing: true }), false)
 })

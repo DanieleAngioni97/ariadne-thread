@@ -81,8 +81,8 @@ export const STRINGS = {
     joinHint: title => `${title} closes when every branch is done, in any order`,
     comments: {
       title: 'Comments', open: k => `${k} waiting for the agent`, agent: 'Agent:', waiting: 'The agent reads it at your next prompt.',
-      placeholder: 'What should change here, or what is unclear?', send: 'Send', hint: 'The agent changes it or explains, then answers here.',
-      draftKept: 'Kept as a draft until you send it.',
+      placeholder: 'What should change here, or what is unclear?', send: 'Send', hint: 'Cmd+Enter or Ctrl+Enter sends. The agent changes it or explains, then answers here.',
+      draftKept: 'Kept as a draft until you send it. Cmd+Enter or Ctrl+Enter sends.',
     },
     drafts: {
       intro: k => `${k === 1 ? 'One comment is' : `${k} comments are`} written and not sent yet. The agent reads only what you send.`,
@@ -209,8 +209,8 @@ export const STRINGS = {
     joinHint: title => `${title} si chiude quando ogni ramo è fatto, in qualsiasi ordine`,
     comments: {
       title: 'Commenti', open: k => `${k} in attesa dell’agente`, agent: 'Agente:', waiting: 'L’agente lo legge al tuo prossimo prompt.',
-      placeholder: 'Cosa va cambiato qui, o cosa non è chiaro?', send: 'Invia', hint: 'L’agente lo cambia o lo spiega, poi risponde qui.',
-      draftKept: 'Resta una bozza finché non la invii.',
+      placeholder: 'Cosa va cambiato qui, o cosa non è chiaro?', send: 'Invia', hint: 'Cmd+Invio o Ctrl+Invio invia. L’agente lo cambia o lo spiega, poi risponde qui.',
+      draftKept: 'Resta una bozza finché non la invii. Cmd+Invio o Ctrl+Invio invia.',
     },
     drafts: {
       intro: k => `${k === 1 ? 'Un commento è scritto' : `${k} commenti sono scritti`} e non ancora inviati. L’agente legge solo quello che invii.`,

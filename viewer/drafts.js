@@ -56,3 +56,6 @@ export function createDrafts(storage, project) {
 /** The drafts to send, as `{ node, text }` in graph order; a draft whose node is gone is left out. */
 export const draftRows = (data, drafts) =>
   data.nodes.filter(n => drafts[n.id]?.trim()).map(node => ({ node, text: drafts[node.id] }))
+
+/** Cmd+Enter or Ctrl+Enter in the comment box sends it; not while an input method is still composing a word. */
+export const isSendKey = e => e.key === 'Enter' && Boolean(e.metaKey || e.ctrlKey) && !e.isComposing

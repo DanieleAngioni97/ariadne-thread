@@ -187,6 +187,7 @@ for a temporary folder, with `--port`, or when another server holds port 8790.
   send it: close the panel, change view or reload and it is still there. *Drafts (n)* appears next to
   *To confirm* while any wait; each draft opens its node, and has *Send*, or *Send all* sends them in graph
   order. A draft the server refuses stays, with the reason.
+  In the comment box, Cmd+Enter (macOS) or Ctrl+Enter sends; Enter alone starts a new line.
 - **Keys:** arrows move between steps, Enter opens or closes a container, `/` searches, Esc closes the panel.
 - **Settings** (the gear): theme, language and the level the page opens at.
 - **Address:** `?view=graph|timeline|list`, `?level=milestones|path|all`, `?select=<id>`, `?lang=en|it`, `?detached` (no tabs).
