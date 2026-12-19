@@ -25,8 +25,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: CLI, hooks, viewer and evaluation tests
-        run: node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs
+      - name: CLI, hooks, MCP, viewer and evaluation tests
+        run: node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs mcp/*.test.mjs
+
+  release:
+    # Plugin code on main under an unchanged version never reaches an install: Claude Code copies
+    # a plugin again only when its version changes.
+    name: new version for new plugin code
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: node scripts/ariadne/release-check.mjs "${{ github.event.before }}" "${{ github.sha }}"
 
   install:
     name: install from scratch · ${{ matrix.os }}

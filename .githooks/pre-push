@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuses a push to main that changes plugin code without a new version (scripts/ariadne/release-check.mjs).
+# On: git config core.hooksPath .githooks
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$remote_ref" = "refs/heads/main" ] || continue
+  node scripts/ariadne/release-check.mjs "$remote_sha" "$local_sha" || exit 1
+done
+exit 0

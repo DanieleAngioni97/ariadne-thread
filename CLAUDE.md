@@ -47,6 +47,9 @@ deduzione). Tool assenti → dillo e chiedi `/reload-plugins`. Keeper rimosso: n
 
 - Verifica: `node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs mcp/*.test.mjs` · `node bin/ariadne.mjs validate` ·
   `scripts/plugin-test.sh` (plugin: validazione e test della mod sui soli file tracciati).
+- **Rilascio:** su `main` solo con `scripts/release.sh <x.y.z>`, mai merge a mano. Codice del plugin su `main` senza
+  versione nuova non arriva a nessuna installazione. Lo bloccano l'hook `pre-push` (`git config core.hooksPath
+  .githooks`, una volta per clone) e la CI (`scripts/ariadne/release-check.mjs`).
 - `docs/process-trace.md` è congelato; i nodi storici puntano alle sue sezioni e ai commit di allora.
 - Prototipi da far provare: pulsanti con nomi e una riga di guida; aprirli con `open`, non con
   `human-review`. UI del grafo nel terminale bocciata. Viewer: `ariadne view`, porta 8790

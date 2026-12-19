@@ -20,7 +20,7 @@ current="$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' .claude-plugin/plugin.json
 git merge-base --is-ancestor main HEAD || { echo "main has commits this branch lacks: merge or rebase first" >&2; exit 1; }
 
 echo "== checks"
-node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs >/dev/null
+node --test src/*.test.mjs bin/*.test.mjs hooks/*.test.mjs scripts/ariadne/*.test.mjs viewer/*.test.mjs eval/*.test.mjs mcp/*.test.mjs >/dev/null
 node bin/ariadne.mjs validate
 scripts/plugin-test.sh >/dev/null
 echo "tests, graph and plugin: ok"
