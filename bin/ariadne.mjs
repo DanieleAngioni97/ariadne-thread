@@ -225,7 +225,12 @@ function rememberSession(current, at) {
   keepOut(process.cwd(), 'sessions.json')
 }
 
+/**
+ * Exit 2 for a person; 0 for a hook. A session keeps the hooks it started with, so after an update
+ * they may call a command or option this version lacks, and exit 2 from a Stop hook blocks every turn.
+ */
 function usage() {
+  if (process.argv.includes('--hook')) process.exit(0)
   console.error(say('usage'))
   process.exit(2)
 }

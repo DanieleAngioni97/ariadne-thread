@@ -34,6 +34,16 @@ test('summary prints the R7 summary of the current node', () => {
   assert.match(r.stdout, /^Sei in: Title b \(active\)\nDa dove viene \(solo le dipendenze\):\n- a Title a: a result\.\n/)
 })
 
+test('a hook that calls a command or option this version lacks exits 0, so an older install never blocks the turn', () => {
+  // A session keeps the hooks it started with; after an update they may call a removed command.
+  for (const args of [['keep', '--hook'], ['card', '--hook', '--gone']]) {
+    const r = run(project({ graph: GOOD, thread: { current: 'b' } }), ...args)
+    assert.equal(r.status, 0, args.join(' '))
+    assert.equal(r.stdout, '')
+  }
+  assert.equal(run(project(), 'keep').status, 2)
+})
+
 test('summary without a graph explains it and exits 0, so a hook never blocks the prompt', () => {
   const r = run(project(), 'summary')
   assert.equal(r.status, 0)

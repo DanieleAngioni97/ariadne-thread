@@ -234,7 +234,7 @@ The plugin declares six hooks. They do nothing in a folder without `.ariadne/`, 
 | End of turn | `check --hook` | What the turn left out of the thread, handed back to the session once |
 | Session end | `leave --hook` | The project is no longer live through this session |
 
-They never block Claude Code but for that refusal: on any failure they stay quiet and exit cleanly.
+They never block Claude Code but for that refusal: on any failure they stay quiet and exit cleanly. That holds after an update too: a session keeps the hooks it started with, and a command or option the new version lacks exits cleanly when called with `--hook`.
 
 ## Files and settings
 
