@@ -895,3 +895,4 @@
 {"at":"2026-12-19T10:43Z","id":"m14.17","op":"add","text":"deviazione m14.17 Hook vecchi e rilascio senza bump, rientra in m14"}
 {"at":"2026-12-19T10:44Z","id":"m14.17","op":"fill","text":"prova per m14.17: commit ea1c360","proof":[{"type":"commit","ref":"ea1c360"}]}
 {"at":"2026-12-19T10:44Z","id":"m14.17","op":"fill","text":"prova per m14.17: commit c2bb303","proof":[{"type":"commit","ref":"c2bb303"}]}
+{"at":"2026-12-19T10:45Z","id":"m14.17","op":"fill","text":"prova per m14.17: commit b8acc1d","proof":[{"type":"commit","ref":"b8acc1d"}]}
